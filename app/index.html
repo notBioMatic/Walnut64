@@ -46,6 +46,8 @@
     <dialog id="dialog"></dialog><div id="toast" role="status"></div>
     <dialog id="displayDialog" aria-labelledby="displayTitle">
       <h2 id="displayTitle">Display</h2>
+      <div class="displayRow"><label for="uiScale">UI scale</label><input id="uiScale" type="range" min="80" max="130" step="5" value="100" /><output id="uiScaleValue">100%</output></div>
+      <div class="displayRow"><label for="animationDuration">Animation duration</label><input id="animationDuration" type="range" min="0" max="600" step="10" value="190" /><output id="animationDurationValue">190 ms</output></div>
       <div class="displayRow"><label for="hlColor">Move highlight</label><input id="hlColor" type="color" value="#f8c542" /></div>
       <div class="displayRow"><label for="arrowColor">Last-move arrow</label><input id="arrowColor" type="color" value="#714613" /></div>
       <div class="displayRow"><button id="fullscreenBtn" type="button">Fullscreen (F11)</button></div>

@@ -8,7 +8,7 @@ A Windows x64 chess game, Run Woodpush.exe as a normal user. The game uses the M
 
 ## Display
 
-Use **Theme** in the header to choose Light, Dark or Auto (follows Windows). **Display** opens colour settings for the move highlight and the last-move arrow, plus a fullscreen toggle. Press **F11** at any time to enter or leave fullscreen. These preferences are stored by the app's WebView and do not change the games.json save format.
+Use **Theme** in the header to choose Light, Dark or Auto (follows Windows). **Display** opens controls for UI scale, move animation duration, the move highlight and last-move arrow colours, plus a fullscreen toggle. Press **F11** at any time to enter or leave fullscreen. These preferences are stored by the app's WebView and do not change the games.json save format.
 
 ## The board
 

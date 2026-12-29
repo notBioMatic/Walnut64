@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('./theme.css', import.meta.url), 'utf8');
 const js = readFileSync(new URL('./theme.js', import.meta.url), 'utf8');
+const game = readFileSync(new URL('../game.js', import.meta.url), 'utf8');
 test('appearance selector is connected without inline script', () => {
   assert.match(html, /id="appearance"/);
   assert.match(html, /src="theme.js"/);
@@ -32,4 +33,13 @@ test('game dialog stays the first dialog so existing game code is unaffected', (
 test('display controls are buttons that never submit forms', () => {
   for (const id of ['displayBtn', 'fullscreenBtn', 'displayReset', 'displayClose'])
     assert.match(html, new RegExp(`id="${id}" type="button"`));
+});
+test('scale and animation settings are applied and bounded', () => {
+  for (const id of ['uiScale', 'uiScaleValue', 'animationDuration', 'animationDurationValue']) {
+    assert.match(html, new RegExp(`id="${id}"`));
+    assert.ok(js.includes(`getElementById('${id}')`));
+  }
+  assert.match(js, /woodpush:displaychange/);
+  assert.match(game, /woodpush:displaychange/);
+  assert.match(game, /cg\.set\(\{ animation: \{ duration \} \}\)/);
 });

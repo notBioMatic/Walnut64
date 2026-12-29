@@ -1,12 +1,15 @@
 /* Woodpush 2.5 optional appearance layer. Load after style.css. */
 :root { --ui: 1; --hl-last: rgba(248,197,66,.38); --hl-select: rgba(248,197,66,.69); --arrow: #714613; --move-duration: 190ms; }
 html { font-size: calc(100% * var(--ui)); }
+body { font-size: calc(14px * var(--ui)); }
 cg-board square.last-move { background: var(--hl-last); }
 cg-board square.selected { background: var(--hl-select); }
 #lastArrow { fill: var(--arrow); }
 #displayDialog { min-width: min(320px, 92vw); }
 #displayDialog h2 { margin: 0 0 12px; font-size: 1.1rem; }
 #displayDialog .displayRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 10px 0; }
+#displayDialog input[type='range'] { width: 110px; }
+#displayDialog output { min-width: 52px; text-align: right; }
 #displayDialog input[type='color'] { width: 44px; height: 30px; padding: 0; border: 1px solid currentColor; border-radius: 6px; background: none; cursor: pointer; }
 #displayDialog .displayActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 #displayDialog button:focus-visible, #displayDialog input:focus-visible, #displayBtn:focus-visible { outline: 2px solid var(--arrow); outline-offset: 2px; }
