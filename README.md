@@ -1,10 +1,19 @@
 # Woodpush 2.5
 
-© Roman Vahabov & notBioMatic.
+Copyright © Roman Vahabov & Fateh "Bio" Mammadzada.
 
-A Windows x64 chess game, Run Woodpush.exe as a normal user. The game uses the Microsoft Edge WebView2 Evergreen Runtime. If the runtime is missing, use the [official Windows installer](https://<scrubbed-url-domain>/en-us/microsoft-edge/webview2/). The executable is unsigned.
+Woodpush is a Windows x64 chess game. It uses the Microsoft Edge WebView2 Evergreen Runtime, which is preinstalled on Windows 11. If the runtime is missing, use the [official Windows installer](https://<scrubbed-url-domain>/en-us/microsoft-edge/webview2/).
 
-> Woodpush 2.5 is in development. See ROADMAP.md for what is finished and what is planned. 3D board, internet matchmaking, profiles, ratings and achievements are planned for 3.0+.
+> See ROADMAP.md for what is in 2.5 and what is planned. 3D board, internet matchmaking, profiles, ratings and achievements are planned for 3.0+.
+
+## Installing
+
+Download from GitHub Releases and check the file against `SHA256SUMS.txt` (`Get-FileHash <file> -Algorithm SHA256` in PowerShell).
+
+- **Installer** (`Woodpush-<version>-setup-x64.exe`, recommended). Installs for the current user without admin rights (all-users is optional), adds a Start menu entry, an optional desktop shortcut and an uninstaller. Running a newer installer upgrades in place and asks a running Woodpush to close first. Uninstalling keeps your saves.
+- **Portable** (`Woodpush-<version>-portable-x64.exe` or `.zip`). Run it as a normal user; nothing is installed. It uses the same saves as the installed version.
+
+The executable and installer are not code-signed. Windows SmartScreen may show "Windows protected your PC"; after checking the checksum, choose **More info → Run anyway**.
 
 ## Display
 
@@ -28,9 +37,9 @@ Use F to flip the board, H for a hint and U to undo. The left and right arrow ke
 
 Clocks start after White's first move and run while reviewing or opening dialogs. Timed games use casual rules. Threefold repetition and the 50-move rule end games automatically. A timeout against a lone king is drawn. Other timeouts award the opponent a win without testing all possible mating sequences.
 
-## Saves and upgrading from KnightShift
+## Saves and upgrading from earlier versions
 
-Woodpush stores games in %APPDATA%\Woodpush\games.json. On first launch it copies an existing save from %APPDATA%\KnightShift and then, if there is still none, from %LOCALAPPDATA%\KnightShift. A save is copied only when the Woodpush folder does not already contain one, and the old files are never modified or deleted, so you can always go back to KnightShift. Close KnightShift before the first Woodpush launch. Board and piece preferences stored inside games.json migrate with the save; the new theme and display settings start from defaults.
+Woodpush stores games in %APPDATA%\Woodpush\games.json. On first launch it copies an existing save from the save folder used by releases before 2.5 (first in %APPDATA%, then in %LOCALAPPDATA%). A save is copied only when the Woodpush folder does not already contain one, and the old file is never modified or deleted. Close the old version before the first Woodpush launch. Board and piece preferences stored inside games.json migrate with the save; the theme and display settings start from defaults.
 
 Play in one app window at a time. Computer and pass-and-play positions save after moves and resume on launch. The game keeps up to 50 records plus the current game. Only the host records completed LAN games. Network rooms do not survive a host restart.
 
@@ -38,19 +47,25 @@ Play in one app window at a time. Computer and pass-and-play positions save afte
 
 Woodpush uses Go for the native Windows window, local HTTP service, saves, and two-seat WebSocket host. Chessground renders the board. The client uses chess.js and the LAN server validates moves independently with notnil/chess. The program uses selected Lichess components and ports listed in CREDITS.md. It runs independently of Lichess services.
 
-The archive includes Go dependencies, Windows resource data, app assets, the compiled UI and source. Use Go 1.24.2 or later and Python 3. Run the following from the project folder to regenerate the allowlisted source distribution and package the included UI.
+The UI bundle (`app/bundle.js`), the Windows resource object (`rsrc_windows_amd64.syso`, built from `winres.json`) and the embedded source archive (`source.zip`) are generated; CI regenerates them on every run. Use Go 1.24.2 or later, Node.js 24 and Python 3, and run from the project folder:
 
+    npm ci
+    npm run build
+    npm test
+    python check_branding.py
+    go run github.com/tc-hib/go-winres@latest make --in winres.json --arch amd64
     python package.py
-    go test -buildvcs=false .
-    go build -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o Woodpush.exe .
-
-For JavaScript tests and a reproducible bundle check, run `npm ci`, `npm test`, then `npm run build`. The CI workflow runs JS tests, checks that the committed UI bundle is current, regenerates and verifies the source archive, runs Go tests (including race) and cross-builds Woodpush.exe.
+    python -B -m unittest package_test.py
+    go test -mod=vendor -buildvcs=false ./...
+    go build -mod=vendor -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o Woodpush.exe .
 
 On Linux, prefix the final build with GOOS=windows GOARCH=amd64. For local browser tests on Linux, run KS_TEST_DATA=/tmp/ks-test go run -buildvcs=false . and open the printed URL. The Linux test host restricts both seats to loopback. The Windows host binds LAN games to the selected private IPv4 interface.
 
-To regenerate the art with Node.js 24, run `node carve.cjs` for the pieces and `node timber.cjs` for the wood. To change the UI source, use Node.js 24 and npm. Run npm ci and npm run build before repeating the packaging steps. Source for the bundled chess libraries is included in js-sources.zip. To change the icon or manifest, regenerate the resource object with github.com/akavel/rsrc v0.10.2 using rsrc -ico icon.ico -manifest app.manifest -arch amd64.
+To build the installer, portable files and checksums on Windows, install Inno Setup 6.3+ and run `installer\build-release.ps1`. RELEASING.md describes the automated tag-based release, the manual test checklist and code-signing caveats.
 
-The source.zip generated by package.py is embedded in the executable. Help offers that archive to both the host and network guest. Rebuild it whenever redistributing a changed version.
+To regenerate the art with Node.js 24, run `node carve.cjs` for the pieces and `node timber.cjs` for the wood. Source for the bundled chess libraries is included in js-sources.zip.
+
+package.py builds source.zip from an explicit allowlist, so local secrets and build output are never included. The archive is embedded in the executable and offered under Help to both the host and network guest.
 
 ## License
 
