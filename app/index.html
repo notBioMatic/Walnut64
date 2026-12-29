@@ -1,37 +1,57 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Woodpush</title>
-<link rel="icon" href="knight.svg" />
-<link rel="stylesheet" href="base.css" />
-<link rel="stylesheet" href="style.css" />
-<link rel="stylesheet" href="display.css" />
-<script src="bundle.js" defer></script>
-<script type="module" src="/display.js"></script>
-</head>
-<body>
-<header><nav>
-<div class="brand"><img src="knight.svg" alt="" />Woodpush</div><div class="span"></div>
-<button id="archive" class="flat" title="My games"><i data-i="History"></i><span>My games</span></button><b class="divider"></b>
-<button id="audio" title="Mute sound" class="flat"></button>
-<button id="settings" title="Settings" class="flat"><i data-i="Settings"></i></button>
-<button id="help" title="Help & credits" class="flat"><i data-i="CircleHelp"></i></button>
-<button id="new" class="primary"><i data-i="Plus"></i><span>New game</span></button>
-</nav></header>
-<main><section id="arena">
-<div id="statusBar"><div id="turnText"><strong id="status" aria-live="polite">Your move</strong><small id="lastText"></small></div><div class="span"></div>
-<div id="timeLabel" title="Clock of the side to move"><i data-i="Clock3"></i><span id="activeTime"></span></div>
-<div id="balance" title="Material balance"><i data-i="Scale"></i><span id="score">Even</span></div>
-<button id="resign" title="Resign"><i data-i="Flag"></i></button><button id="badge" title="Adjust difficulty"></button><button id="focus" title="Focus mode (B)"><i data-i="Maximize2"></i></button></div>
-<div class="frame"><div id="surface"><svg id="lastArrow" viewBox="0 0 800 800" aria-hidden="true"><path id="shaft" /></svg><div id="board" class="cg-wrap" aria-label="Chessboard"></div></div></div>
-</section><aside>
-<section class="card" id="match"><div class="row"><button id="mode" title="Game setup"><span id="matchTitle"></span></button><div id="preset"></div></div><div class="players"><div class="player" id="top"></div><div class="player" id="bottom"></div></div><div id="difficulty"><div class="row"><label for="level">Difficulty</label><output id="value"></output></div><input aria-label="Difficulty" type="range" min="1" max="10" id="level" /></div><div id="info"></div></section>
-<section class="card" id="journal"><div class="row sectionTitle"><strong><i data-i="ListOrdered"></i>Moves</strong><button id="export" title="Export PGN" class="flat"><i data-i="Download"></i></button></div><div id="opening"></div><div id="moves"></div><div id="transport"><button id="first" title="Starting position"><i data-i="ChevronsLeft"></i></button><button id="prev" title="Previous move"><i data-i="ChevronLeft"></i></button><button id="next" title="Next move"><i data-i="ChevronRight"></i></button><button id="last" title="Latest move"><i data-i="ChevronsRight"></i></button></div></section>
-<section id="tools" class="card"><button id="undo" title="Undo (U)"><i data-i="Undo2"></i>Undo</button><button id="hint" title="Hint (H)"><i data-i="Lightbulb"></i>Hint</button><button id="flip" title="Flip board (F)"><i data-i="ArrowDownUp"></i>Flip</button></section>
-<section class="card" id="finishes"><div class="row"><strong>Board finish</strong><button id="customize" title="Board and piece settings"><span id="finishLabel"></span><i data-i="ChevronDown"></i></button></div><div id="swatches"></div></section>
-</aside></main>
-<footer id="copyright">Woodpush · © Roman Vahabov &amp; Fateh "Bio" Mammadzada</footer>
-<dialog id="dialog"></dialog><div id="toast" role="status"></div>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Woodpush</title>
+    <link rel="icon" href="knight.svg" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="theme.css" />
+    <script src="bundle.js" defer></script>
+    <script src="theme.js" defer></script>
+  </head>
+  <body>
+    <header><nav>
+      <div class="brand"><img src="knight.svg" alt="" />Woodpush</div>
+      <div class="span"></div>
+      <label for="appearance">Theme</label>
+      <select id="appearance" aria-label="Appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Auto</option></select>
+      <button id="displayBtn" type="button" class="flat" title="Display settings" aria-haspopup="dialog" aria-controls="displayDialog">Display</button>
+      <button id="archive" class="flat" title="My games"><i data-i="History"></i><span>My games</span></button>
+      <b class="divider"></b>
+      <button id="audio" title="Mute sound" class="flat"></button>
+      <button id="settings" title="Settings" class="flat"><i data-i="Settings"></i></button>
+      <button id="help" title="Help & credits" class="flat"><i data-i="CircleHelp"></i></button>
+      <button id="new" class="primary"><i data-i="Plus"></i><span>New game</span></button>
+    </nav></header>
+    <main>
+      <section id="arena">
+        <div id="statusBar"><div id="turnText"><strong id="status" aria-live="polite">Your move</strong><small id="lastText"></small></div><div class="span"></div>
+          <div id="timeLabel" title="Clock of the side to move"><i data-i="Clock3"></i><span id="activeTime"></span></div>
+          <div id="balance" title="Material balance"><i data-i="Scale"></i><span id="score">Even</span></div>
+          <button id="resign" title="Resign"><i data-i="Flag"></i></button><button id="badge" title="Adjust difficulty"></button>
+          <button id="focus" title="Focus mode (B)"><i data-i="Maximize2"></i></button>
+        </div>
+        <div class="frame"><div id="surface"><svg id="lastArrow" viewBox="0 0 800 800" aria-hidden="true"><path id="shaft" /></svg><div id="board" class="cg-wrap" aria-label="Chessboard"></div></div></div>
+      </section>
+      <aside>
+        <section class="card" id="match"><div class="row"><button id="mode" title="Game setup"><span id="matchTitle"></span></button><div id="preset"></div></div><div class="players"><div class="player" id="top"></div><div class="player" id="bottom"></div></div><div id="difficulty"><div class="row"><label for="level">Difficulty</label><output id="value"></output></div><input aria-label="Difficulty" type="range" min="1" max="10" id="level" /></div><div id="info"></div></section>
+        <section class="card" id="journal"><div class="row sectionTitle"><strong><i data-i="ListOrdered"></i>Moves</strong><button id="export" title="Export PGN" class="flat"><i data-i="Download"></i></button></div><div id="opening"></div><div id="moves"></div><div id="transport"><button id="first" title="Starting position"><i data-i="ChevronsLeft"></i></button><button id="prev" title="Previous move (←)"><i data-i="ChevronLeft"></i></button><button id="next" title="Next move (→)"><i data-i="ChevronRight"></i></button><button id="last" title="Latest move"><i data-i="ChevronsRight"></i></button></div></section>
+        <section id="tools" class="card"><button id="undo" title="Undo (U)"><i data-i="Undo2"></i>Undo</button><button id="hint" title="Hint (H)"><i data-i="Lightbulb"></i>Hint</button><button id="flip" title="Flip board (F)"><i data-i="ArrowDownUp"></i>Flip</button></section>
+        <section class="card" id="finishes"><div class="row"><strong>Board finish</strong><button id="customize" title="Board and piece settings"><span id="finishLabel"></span><i data-i="ChevronDown"></i></button></div><div id="swatches"></div></section>
+      </aside>
+    </main>
+    <footer class="woodpush-credit">© Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada · Woodpush</footer>
+    <dialog id="dialog"></dialog><div id="toast" role="status"></div>
+    <dialog id="displayDialog" aria-labelledby="displayTitle">
+      <h2 id="displayTitle">Display</h2>
+      <div class="displayRow"><label for="uiScale">UI scale</label><input id="uiScale" type="range" min="80" max="130" step="5" value="100" /><output id="uiScaleValue">100%</output></div>
+      <div class="displayRow"><label for="animationDuration">Animation duration</label><input id="animationDuration" type="range" min="0" max="600" step="10" value="190" /><output id="animationDurationValue">190 ms</output></div>
+      <div class="displayRow"><label for="hlColor">Move highlight</label><input id="hlColor" type="color" value="#f8c542" /></div>
+      <div class="displayRow"><label for="arrowColor">Last-move arrow</label><input id="arrowColor" type="color" value="#714613" /></div>
+      <div class="displayRow"><button id="fullscreenBtn" type="button">Fullscreen (F11)</button></div>
+      <div class="displayActions"><button id="displayReset" type="button">Reset colors</button><button id="displayClose" type="button" class="primary">Done</button></div>
+    </dialog>
+  </body>
+</html>

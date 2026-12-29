@@ -267,6 +267,12 @@ const cg = Chessground($("board"), {
   animation: { duration: 190 },
   draggable: { showGhost: true },
 });
+document.addEventListener("woodpush:displaychange", (event) => {
+  const duration = event.detail?.animation;
+  if (Number.isInteger(duration) && duration >= 0 && duration <= 600) {
+    cg.set({ animation: { duration } });
+  }
+});
 const turn = () => game.turn(),
   atEnd = () => cursor === line.length,
   human = () =>

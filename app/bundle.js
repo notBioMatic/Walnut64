@@ -6315,6 +6315,12 @@
     animation: { duration: 190 },
     draggable: { showGhost: true }
   });
+  document.addEventListener("woodpush:displaychange", (event) => {
+    const duration = event.detail?.animation;
+    if (Number.isInteger(duration) && duration >= 0 && duration <= 600) {
+      cg.set({ animation: { duration } });
+    }
+  });
   var turn = () => game.turn();
   var atEnd = () => cursor === line.length;
   var human = () => mode === "local" || mode === "cpu" && turn() === side || mode === "lan" && turn() === side && ready2;

@@ -1,13 +1,13 @@
 {
-  "name": "knightshift",
-  "version": "2.0.0",
-  "description": "KnightShift desktop chess",
+  "name": "woodpush",
+  "version": "2.5.0",
+  "description": "Woodpush desktop chess",
   "scripts": {
     "build": "esbuild game.js --bundle --outfile=app/bundle.js --target=chrome100",
     "test": "node --test"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": ["chess", "desktop", "woodpush"],
+  "author": "Roman Vahabov & Fateh \"Bio\" Mammadzada",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "dependencies": {

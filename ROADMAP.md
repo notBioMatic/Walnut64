@@ -2,10 +2,11 @@
 
 ## 2.5 delivery stages
 
-### Stage 1: appearance (in progress)
+### Stage 1: appearance and branding (in progress)
 - Light, dark and automatic system theme; default stays light.
 - Display preferences for interface scale, animation duration, highlight and arrow colours.
 - F11 browser fullscreen; native borderless Windows fullscreen needs separate WebView2 integration.
+- Complete branding across the UI, executable resources, documentation and packaging while preserving third-party notices.
 - Preserve Walnut, Maple, Rosewood, Olive and Ebony, existing piece sets, material balance and compact status bar.
 
 ### Stage 2: gameplay and audio (planned)
@@ -27,8 +28,9 @@
 - Internet matchmaking and relay service.
 - Accounts, profiles, ratings and achievements.
 
-## Compatibility and licensing requirements
+## Compatibility and release requirements
 - Keep legacy game JSON compatible and migrate without overwriting a newer save.
 - Preserve Stockfish attribution, `stockfish-source.zip`, all notices in `licenses/`, and AGPL source-distribution obligations.
-- Never silently change existing chess rules or LAN trust boundaries.
+- Never silently change existing chess rules, casual timeout rules or LAN trust boundaries, and do not require online services.
+- Run JavaScript tests, the reproducible UI build, source packaging tests, Go tests and the Windows cross-build before merging a release.
 - Changes are reviewed in a pull request before merging.
