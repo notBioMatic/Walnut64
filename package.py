@@ -4,8 +4,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 ROOT_FILES = {
-    "CREDITS.md", "LICENSE", "README.md", "ROADMAP.md", "app.manifest",
-    "carve.cjs", "engine.js", "engine.test.js", "game.js", "go.mod",
+    "BRANDING.md", "CREDITS.md", "LICENSE", "README.md", "ROADMAP.md",
+    "app.manifest", "carve.cjs", "display-prefs.js", "display-prefs.test.js",
+    "engine.js", "engine.test.js", "game.js", "go.mod",
     "go.sum", "icon.ico", "icon.svg", "js-sources.zip", "main_linux.go",
     "main_windows.go", "lan-sync.js", "lan-sync.test.js", "material.ts",
     "package-lock.json", "package.json", "package.py", "package_test.py",
