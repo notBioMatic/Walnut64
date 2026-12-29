@@ -1,13 +1,23 @@
 # Woodpush roadmap
 
-## 2.5, incremental delivery
+## 2.5 foundation (in progress)
+- Product identity, developer copyright, appearance toggle with light/dark/system theme.
+- Preserve existing board finishes, chess rules, saved games, LAN replay and licensed Stockfish assets.
+- Follow-up: move appearance settings into validated game preferences, complete Windows resource branding, rebuild embedded source archive and run CI.
 
-The first implementation slice adds a light/dark/automatic appearance selector while retaining the original cream and wood board finishes. Appearance preference is stored separately from chess game saves; no game records are rewritten.
+## 2.5 gameplay and personalization (not yet implemented)
+- Additional wood/marble boards and properly licensed piece sets; adjustable animation speed, highlight/arrow colors, UI scaling, borderless fullscreen.
+- Move/capture/check animations, premoves, draw offers, rematch, resume versus AI, custom clocks and captured-piece display.
+- Selectable wooden and standard sound packs, clock tick, independent volumes and low-time warning.
+- PGN import/export, post-game Stockfish analysis, evaluation bar, move classification, best-move hints, accuracy, optional Coach Mode (off in casual/LAN).
+- LAN usernames, authoritative time controls, sanitized/rate-limited chat, synchronized draw/rematch and reconnect.
+- English, Azerbaijani and Turkish localization (retain Russian if present); customizable keyboard shortcuts, safe save migration/recovery, Windows installer and portable instructions.
 
-Still planned for 2.5: extra wood and marble boards, additional appropriately licensed pieces, animation and UI scaling controls, customizable highlights and arrows, Windows borderless fullscreen; premoves, draw offers and synchronized LAN rematches; custom clocks and captured-piece improvements; sound packs and per-cue volume; Stockfish post-game analysis and optional Coach Mode; PGN import, usernames, LAN chat and time controls; English, Azerbaijani, Turkish and Russian localization; configurable shortcuts, save migration verification, installer and portable distribution.
+## 3.0+ deferred
+- 3D board, internet matchmaking, accounts/profiles, ratings, achievements.
 
-Implement multiplayer changes with server-authoritative validation and tests. Preserve existing chess behavior and AGPL/GPL attribution, including `licenses/` and `stockfish-source.zip`. Do not remove or rewrite historical save data during migration.
-
-## 3.0+
-
-3D board, internet matchmaking, online profiles, ratings and achievements are deferred and are not part of the 2.5 release.
+## Release gates
+1. Keep the Stockfish GPL-3.0 attribution in `licenses/` and corresponding source in `stockfish-source.zip`.
+2. Do not overwrite existing user saves during any migration; keep a backup and test both old and new schemas.
+3. Run `npm ci && npm test && npm run build`, Python package tests, Go tests and Windows cross-build; regenerate `source.zip` and Windows resources before distributing.
+4. Do not merge until bundled UI and embedded source match the edited sources and license notices remain intact.
