@@ -1,0 +1,80 @@
+name: Release
+
+# Push a tag such as v2.5.0 (must match package.json) to build the installer,
+# portable build, source archive and SHA256SUMS.txt and open a DRAFT release.
+# workflow_dispatch builds the same files as a workflow artifact only.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Keep LF line endings (source.zip must match Linux builds)
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.2"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check version
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $VERSION" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build release files
+        shell: pwsh
+        run: ./installer/build-release.ps1 -SkipTests
+      - name: Smoke-test installer (silent install, launch, uninstall)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $setup = Get-ChildItem dist\Woodpush-*-setup-x64.exe | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP "WoodpushSmoke"
+          Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", "/DIR=$dir" -Wait
+          if (-not (Test-Path "$dir\Woodpush.exe")) { throw "Woodpush.exe was not installed" }
+          $app = Start-Process "$dir\Woodpush.exe" -PassThru
+          Start-Sleep -Seconds 8
+          if ($app.HasExited) { throw "Woodpush.exe exited early with code $($app.ExitCode)" }
+          Stop-Process -Id $app.Id -Force
+          Start-Sleep -Seconds 2
+          Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path "$dir\Woodpush.exe"); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path "$dir\Woodpush.exe") { throw "Uninstall left Woodpush.exe behind" }
+          Write-Host "Install, launch and uninstall smoke test passed."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: woodpush-${{ steps.version.outputs.version }}-windows
+          path: dist/*
+      - name: Create draft GitHub release
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+            --title "Woodpush ${{ steps.version.outputs.version }}" \
+            --notes-file .github/RELEASE_NOTES.md
