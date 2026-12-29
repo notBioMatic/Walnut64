@@ -17,6 +17,7 @@
       <div class="span"></div>
       <label for="appearance">Theme</label>
       <select id="appearance" aria-label="Appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Auto</option></select>
+      <button id="displayBtn" type="button" class="flat" title="Display settings" aria-haspopup="dialog" aria-controls="displayDialog">Display</button>
       <button id="archive" class="flat" title="My games"><i data-i="History"></i><span>My games</span></button>
       <b class="divider"></b>
       <button id="audio" title="Mute sound" class="flat"></button>
@@ -43,5 +44,12 @@
     </main>
     <footer class="woodpush-credit">© Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada · Woodpush</footer>
     <dialog id="dialog"></dialog><div id="toast" role="status"></div>
+    <dialog id="displayDialog" aria-labelledby="displayTitle">
+      <h2 id="displayTitle">Display</h2>
+      <div class="displayRow"><label for="hlColor">Move highlight</label><input id="hlColor" type="color" value="#f8c542" /></div>
+      <div class="displayRow"><label for="arrowColor">Last-move arrow</label><input id="arrowColor" type="color" value="#714613" /></div>
+      <div class="displayRow"><button id="fullscreenBtn" type="button">Fullscreen (F11)</button></div>
+      <div class="displayActions"><button id="displayReset" type="button">Reset colors</button><button id="displayClose" type="button" class="primary">Done</button></div>
+    </dialog>
   </body>
 </html>
