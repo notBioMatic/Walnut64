@@ -14,6 +14,8 @@ Copyright © Roman Vahabov & Fateh "Bio" Mammadzada.
 4. Tag and push: `git tag v2.5.0 && git push origin v2.5.0`.
 5. The **Release** workflow runs CI, builds everything on `windows-latest`, smoke-tests a silent install, launch and uninstall, uploads the files as an artifact and creates a **draft** release. Review it, then publish.
 
+You can also run the **Release** workflow manually (Actions → Release → Run workflow) on any branch; it then only uploads the files as a workflow artifact.
+
 ## Local build on Windows
 
 Requirements: Go 1.24.2+, Node.js 24, Python 3, Inno Setup 6.3+.
@@ -55,7 +57,7 @@ Rewriting history removes the old name from past commits, but:
 
 If you still want it, on a fresh mirror clone:
 
-    git clone --mirror https://<scrubbed-url-domain>/romn4rch/Woodpush.git woodpush-rewrite
+    git clone --mirror git@github.com:romn4rch/Woodpush.git woodpush-rewrite
     cd woodpush-rewrite
     printf 'regex:(?i)knight[\\s_.-]*shift==>Woodpush\n' > ../replacements.txt
     git filter-repo --replace-text ../replacements.txt
