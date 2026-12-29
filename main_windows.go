@@ -1,0 +1,52 @@
+package main
+
+import (
+	web "github.com/jchv/go-webview2"
+	"github.com/jchv/go-webview2/webviewloader"
+	"os"
+	"path/filepath"
+	"runtime"
+	"syscall"
+	"unsafe"
+)
+
+func init() { runtime.LockOSThread() }
+
+var user32 = syscall.NewLazyDLL("user32.dll")
+
+func message(s string) {
+	a, _ := syscall.UTF16PtrFromString(s)
+	b, _ := syscall.UTF16PtrFromString("KnightShift")
+	user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(a)), uintptr(unsafe.Pointer(b)), 16)
+}
+func main() {
+	base, e := os.UserCacheDir()
+	if e != nil {
+		message(e.Error())
+		return
+	}
+	dir := filepath.Join(base, "KnightShift")
+	url, e := start(dir)
+	if e != nil {
+		message(e.Error())
+		return
+	}
+	if version, e := webviewloader.GetInstalledVersion(); e != nil || version == "" {
+		message("KnightShift needs Microsoft Edge WebView2 Runtime. Install the Evergreen Runtime from Microsoft and reopen the game.")
+		return
+	}
+	metrics := user32.NewProc("GetSystemMetrics")
+	sw, _, _ := metrics.Call(0)
+	sh, _, _ := metrics.Call(1)
+	dpi, _, _ := user32.NewProc("GetDpiForSystem").Call()
+	scale := max(uint(dpi), 96)
+	w := web.NewWithOptions(web.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(dir, "WebView"), WindowOptions: web.WindowOptions{Title: "KnightShift", Width: min(1270*scale/96, uint(sw)*94/100), Height: min(940*scale/96, uint(sh)*90/100), Center: true, IconId: 2}})
+	if w == nil {
+		message("Could not start the game window. Please check WebView2.")
+		return
+	}
+	defer w.Destroy()
+	w.SetSize(530, 480, web.HintMin)
+	w.Navigate(url)
+	w.Run()
+}

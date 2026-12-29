@@ -1,0 +1,21 @@
+{
+  "name": "knightshift",
+  "version": "2.0.0",
+  "description": "KnightShift desktop chess",
+  "scripts": {
+    "build": "esbuild game.js --bundle --outfile=app/bundle.js --target=chrome100"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0-or-later",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@lichess-org/chessground": "^10.5.0",
+    "chess.js": "^1.4.0",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.96.0"
+  },
+  "private": true
+}

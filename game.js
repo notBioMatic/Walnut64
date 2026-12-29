@@ -1,0 +1,1380 @@
+import { Chess } from "chess.js";
+import { Chessground } from "@lichess-org/chessground";
+import { getMaterialDiff, getScore } from "./material";
+import * as engine from "./engine";
+import {
+  createIcons,
+  History,
+  Clock3,
+  Scale,
+  Maximize2,
+  Minimize2,
+  Check,
+  Settings,
+  CircleHelp,
+  Plus,
+  ListOrdered,
+  Download,
+  ChevronsLeft,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsRight,
+  Undo2,
+  Lightbulb,
+  ArrowDownUp,
+  Flag,
+  Bot,
+  UserRound,
+  Volume2,
+  VolumeX,
+  Infinity as Infinite,
+  ChevronDown,
+  X,
+  Users,
+  Wifi,
+  Copy,
+  ChessKnight,
+  BookOpen,
+} from "lucide";
+const icons = {
+  History,
+  Clock3,
+  Scale,
+  Maximize2,
+  Minimize2,
+  Check,
+  Settings,
+  CircleHelp,
+  Plus,
+  ListOrdered,
+  Download,
+  ChevronsLeft,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsRight,
+  Undo2,
+  Lightbulb,
+  ArrowDownUp,
+  Flag,
+  Bot,
+  UserRound,
+  Volume2,
+  VolumeX,
+  Infinite,
+  ChevronDown,
+  X,
+  Users,
+  Wifi,
+  Copy,
+  ChessKnight,
+  BookOpen,
+};
+const $ = (id) => document.getElementById(id),
+  click = (id, f) => ($(id).onclick = f);
+const icon = (name) => '<i data-i="' + name + '"></i>';
+function drawIcons() {
+  createIcons({ icons, nameAttr: "data-i", attrs: { "stroke-width": 1.8 } });
+  document
+    .querySelectorAll("button[title]")
+    .forEach((b) => b.setAttribute("aria-label", b.title));
+}
+const dialog = $("dialog"),
+  params = new URLSearchParams(location.hash.slice(1)),
+  desk = params.get("desktop"),
+  join = params.get("join");
+const full = (c) => (c === "w" ? "white" : "black"),
+  name = (c) => (c === "w" ? "White" : "Black"),
+  other = (c) => (c === "w" ? "b" : "w");
+const labels = {
+  cpu: "vs Computer",
+  local: "Pass & play",
+  lan: "LAN match",
+  review: "Game review",
+};
+const strengths = [
+  "",
+  "Rookie",
+  "Novice",
+  "Casual",
+  "Club",
+  "Skilled",
+  "Advanced",
+  "Expert",
+  "Master",
+  "Elite",
+  "Maximum",
+];
+const presets = {
+  0: "Unlimited",
+  "1+0": "1 min",
+  "3+2": "3 min + 2 sec",
+  "5+0": "5 min",
+  "10+0": "10 min",
+  "15+10": "15 min + 10 sec",
+  "30+0": "30 min",
+};
+// Board faces, then the shadow, midtone and highlight of the matching rim.
+const themes = {
+  Walnut: ["#efd0ac", "#b88866", "#472618", "#653c26", "#936042"],
+  Maple: ["#fae5bc", "#c69558", "#633e22", "#8e5e30", "#bd874f"],
+  Rosewood: ["#f1ceaf", "#9c5945", "#381713", "#5d2821", "#894738"],
+  Olive: ["#e4dfbc", "#8a906d", "#2a3223", "#424b35", "#686f50"],
+  Ebony: ["#e1d9c9", "#767371", "#201f1d", "#353332", "#55514e"],
+  Midnight: ["#e2e5f1", "#7986ab", "#212533", "#323951", "#515876"],
+  Forest: ["#e7ebd4", "#749686", "#273c33", "#304b3d", "#516b5d"],
+  Glacier: ["#d8e9ee", "#6190a5", "#263d4d", "#354e60", "#53758c"],
+  Lilac: ["#ece3f0", "#9982ad", "#32243b", "#523f60", "#795881"],
+};
+const finishes = Object.keys(themes).slice(0, 5);
+const pieceDir = () => (prefs.pieces === "Classic" ? "pieces" : "turned");
+function chooseTheme(theme) {
+  prefs.theme = theme;
+  style();
+  save();
+}
+function swatches() {
+  for (const key of finishes) {
+    const btn = document.createElement("button");
+    btn.title = key;
+    btn.dataset.wood = key;
+    const [light, dark, , frame] = themes[key];
+    btn.style.setProperty("--sw1", light);
+    btn.style.setProperty("--sw2", dark);
+    btn.style.setProperty("--sw3", frame);
+    btn.innerHTML = "<span>" + icon("Check") + "</span>";
+    btn.onclick = () => chooseTheme(key);
+    $("swatches").append(btn);
+  }
+}
+function focusBoard() {
+  const on = document.body.classList.toggle("focus");
+  $("focus").title = on ? "Exit focus mode (B)" : "Focus mode (B)";
+  $("focus").innerHTML = icon(on ? "Minimize2" : "Maximize2");
+  $("focus").setAttribute("aria-pressed", String(on));
+  window.scrollTo(0, 0);
+  fitBoard();
+  drawIcons();
+  requestAnimationFrame(() => cg.redrawAll());
+}
+// A separate layer keeps the tip clear of the carved piece and leaves
+// Chessground's hint and right-drag arrows available independently.
+function paintLastMove(m) {
+  const layer = $("lastArrow");
+  layer.style.display = !m || !prefs.arrow ? "none" : "block";
+  if (!m || !prefs.arrow) return;
+  const xy = (square) => {
+    const file = square.charCodeAt(0) - 97,
+      rank = Number(square[1]) - 1;
+    return face === "w"
+      ? [50 + 100 * file, 750 - 100 * rank]
+      : [750 - 100 * file, 50 + 100 * rank];
+  };
+  const [x, y] = xy(m.from),
+    [tx, ty] = xy(m.to);
+  const dx = tx - x,
+    dy = ty - y,
+    angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const distance = Math.hypot(dx, dy),
+    end = distance - (dy > 0 ? 40 : 36);
+  const base = end - 24;
+  $("shaft").setAttribute(
+    "d",
+    "M0 -4.5 H" +
+      base +
+      " V-15 L" +
+      end +
+      " 0 L" +
+      base +
+      " 15 V4.5 H0 A4.5 4.5 0 0 1 0 -4.5Z",
+  );
+  $("shaft").setAttribute(
+    "transform",
+    "translate(" + x + " " + y + ") rotate(" + angle + ")",
+  );
+}
+const audio = {};
+let prefs = {
+    level: 3,
+    theme: "Walnut",
+    pieces: "Carved",
+    arrow: true,
+    grain: true,
+    design: 2,
+    sound: true,
+    volume: 65,
+    coords: true,
+    dots: true,
+    rotate: false,
+  },
+  library = [],
+  saved = null,
+  book = {};
+let game = new Chess(),
+  mode = "cpu",
+  side = "w",
+  face = "w",
+  result = "",
+  cursor = 0,
+  line = [],
+  pace = "0",
+  clock = [0, 0],
+  mark = 0,
+  stamps = [],
+  busy = false,
+  recordId = "",
+  room = "",
+  ready = false,
+  socket,
+  network = "",
+  retry = 0,
+  tipTimer,
+  archived = null;
+let saveQueue = Promise.resolve();
+// Snap all eight files and ranks to whole device pixels. This also keeps
+// the exterior lettering centred when WebView2 is scaled on a high-DPI display.
+const frame = document.querySelector(".frame");
+function fitBoard() {
+  const rect = frame.getBoundingClientRect(),
+    ratio = window.devicePixelRatio || 1;
+  const extent = rect.width * ratio;
+  const size = 8 * Math.round((extent * 0.95) / 8);
+  const offset = (extent - size) / 2;
+  const shift = prefs.coords ? extent * 0.0113 : 0;
+  const px = (n) => n / ratio + "px";
+  const s = $("surface").style;
+  s.width = px(size);
+  s.left = px(
+    Math.round(rect.left * ratio + offset + shift) - rect.left * ratio,
+  );
+  s.top = px(Math.round(rect.top * ratio + offset - shift) - rect.top * ratio);
+}
+fitBoard();
+new ResizeObserver(fitBoard).observe(frame);
+window.addEventListener("resize", fitBoard);
+const cg = Chessground($("board"), {
+  movable: { free: false, rookCastle: false, events: { after: userMove } },
+
+  premovable: { enabled: false },
+  disableContextMenu: true,
+  animation: { duration: 190 },
+  draggable: { showGhost: true },
+});
+const turn = () => game.turn(),
+  atEnd = () => cursor === line.length,
+  human = () =>
+    mode === "local" ||
+    (mode === "cpu" && turn() === side) ||
+    (mode === "lan" && turn() === side && ready);
+const uci = (m) => m.from + m.to + (m.promotion || "");
+const decode = (s) => ({
+  from: s.slice(0, 2),
+  to: s.slice(2, 4),
+  promotion: s[4],
+});
+function tip(t) {
+  clearTimeout(tipTimer);
+  $("toast").textContent = t;
+  $("toast").classList.add("show");
+  tipTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
+}
+function sound(id) {
+  if (!prefs.sound) return;
+  try {
+    let a = (audio[id] ??= new Audio("sounds/" + id + ".ogg"));
+    a.currentTime = 0;
+    a.volume = prefs.volume / 100;
+    a.play().catch(() => {});
+  } catch {}
+}
+async function api(op, body) {
+  const r = await fetch("/api?action=" + op, {
+    method: "POST",
+    headers: { "X-Desk": desk },
+    body,
+  });
+  if (!r.ok) throw Error("Could not " + op.split("&")[0]);
+  return r.json();
+}
+function snapshot() {
+  return {
+    mode,
+    side,
+    pace,
+    level: prefs.level,
+    clock: [...clock],
+    stamps: [...stamps],
+    moves: line.map(uci),
+    result,
+    date: Date.now(),
+    id: recordId,
+  };
+}
+function save() {
+  if (!desk) return;
+  if (mode === "cpu" || mode === "local")
+    saved = line.length && !result ? { ...snapshot(), clock: times() } : null;
+  const data = JSON.stringify({ prefs, library, saved });
+  saveQueue = saveQueue
+    .then(() => api("save", data))
+    .catch(() => tip("Could not save to this PC"));
+}
+// Save a running clock periodically as well as after every move.
+setInterval(() => {
+  if (desk && mark && !result) save();
+}, 5000);
+function modal(title, html, after, locked = false) {
+  if (dialog.open) dialog.close();
+  dialog.innerHTML =
+    '<div class="row heading"><h2>' +
+    title +
+    "</h2>" +
+    (locked
+      ? ""
+      : '<button class="flat" id="dismiss" title="Close">' +
+        icon("X") +
+        "</button>") +
+    "</div>" +
+    html;
+  if (!locked) click("dismiss", () => dialog.close());
+  dialog.oncancel = (e) => {
+    if (locked) e.preventDefault();
+  };
+  dialog.onclick = (e) => {
+    if (!locked && e.target === dialog) {
+      const r = dialog.getBoundingClientRect();
+      if (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      )
+        dialog.close();
+    }
+  };
+  drawIcons();
+  dialog.showModal();
+  after?.();
+}
+function range(id, n) {
+  const v = $(id);
+  v.value = n;
+  v.style.setProperty("--fill", (100 * (n - v.min)) / (v.max - v.min) + "%");
+}
+function language(n) {
+  return strengths[n] + " · " + n + "/10";
+}
+function style() {
+  const css = document.documentElement.style,
+    colors = themes[prefs.theme];
+  css.setProperty("--light", colors[0]);
+  css.setProperty("--dark", colors[1]);
+  ["--rimDark", "--rimMid", "--rimLight"].forEach((k, i) =>
+    css.setProperty(k, colors[i + 2]),
+  );
+  document.body.classList.toggle(
+    "plain",
+    !prefs.grain || !finishes.includes(prefs.theme),
+  );
+  document.body.classList.toggle("classic", prefs.pieces === "Classic");
+  document.body.classList.toggle("noCoords", !prefs.coords);
+  fitBoard();
+  $("finishLabel").textContent = prefs.theme;
+  for (const b of $("swatches").children)
+    b.setAttribute("aria-pressed", String(b.dataset.wood === prefs.theme));
+  $("badge").textContent = "Lv " + prefs.level;
+
+  $("audio").innerHTML = icon(prefs.sound ? "Volume2" : "VolumeX");
+  $("audio").title = prefs.sound ? "Mute sound" : "Enable sound";
+  $("archive").hidden = !desk;
+  drawIcons();
+}
+function updateLevel() {
+  $("badge").textContent = "Lv " + prefs.level;
+  range("level", prefs.level);
+  $("value").textContent = language(prefs.level);
+  document
+    .querySelectorAll(".botLevel")
+    .forEach((el) => (el.textContent = "Level " + prefs.level));
+}
+function showPlayer(id, c, fen) {
+  const bot = mode === "cpu" && c !== side;
+  const who = bot
+    ? "Stockfish"
+    : mode === "local" || mode === "review"
+      ? name(c)
+      : c === side
+        ? "You"
+        : "Opponent";
+  const pic = '<img alt="" src="' + pieceDir() + "/" + c + 'K.svg">';
+  const diff = getMaterialDiff(fen),
+    delta = getScore(diff) * (c === "w" ? 1 : -1);
+  let pieces = "";
+  for (const [r, p] of Object.entries({
+    pawn: "P",
+    knight: "N",
+    bishop: "B",
+    rook: "R",
+    queen: "Q",
+  }))
+    pieces += (
+      '<img src="' +
+      pieceDir() +
+      "/" +
+      other(c) +
+      p +
+      '.svg" alt="">'
+    ).repeat(diff[full(c)][r]);
+  if (delta > 0) pieces += "<span>+" + delta + "</span>";
+  $(id).classList.toggle(
+    "active",
+    !result && turn() === c && atEnd() && (mode !== "lan" || ready),
+  );
+  $(id).innerHTML =
+    '<div class="avatar ' +
+    c +
+    '">' +
+    pic +
+    '</div><div><div class="playerName">' +
+    who +
+    (bot ? '<span class="tag botLevel"></span>' : "") +
+    '</div><div class="captures">' +
+    pieces +
+    '</div></div><div class="span"></div><div class="clock" id="clock' +
+    c +
+    '">' +
+    (pace === "0" ? icon("Infinite") : "") +
+    "</div>";
+}
+function times() {
+  const v = [...clock];
+  if (mark && !result && pace !== "0")
+    v[turn() === "w" ? 0 : 1] -= performance.now() - mark;
+  return v;
+}
+function clocks() {
+  if (pace === "0") {
+    if ($("activeTime").textContent !== "∞") $("activeTime").textContent = "∞";
+    $("activeTime").className = "infinite";
+    return;
+  }
+  $("activeTime").classList.remove("infinite");
+  const v = times();
+  for (const [i, c] of ["w", "b"].entries()) {
+    let sec = Math.ceil(Math.max(0, v[i]) / 1000);
+    const el = $("clock" + c);
+    if (!el) continue;
+    el.textContent =
+      String(Math.floor(sec / 60)).padStart(2, "0") +
+      ":" +
+      String(sec % 60).padStart(2, "0");
+    if (sec === 10 && !el.classList.contains("low") && turn() === c)
+      sound("LowTime");
+    el.classList.toggle("low", sec <= 10);
+    if (c === turn()) {
+      $("activeTime").textContent = el.textContent;
+      $("activeTime").classList.toggle("low", sec <= 10);
+    }
+  }
+  if (!result && Math.min(...v) <= 0) {
+    mark = 0;
+    clock = v;
+    const winner = other(turn());
+    const pieces = game
+      .board()
+      .flat()
+      .filter((p) => p?.color === winner && p.type !== "k");
+    end(
+      pieces.length
+        ? name(winner) + " wins · Time expired"
+        : "Draw · Time expired against a lone king",
+    );
+  }
+}
+setInterval(clocks, 100);
+function showMoves() {
+  const list = $("moves");
+  let str = "",
+    opening = "",
+    key = "";
+  for (let i = 0; i < line.length; i++) {
+    if (i < cursor && i < 60) {
+      key += (i ? " " : "") + line[i].san;
+      if (book[key]) opening = book[key].join(" · ");
+    }
+    if (i % 2 === 0)
+      str += '<div class="moveRow"><span>' + (i / 2 + 1) + ".</span>";
+    str +=
+      '<button data-ply="' +
+      (i + 1) +
+      '" class="' +
+      (i + 1 === cursor ? "on" : "") +
+      '">' +
+      line[i].san +
+      "</button>";
+    if (i % 2 === 1 || i === line.length - 1) str += "</div>";
+  }
+  $("opening").textContent = opening;
+  $("opening").title = opening;
+  list.innerHTML =
+    str ||
+    '<div class="empty">' +
+      icon("ChessKnight") +
+      (mode === "lan" && !ready
+        ? "Waiting for players"
+        : "Make your first move") +
+      "</div>";
+  $("first").disabled = $("prev").disabled = cursor === 0;
+  $("last").disabled = $("next").disabled = atEnd();
+  $("export").disabled = !line.length;
+  requestAnimationFrame(() => {
+    const el = list.querySelector(".on");
+    if (!el) list.scrollTop = 0;
+    else {
+      const y =
+        el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (y < 0) list.scrollTop += y - 4;
+      else if (y + 32 > list.clientHeight)
+        list.scrollTop += y + 32 - list.clientHeight;
+    }
+  });
+}
+function render() {
+  let pos = game;
+  if (!atEnd()) pos = new Chess(cursor ? line[cursor - 1].after : undefined);
+  const m = line[cursor - 1],
+    fen = pos.fen();
+  const playable = atEnd() && !result && human() && !busy;
+  const dests = new Map();
+  if (playable)
+    for (const x of pos.moves({ verbose: true })) {
+      if (!dests.has(x.from)) dests.set(x.from, []);
+      dests.get(x.from).push(x.to);
+    }
+  cg.set({
+    fen,
+    orientation: full(face),
+    turnColor: full(pos.turn()),
+    lastMove: m && [m.from, m.to],
+    check: pos.inCheck(),
+    selected: undefined,
+    movable: {
+      color: playable ? full(turn()) : undefined,
+      dests,
+      showDests: prefs.dots,
+    },
+    drawable: { autoShapes: [] },
+  });
+  paintLastMove(m);
+  showPlayer("top", other(face), fen);
+  showPlayer("bottom", face, fen);
+  $("lastText").textContent = m
+    ? "Last move  " +
+      Math.ceil(cursor / 2) +
+      (m.color === "b" ? "..." : ". ") +
+      m.san
+    : "Starting position";
+  const advantage = getScore(getMaterialDiff(fen));
+  $("score").textContent = advantage
+    ? (advantage > 0 ? "White" : "Black") + " +" + Math.abs(advantage)
+    : "Even";
+  $("badge").hidden = mode !== "cpu";
+  $("preset").textContent = presets[pace];
+  $("statusBar").classList.toggle("waiting", !human() || !!result || !atEnd());
+  $("matchTitle").innerHTML = labels[mode] + (desk ? icon("ChevronDown") : "");
+  $("status").textContent = !atEnd()
+    ? "Review · " + cursor + " / " + line.length
+    : result
+      ? result.split(" · ")[0]
+      : mode === "lan" && !ready
+        ? network
+        : (mode === "local"
+            ? name(turn()) + " to move"
+            : human()
+              ? "Your move"
+              : mode === "cpu"
+                ? "Thinking…"
+                : "Opponent’s turn") + (game.inCheck() ? " · Check" : "");
+  $("mode").disabled = !desk;
+  $("difficulty").hidden = mode !== "cpu";
+  $("info").replaceChildren();
+
+  if (mode === "review") $("info").textContent = result;
+  if (mode === "lan") {
+    $("info").textContent =
+      room && !ready
+        ? "Send the invitation to a friend on the same Wi-Fi."
+        : "You play " + name(side) + " · Unlimited";
+    if (room) {
+      const b = document.createElement("button");
+      b.innerHTML = icon("Copy") + "Invite link";
+      b.onclick = invite;
+      $("info").append(b);
+    }
+  }
+  $("new").hidden = !desk;
+  $("undo").disabled =
+    mode === "lan" ||
+    mode === "review" ||
+    !line.length ||
+    (mode === "cpu" && side === "b" && line.length === 1) ||
+    !!result;
+  $("hint").disabled = !playable || mode === "lan";
+  $("resign").disabled = !!result || !atEnd() || (mode === "lan" && !ready);
+  updateLevel();
+  showMoves();
+  drawIcons();
+  clocks();
+}
+function review(n) {
+  cursor = Math.min(line.length, Math.max(0, n));
+  render();
+}
+function outcome() {
+  if (game.isCheckmate()) return name(other(turn())) + " wins · Checkmate";
+  if (game.isStalemate()) return "Draw · Stalemate";
+  if (game.isThreefoldRepetition()) return "Draw · Threefold repetition";
+  if (game.isInsufficientMaterial()) return "Draw · Insufficient material";
+  if (game.isDrawByFiftyMoves()) return "Draw · Fifty-move rule";
+  return "";
+}
+function storeRecord() {
+  if (!desk || !line.length || mode === "review") return;
+  const item = snapshot();
+  library = [item, ...library.filter((v) => v.id !== item.id)].slice(0, 50);
+}
+function end(reason) {
+  if (result) return;
+  engine.cancel();
+  busy = false;
+  clock = times();
+  mark = 0;
+  result = reason;
+  cursor = line.length;
+  storeRecord();
+  save();
+  render();
+  sound("Checkmate");
+  const [a, b] = reason.split(" · ");
+  modal(
+    a,
+    "<p>" +
+      b +
+      " · " +
+      Math.ceil(line.length / 2) +
+      (line.length <= 2 ? " move" : " moves") +
+      '</p><div class="actions"><button id="look">Review board</button>' +
+      (desk ? '<button class="primary" id="again">New game</button>' : "") +
+      "</div>",
+    () => {
+      click("look", () => dialog.close());
+      if (desk) click("again", setup);
+    },
+  );
+}
+function moveAudio(m) {
+  sound(game.inCheck() ? "Check" : m.captured ? "Capture" : "Move");
+}
+function play(input) {
+  if (result) return;
+  const vals = times(),
+    i = turn() === "w" ? 0 : 1;
+  if (pace !== "0" && vals[i] <= 0) {
+    clocks();
+    return;
+  }
+  const m = game.move(input);
+  stamps.push([...clock]);
+  clock = vals;
+  if (pace !== "0") {
+    clock[i] += 1000 * Number(pace.split("+")[1]);
+    mark = performance.now();
+  }
+  line.push(m);
+  cursor = line.length;
+  if (mode === "local" && prefs.rotate) face = turn();
+  if (outcome()) {
+    end(outcome());
+    return;
+  }
+  moveAudio(m);
+  render();
+  save();
+  bot();
+}
+function userMove(from, to) {
+  if (!atEnd() || result || !human() || busy) {
+    render();
+    return;
+  }
+  const choices = game
+    .moves({ square: from, verbose: true })
+    .filter((x) => x.to === to);
+  if (!choices.length) {
+    render();
+    return;
+  }
+  function commit(m) {
+    engine.cancel();
+    if (mode === "lan") {
+      if (!ready) {
+        render();
+        return;
+      }
+      busy = true;
+      send({ move: uci(m) });
+      return;
+    }
+    play(decode(uci(m)));
+  }
+  if (choices.length === 1) return commit(choices[0]);
+  modal(
+    "Promote pawn",
+    '<div class="pick" id="promote">' +
+      ["q", "r", "b", "n"]
+        .map(
+          (p, i) =>
+            '<button title="' +
+            ["Queen", "Rook", "Bishop", "Knight"][i] +
+            '" id="pick' +
+            p +
+            '"><img alt="' +
+            p +
+            '" src="' +
+            pieceDir() +
+            "/" +
+            turn() +
+            p.toUpperCase() +
+            '.svg"></button>',
+        )
+        .join("") +
+      "</div>",
+    () => {
+      for (const m of choices)
+        click("pick" + m.promotion, () => {
+          dialog.close();
+          commit(m);
+        });
+    },
+    true,
+  );
+}
+function bot() {
+  if (mode !== "cpu" || human() || result) return;
+  const legal = game.moves({ verbose: true }).map(uci);
+  engine.search(
+    line.map(uci),
+    legal,
+    prefs.level,
+    (u, failed) => {
+      if (failed) tip("Engine unavailable. Played a random legal move.");
+      play(decode(u));
+    },
+    pace === "0" ? 2000 : Math.min(1600, times()[turn() === "w" ? 0 : 1] / 8),
+  );
+}
+function hint() {
+  if ($("hint").disabled) return;
+  $("hint").disabled = true;
+  const fen = game.fen();
+  engine.search(
+    line.map(uci),
+    game.moves({ verbose: true }).map(uci),
+    10,
+    (u, failed) => {
+      if (!atEnd() || game.fen() !== fen || result || mode === "lan") return;
+      $("hint").disabled = false;
+      if (failed) return tip("The engine could not find a hint.");
+      cg.setAutoShapes([
+        { orig: u.slice(0, 2), dest: u.slice(2, 4), brush: "green" },
+      ]);
+      tip(
+        "Try " +
+          u.slice(0, 2) +
+          " → " +
+          u.slice(2, 4) +
+          (u[4] ? " = " + u[4].toUpperCase() : ""),
+      );
+    },
+    320,
+  );
+}
+function undo() {
+  if ($("undo").disabled) return;
+  engine.cancel();
+  do {
+    game.undo();
+    line.pop();
+    clock = stamps.pop();
+  } while (mode === "cpu" && !human() && line.length);
+  mark = pace !== "0" && line.length ? performance.now() : 0;
+  if (mode === "local" && prefs.rotate) face = turn();
+  review(line.length);
+  sound("Move");
+  save();
+}
+function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
+  engine.cancel();
+  if (socket) {
+    socket.onclose = socket.onmessage = null;
+    socket.close();
+    socket = null;
+  }
+  if (room && k !== "lan")
+    api("close").catch(() => tip("Restart the app to close the room."));
+  room = "";
+  ready = false;
+  busy = false;
+  network = "Connecting…";
+  retry = 0;
+  if (mode !== "review" && !result && line.length) {
+    if (mode !== "lan") clock = times();
+    if (!record || record.id !== recordId) storeRecord();
+  }
+
+  if (k === "lan" || k === "review") saved = null;
+  mode = k;
+  side = face = s;
+  pace = t;
+  prefs.level = nextLevel;
+  game = new Chess();
+  line = [];
+  result = "";
+  archived = null;
+  recordId = String(Date.now());
+  clock = [0, 0].map(() => Number(t.split("+")[0]) * 60000);
+  stamps = [];
+  mark = 0;
+  if (record) {
+    line = record.moves.map((u) => game.move(decode(u)));
+    if (mode === "review") {
+      result = record.result || "Unfinished · Saved position";
+      archived = record;
+    } else {
+      recordId = record.id;
+      stamps = record.stamps.map((v) => [...v]);
+      clock = [...record.clock];
+      prefs.level = record.level;
+      library = library.filter((x) => x.id !== record.id);
+      if (pace !== "0" && line.length) mark = performance.now();
+    }
+  }
+  cursor = line.length;
+  if (dialog.open) dialog.close();
+  render();
+  save();
+  bot();
+}
+function setup() {
+  if (!desk) return;
+  let type = mode === "review" ? "cpu" : mode,
+    s = type === "local" ? "w" : side,
+    t = pace,
+    n = prefs.level;
+  modal(
+    "New game",
+    '<div class="pick" id="types">' +
+      [
+        ["cpu", "Bot", "Computer"],
+        ["local", "Users", "Pass & play"],
+        ["lan", "Wifi", "LAN"],
+      ]
+        .map(
+          ([k, i, text]) =>
+            '<button data-v="' + k + '">' + icon(i) + text + "</button>",
+        )
+        .join("") +
+      "</div>" +
+      '<div id="cpuSetup"><div class="row"><label for="strength">Difficulty</label><output id="strengthLabel"></output></div><input id="strength" type="range" min="1" max="10"></div>' +
+      '<div id="chooseSide"><label>Play as</label><div class="pick" id="sides"><button data-v="w">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div>' +
+      '<div id="timeSetup"><label for="pace">Time control</label><select id="pace">' +
+      Object.keys(presets)
+        .map((p) => '<option value="' + p + '">' + presets[p] + "</option>")
+        .join("") +
+      "</select></div>" +
+      '<div id="lanSetup"><label for="ip">Host address</label><select id="ip"></select><p id="networkTip">Use a trusted private network. Your friend opens the link in a browser. LAN games are untimed.</p></div>' +
+      '<p id="warning"></p><button class="primary" id="start"></button>',
+    () => {
+      function group(id, v, change) {
+        for (const e of $(id).children) {
+          e.classList.toggle("chosen", v === e.dataset.v);
+          e.onclick = () => {
+            change(e.dataset.v);
+            refresh();
+          };
+        }
+      }
+      function refresh() {
+        group("types", type, (v) => (type = v));
+        group("sides", s, (v) => (s = v));
+        $("cpuSetup").hidden = type !== "cpu";
+        $("chooseSide").hidden = type === "local";
+        $("timeSetup").hidden = type === "lan";
+        $("lanSetup").hidden = type !== "lan";
+        range("strength", n);
+        $("strengthLabel").textContent = language(n);
+        $("start").textContent =
+          type === "lan" ? "Create invitation" : "Start game";
+        $("start").disabled = type === "lan" && !$("ip").value;
+        $("warning").textContent =
+          mode === "lan"
+            ? "Starting a new game closes the current room."
+            : line.length && !result && mode !== "review"
+              ? "The current position will be kept in My games."
+              : "";
+      }
+      $("strength").oninput = (e) => {
+        n = +e.target.value;
+        range("strength", n);
+        $("strengthLabel").textContent = language(n);
+      };
+      $("pace").value = t;
+      $("pace").onchange = (e) => (t = e.target.value);
+      refresh();
+      const ips = $("ip");
+      api("addresses")
+        .then((list) => {
+          if ($("ip") !== ips) return;
+          list.sort(
+            (a, b) =>
+              Number(b.startsWith("192.168.")) -
+              Number(a.startsWith("192.168.")),
+          );
+          for (const ip of list) ips.add(new Option(ip, ip));
+          if (!list.length)
+            $("networkTip").textContent =
+              "Connect to a private Wi-Fi or Ethernet network first.";
+          refresh();
+        })
+        .catch(() => {});
+      click("start", async () => {
+        const color =
+          type === "local"
+            ? "w"
+            : s === "r"
+              ? Math.random() < 0.5
+                ? "w"
+                : "b"
+              : s;
+        if (type === "lan") {
+          $("start").disabled = true;
+          try {
+            const data = await api(
+              "host&ip=" + encodeURIComponent(ips.value) + "&side=" + color,
+            );
+            reset("lan", color);
+            room = data.url;
+            connect();
+            invite();
+          } catch {
+            if ($("start")) {
+              $("warning").textContent =
+                "Unable to open this room. Check your network.";
+              $("start").disabled = false;
+            }
+          }
+        } else {
+          reset(type, color, t, null, n);
+          sound("Confirmation");
+        }
+      });
+    },
+  );
+}
+function invite() {
+  modal(
+    "Invite a friend",
+    '<p>Open this link on a second device connected to the same private network. Keep KnightShift running on this PC.</p><input id="link" type="text" readonly aria-label="Invitation link"><button class="primary" id="copy">' +
+      icon("Copy") +
+      "Copy link</button><p>The first browser to join gets the other seat. Share only with your opponent.</p>",
+    () => {
+      $("link").value = room;
+      $("link").onclick = () => $("link").select();
+      click("copy", async () => {
+        $("link").select();
+        try {
+          if (!document.execCommand("copy"))
+            await navigator.clipboard.writeText(room);
+          $("copy").textContent = "Copied";
+        } catch {
+          $("copy").textContent = "Press Ctrl+C to copy";
+        }
+      });
+    },
+  );
+}
+function send(msg) {
+  if (socket?.readyState === 1)
+    socket.send(JSON.stringify({ ...msg, version: line.length }));
+  else {
+    ready = false;
+    busy = false;
+    network = "Reconnecting…";
+    render();
+  }
+}
+function connect() {
+  if (mode !== "lan") return;
+  const w = (socket = new WebSocket("ws://" + location.host + "/play"));
+  let seat = sessionStorage.getItem("ksSeat");
+  if (!seat) {
+    seat = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("");
+    sessionStorage.setItem("ksSeat", seat);
+  }
+  w.onopen = () => {
+    if (w === socket) send({ key: desk || join, seat });
+  };
+  w.onmessage = ({ data }) => {
+    const msg = JSON.parse(data);
+    if (socket !== w || result) return;
+    retry = 0;
+    busy = false;
+    if (!line.length && side !== msg.side) face = msg.side;
+    side = msg.side;
+    ready = msg.ready;
+    network = "Waiting for opponent";
+    const old = line.length;
+    if (msg.base !== old) {
+      game = new Chess();
+      line = [];
+    }
+    for (const u of msg.moves) line.push(game.move(decode(u)));
+    cursor = line.length;
+    if (ready && $("link") && dialog.open) dialog.close();
+    if (msg.result || outcome()) {
+      end(outcome() || msg.result.replace(/([a-z])([A-Z])/g, "$1 $2"));
+      return;
+    }
+    if (line.length > old) moveAudio(line.at(-1));
+    render();
+  };
+  w.onclose = (e) => {
+    if (socket !== w || result) return;
+    ready = false;
+    busy = false;
+    const stop = [4001, 4003].includes(e.code) || retry >= 12;
+    network = stop
+      ? e.code === 4003
+        ? "Seat already taken"
+        : "Room closed"
+      : "Reconnecting…";
+    render();
+    if (!stop) {
+      retry++;
+      setTimeout(() => {
+        if (socket === w) connect();
+      }, 1500);
+    }
+  };
+}
+function settings() {
+  modal(
+    "Settings",
+    '<label for="theme">Board theme</label><select id="theme">' +
+      Object.keys(themes)
+        .map((t) => "<option>" + t + "</option>")
+        .join("") +
+      '</select><label for="pieceSet">Pieces</label><select id="pieceSet"><option>Carved</option><option>Classic</option></select>' +
+      '<div class="row"><label for="volume">Sound volume</label><output id="vol"></output></div><input type="range" id="volume" min="0" max="100">' +
+      [
+        ["arrow", "Last-move arrow"],
+        ["grain", "Wood grain on wooden boards"],
+        ["coords", "Coordinates"],
+        ["dots", "Show legal moves"],
+        ["rotate", "Rotate board in pass & play"],
+      ]
+        .map(
+          ([id, t]) =>
+            '<label class="row option">' +
+            t +
+            '<input type="checkbox" id="' +
+            id +
+            '"></label>',
+        )
+        .join("") +
+      '<div class="actions"><button id="done" class="primary">Done</button></div>',
+    () => {
+      $("pieceSet").value = prefs.pieces;
+      $("pieceSet").onchange = (e) => {
+        prefs.pieces = e.target.value;
+        style();
+        render();
+        save();
+      };
+      $("theme").value = prefs.theme;
+      $("theme").onchange = (e) => {
+        prefs.theme = e.target.value;
+        style();
+        save();
+      };
+      function volume() {
+        range("volume", prefs.volume);
+        $("vol").textContent = prefs.volume + "%";
+      }
+      volume();
+      $("volume").oninput = (e) => {
+        prefs.volume = +e.target.value;
+        prefs.sound = prefs.volume > 0;
+        volume();
+        style();
+      };
+      $("volume").onchange = () => {
+        sound("Move");
+        save();
+      };
+      for (const id of ["arrow", "grain", "coords", "dots", "rotate"]) {
+        $(id).checked = prefs[id];
+        $(id).onchange = (e) => {
+          prefs[id] = e.target.checked;
+          style();
+          if (mode === "local" && prefs.rotate) face = turn();
+          render();
+          save();
+        };
+      }
+      click("done", () => dialog.close());
+    },
+  );
+}
+function help() {
+  modal(
+    "KnightShift",
+    "<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p>" +
+      "<p><strong>Shortcuts</strong><br>B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use ← and → to review, then End to return to play. Clocks start after White’s first move and run during review.</p>" +
+      "<p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p>" +
+      '<p><strong>Open source · v2.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p><p><a href="/source.zip" download="KnightShift-2.0-source.zip">Source code and licenses</a></p>',
+  );
+}
+function archive() {
+  const entries = [
+    ...(saved ? [saved] : []),
+    ...library.filter((x) => x.id !== saved?.id),
+  ];
+  modal(
+    "My games",
+    '<p>Up to 50 games are kept on this PC. Finished games open in review mode.</p><div id="records"></div>',
+    () => {
+      const root = $("records");
+      if (!entries.length)
+        root.textContent = "Play a move to save your first game.";
+      for (const item of entries) {
+        const div = document.createElement("div");
+        div.className = "archiveRow";
+        const text = document.createElement("div"),
+          sub = document.createElement("small"),
+          btn = document.createElement("button");
+        text.textContent =
+          labels[item.mode] +
+          " · " +
+          (item.result?.split(" · ")[0] || "Unfinished");
+        sub.textContent =
+          new Date(item.date).toLocaleDateString() +
+          " · " +
+          Math.ceil(item.moves.length / 2) +
+          " moves";
+        text.append(sub);
+        const resume = !item.result && item.mode !== "lan";
+        btn.textContent = resume ? "Resume" : "Review";
+        btn.onclick = () => {
+          if (mode === "lan" && !result) {
+            dialog.close();
+            tip("Finish this LAN game before opening another.");
+            return;
+          }
+
+          reset(
+            resume ? item.mode : "review",
+            item.side,
+            resume ? item.pace : "0",
+            item,
+          );
+        };
+        div.append(text, btn);
+        root.append(div);
+      }
+    },
+  );
+}
+function exportPGN() {
+  const m = archived?.mode || mode,
+    ai = m === "cpu";
+  const who = (c) =>
+    ai && c !== side
+      ? "Stockfish level " + (archived?.level || prefs.level)
+      : m === "local"
+        ? name(c)
+        : c === side
+          ? "Player"
+          : "Opponent";
+  const score = result.startsWith("White")
+    ? "1-0"
+    : result.startsWith("Black")
+      ? "0-1"
+      : result.startsWith("Draw")
+        ? "1/2-1/2"
+        : "*";
+  const g = new Chess();
+  for (const x of line) g.move(decode(uci(x)));
+  g.header(
+    "Event",
+    "KnightShift",
+    "Site",
+    "Local",
+    "Date",
+    new Date(archived?.date || Date.now())
+      .toISOString()
+      .slice(0, 10)
+      .replaceAll("-", "."),
+    "Round",
+    "1",
+    "White",
+    who("w"),
+    "Black",
+    who("b"),
+    "Result",
+    score,
+  );
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([g.pgn()], { type: "application/x-chess-pgn" }),
+  );
+  a.download = "KnightShift-" + recordId + ".pgn";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+click("new", setup);
+click("mode", setup);
+click("focus", focusBoard);
+click("customize", settings);
+click("badge", () => {
+  modal(
+    "Difficulty",
+    '<div class="row"><label for="quickLevel">Computer level</label><output id="quickLabel"></output></div><input type="range" min="1" max="10" id="quickLevel"><button class="primary" id="applyLevel">Apply</button>',
+    () => {
+      const refresh = (n) => {
+        range("quickLevel", n);
+        $("quickLabel").textContent = language(n);
+      };
+      refresh(prefs.level);
+      $("quickLevel").oninput = (e) => refresh(+e.target.value);
+      click("applyLevel", () => {
+        prefs.level = +$("quickLevel").value;
+        updateLevel();
+        save();
+        bot();
+        dialog.close();
+      });
+    },
+  );
+});
+
+click("archive", archive);
+click("export", exportPGN);
+click("settings", settings);
+click("help", help);
+click("audio", () => {
+  prefs.sound = !prefs.sound;
+  if (prefs.sound && !prefs.volume) prefs.volume = 65;
+  style();
+  sound("Move");
+  save();
+});
+click("undo", undo);
+click("hint", hint);
+click("flip", () => {
+  face = other(face);
+  render();
+});
+click("first", () => review(0));
+click("prev", () => review(cursor - 1));
+click("next", () => review(cursor + 1));
+click("last", () => review(line.length));
+click("moves", (e) => {
+  if (e.target.dataset.ply) review(+e.target.dataset.ply);
+});
+click("resign", () => {
+  const loser = mode === "local" ? turn() : side;
+  modal(
+    "Resign game?",
+    "<p>" +
+      name(other(loser)) +
+      ' will win by resignation.</p><div class="actions"><button id="stay">Keep playing</button><button id="yes">Resign</button></div>',
+    () => {
+      click("stay", () => dialog.close());
+      click("yes", () => {
+        dialog.close();
+        if (mode === "lan") send({ resign: true });
+        else end(name(other(loser)) + " wins · Resignation");
+      });
+    },
+  );
+});
+$("level").oninput = (e) => {
+  prefs.level = +e.target.value;
+  updateLevel();
+};
+$("level").onchange = () => {
+  save();
+  bot();
+};
+document.addEventListener("keydown", (e) => {
+  if (
+    dialog.open ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.target.matches("input,select")
+  )
+    return;
+  if (e.key === "Escape" && document.body.classList.contains("focus")) {
+    focusBoard();
+    return;
+  }
+  const id = {
+    b: "focus",
+    f: "flip",
+    u: "undo",
+    h: "hint",
+    arrowleft: "prev",
+    arrowright: "next",
+    home: "first",
+    end: "last",
+  }[e.key.toLowerCase()];
+  if (id) {
+    e.preventDefault();
+    $(id).click();
+  }
+});
+async function boot() {
+  fetch("book.json")
+    .then((r) => r.json())
+    .then((b) => {
+      book = b;
+      showMoves();
+      drawIcons();
+    });
+  if (desk)
+    try {
+      const d = await api("load");
+      Object.assign(prefs, d.prefs);
+      if (d.prefs?.design !== 2 && prefs.theme === "Midnight")
+        prefs.theme = "Walnut";
+      if (!Object.hasOwn(themes, prefs.theme)) prefs.theme = "Walnut";
+      prefs.design = 2;
+      library = d.library || [];
+      saved = d.saved || null;
+    } catch {
+      tip("Local saves unavailable");
+    }
+  swatches();
+  style();
+  if (join) {
+    reset("lan", "b");
+    connect();
+  } else if (saved) {
+    reset(saved.mode, saved.side, saved.pace, saved);
+    tip("Resumed your last game");
+  } else reset("cpu", "w");
+}
+boot();

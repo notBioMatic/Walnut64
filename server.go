@@ -1,0 +1,368 @@
+package main
+
+import (
+	"crypto/rand"
+	"embed"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"github.com/gorilla/websocket"
+	"github.com/notnil/chess"
+	"io"
+	"io/fs"
+	"mime"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
+//go:embed app source.zip
+var assets embed.FS
+
+func token() string {
+	var b [18]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		panic(err)
+	}
+	return base64.RawURLEncoding.EncodeToString(b[:])
+}
+
+type desk struct {
+	mu       sync.Mutex
+	key, dir string
+	room     *room
+}
+
+var loopbackTest bool
+
+func addresses() []string {
+	if loopbackTest {
+		return []string{"127.0.0.1"}
+	}
+	ips := []string{}
+	list, _ := net.InterfaceAddrs()
+	for _, a := range list {
+		if n, ok := a.(*net.IPNet); ok && n.IP.To4() != nil && n.IP.IsPrivate() {
+			ips = append(ips, n.IP.String())
+		}
+	}
+	return ips
+}
+func server(h http.Handler) *http.Server {
+	return &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 12 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 35 * time.Second, MaxHeaderBytes: 16384}
+}
+func start(dir string) (string, error) {
+	mime.AddExtensionType(".wasm", "application/wasm")
+	mime.AddExtensionType(".js", "text/javascript; charset=utf-8")
+	mime.AddExtensionType(".svg", "image/svg+xml")
+	mime.AddExtensionType(".ogg", "audio/ogg")
+	mime.AddExtensionType(".css", "text/css; charset=utf-8")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return "", err
+	}
+	l, e := net.Listen("tcp4", "127.0.0.1:0")
+	if e != nil {
+		return "", e
+	}
+	d := &desk{key: token(), dir: dir}
+	go server(d.handler(l.Addr().String(), nil)).Serve(l)
+	return "http://" + l.Addr().String() + "/#desktop=" + d.key, nil
+}
+func (d *desk) handler(addr string, lan *room) http.Handler {
+	root, _ := fs.Sub(assets, "app")
+	files := http.FileServer(http.FS(root))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != addr || (r.Header.Get("Origin") != "" && r.Header.Get("Origin") != "http://"+addr) {
+			http.Error(w, "Forbidden", 403)
+			return
+		}
+		if lan != nil {
+			ip, _, _ := net.SplitHostPort(r.RemoteAddr)
+			if !net.ParseIP(ip).IsPrivate() && !(loopbackTest && net.ParseIP(ip).IsLoopback()) {
+				http.Error(w, "Private LAN only", 403)
+				return
+			}
+		}
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://"+addr+"; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+		switch r.URL.Path {
+		case "/play":
+			rm := lan
+			if rm == nil {
+				d.mu.Lock()
+				rm = d.room
+				d.mu.Unlock()
+			}
+			if rm == nil {
+				http.NotFound(w, r)
+				return
+			}
+			rm.socket(w, r, lan == nil)
+		case "/api":
+			if lan != nil || r.Method != "POST" || r.Header.Get("X-Desk") != d.key {
+				http.Error(w, "Forbidden", 403)
+				return
+			}
+			d.mu.Lock()
+			defer d.mu.Unlock()
+			w.Header().Set("Content-Type", "application/json")
+			path := filepath.Join(d.dir, "games.json")
+			switch r.URL.Query().Get("action") {
+			case "load":
+				b, e := os.ReadFile(path)
+				if e == nil && json.Valid(b) {
+					w.Write(b)
+				} else {
+					io.WriteString(w, "{}")
+				}
+			case "save":
+				b, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<20))
+				if e != nil || !json.Valid(b) || os.WriteFile(path+".tmp", b, 0600) != nil || os.Rename(path+".tmp", path) != nil {
+					http.Error(w, "Could not save", 400)
+					return
+				}
+				io.WriteString(w, "{}")
+			case "addresses":
+				json.NewEncoder(w).Encode(addresses())
+			case "host":
+				ip := r.URL.Query().Get("ip")
+				ok := false
+				for _, x := range addresses() {
+					if x == ip {
+						ok = true
+					}
+				}
+				if !ok {
+					http.Error(w, "Select a private network", 400)
+					return
+				}
+				l, e := net.Listen("tcp4", ip+":0")
+				if e != nil {
+					http.Error(w, "Cannot start room", 400)
+					return
+				}
+				d.closeRoom()
+				rm := &room{host: d.key, invite: token(), game: chess.NewGame(), listener: l, black: r.URL.Query().Get("side") == "b"}
+				d.room = rm
+				go server(d.handler(l.Addr().String(), rm)).Serve(l)
+				json.NewEncoder(w).Encode(map[string]string{"url": "http://" + l.Addr().String() + "/#join=" + rm.invite})
+			case "close":
+				d.closeRoom()
+				io.WriteString(w, "{}")
+			default:
+				http.NotFound(w, r)
+			}
+		case "/source.zip":
+			w.Header().Set("Content-Disposition", "attachment; filename=KnightShift-2.0-source.zip")
+			http.FileServer(http.FS(assets)).ServeHTTP(w, r)
+		default:
+			if r.Method != "GET" && r.Method != "HEAD" {
+				http.Error(w, "Method", 405)
+				return
+			}
+			files.ServeHTTP(w, r)
+		}
+	})
+}
+func (d *desk) closeRoom() {
+	if d.room == nil {
+		return
+	}
+	rm := d.room
+	d.room = nil
+	rm.Lock()
+	defer rm.Unlock()
+	rm.closed = true
+	rm.listener.Close()
+	for _, c := range rm.players {
+		if c != nil {
+			c.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(4001, "Room closed"), time.Now().Add(time.Second))
+			c.Close()
+		}
+	}
+}
+
+// Versioned move replay adapted for a single room from lichess-org/lila-ws,
+// src/main/scala/History.scala (AGPL-3.0). A gap requests the full position history.
+type event struct {
+	V    int
+	Move string
+}
+type history []event
+
+func (h *history) add(e event) {
+	*h = append(*h, e)
+	if len(*h) > 20 {
+		*h = (*h)[1:]
+	}
+}
+func (h history) from(since int) ([]string, bool) {
+	moves := []string{}
+	for _, e := range h {
+		if e.V > since {
+			moves = append(moves, e.Move)
+		}
+	}
+	if len(h) > 0 && len(moves) != h[len(h)-1].V-since {
+		return nil, false
+	}
+	return moves, true
+}
+
+type room struct {
+	sync.Mutex
+	host, invite, guest string
+	listener            net.Listener
+	black, closed       bool
+	players             [2]*websocket.Conn
+	game                *chess.Game
+	log                 history
+	result              string
+}
+type request struct {
+	Key, Seat, Move string
+	Version         int
+	Resign          bool
+}
+
+func (r *room) send(i, v int) {
+	c := r.players[i]
+	if c == nil {
+		return
+	}
+	n := len(r.game.Moves())
+	delta, ok := r.log.from(v)
+	if v < 0 || v > n || !ok {
+		v = 0
+		delta = []string{}
+		for _, m := range r.game.Moves() {
+			delta = append(delta, m.String())
+		}
+	}
+	c.SetWriteDeadline(time.Now().Add(2 * time.Second))
+	if c.WriteJSON(map[string]any{"base": v, "moves": delta, "ready": r.players[1-i] != nil, "result": r.result, "side": []string{"w", "b"}[i]}) != nil {
+		c.Close()
+	}
+}
+func (r *room) apply(i int, q request) error {
+	n := len(r.game.Moves())
+	if r.result != "" || r.players[1-i] == nil || q.Version != n {
+		return errors.New("inactive")
+	}
+	if q.Resign {
+		r.result = []string{"Black", "White"}[i] + " wins · Resignation"
+		return nil
+	}
+	if i != n%2 {
+		return errors.New("out of turn")
+	}
+	for _, m := range r.game.ValidMoves() {
+		if m.String() != q.Move {
+			continue
+		}
+		if e := r.game.Move(m); e != nil {
+			return e
+		}
+		r.log.add(event{n + 1, m.String()})
+		for _, method := range r.game.EligibleDraws() {
+			if method == chess.ThreefoldRepetition || method == chess.FiftyMoveRule {
+				r.game.Draw(method)
+				break
+			}
+		}
+		switch r.game.Outcome() {
+		case chess.WhiteWon:
+			r.result = "White wins · Checkmate"
+		case chess.BlackWon:
+			r.result = "Black wins · Checkmate"
+		case chess.Draw:
+			r.result = "Draw · " + r.game.Method().String()
+		}
+		return nil
+	}
+	return errors.New("illegal move")
+}
+func (r *room) socket(w http.ResponseWriter, req *http.Request, host bool) {
+	up := websocket.Upgrader{HandshakeTimeout: 4 * time.Second}
+	c, e := up.Upgrade(w, req, nil)
+	if e != nil {
+		return
+	}
+	defer c.Close()
+	c.SetReadLimit(1024)
+	c.SetReadDeadline(time.Now().Add(5 * time.Second))
+	var auth request
+	if c.ReadJSON(&auth) != nil {
+		return
+	}
+	r.Lock()
+	i := 0
+	if host == r.black {
+		i = 1
+	}
+	if r.closed || (host && auth.Key != r.host) || (!host && (auth.Key != r.invite || len(auth.Seat) < 16 || (r.guest != "" && auth.Seat != r.guest))) {
+		r.Unlock()
+		c.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(4003, "Seat unavailable"), time.Now().Add(time.Second))
+		return
+	}
+	if !host {
+		r.guest = auth.Seat
+	}
+	if old := r.players[i]; old != nil {
+		old.Close()
+	}
+	r.players[i] = c
+	r.send(i, auth.Version)
+	r.send(1-i, len(r.game.Moves()))
+	r.Unlock()
+	defer func() {
+		r.Lock()
+		defer r.Unlock()
+		if r.players[i] == c {
+			r.players[i] = nil
+			r.send(1-i, len(r.game.Moves()))
+		}
+	}()
+	c.SetPongHandler(func(string) error { return c.SetReadDeadline(time.Now().Add(45 * time.Second)) })
+	c.SetReadDeadline(time.Now().Add(45 * time.Second))
+	finished := make(chan struct{})
+	defer close(finished)
+	go func() {
+		t := time.NewTicker(12 * time.Second)
+		defer t.Stop()
+		for {
+			select {
+			case <-finished:
+				return
+			case <-t.C:
+				if c.WriteControl(websocket.PingMessage, nil, time.Now().Add(2*time.Second)) != nil {
+					c.Close()
+					return
+				}
+			}
+		}
+	}()
+	for {
+		var q request
+		if c.ReadJSON(&q) != nil {
+			return
+		}
+		r.Lock()
+		if r.players[i] != c || r.closed {
+			r.Unlock()
+			return
+		}
+		if r.apply(i, q) == nil {
+			r.send(0, q.Version)
+			r.send(1, q.Version)
+		} else {
+			r.send(i, -1)
+		}
+		r.Unlock()
+	}
+}
