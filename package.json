@@ -3,12 +3,13 @@
   "version": "2.0.0",
   "description": "KnightShift desktop chess",
   "scripts": {
-    "build": "esbuild game.js --bundle --outfile=app/bundle.js --target=chrome100"
+    "build": "esbuild game.js --bundle --outfile=app/bundle.js --target=chrome100",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
   "license": "AGPL-3.0-or-later",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource/ibm-plex-mono": "^6.0.1",

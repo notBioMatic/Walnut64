@@ -20,17 +20,27 @@ func message(s string) {
 	user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(a)), uintptr(unsafe.Pointer(b)), 16)
 }
 func main() {
-	base, e := os.UserCacheDir()
+	cache, e := os.UserCacheDir()
+	if e != nil {
+		message(e.Error())
+		return
+	}
+	base, e := os.UserConfigDir()
 	if e != nil {
 		message(e.Error())
 		return
 	}
 	dir := filepath.Join(base, "KnightShift")
-	url, e := start(dir)
+	if e = migrateSaves(filepath.Join(cache, "KnightShift"), dir); e != nil {
+		message(e.Error())
+		return
+	}
+	url, stop, e := start(dir)
 	if e != nil {
 		message(e.Error())
 		return
 	}
+	defer stop()
 	if version, e := webviewloader.GetInstalledVersion(); e != nil || version == "" {
 		message("KnightShift needs Microsoft Edge WebView2 Runtime. Install the Evergreen Runtime from Microsoft and reopen the game.")
 		return
