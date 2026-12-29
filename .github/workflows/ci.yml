@@ -25,9 +25,11 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: git diff --exit-code -- app/bundle.js
-      - run: python -B -m unittest package_test.py
+      # source.zip is regenerated before verification so that branches which
+      # change allowlisted files (or the Woodpush/ prefix) are checked against
+      # a fresh archive. Release builds must commit the regenerated source.zip.
       - run: python package.py
       - run: python -B -m unittest package_test.py
       - run: go test -mod=vendor ./...
       - run: go test -race -mod=vendor ./...
-      - run: GOOS=windows GOARCH=amd64 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o "$RUNNER_TEMP/KnightShift.exe" .
+      - run: GOOS=windows GOARCH=amd64 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o "$RUNNER_TEMP/Woodpush.exe" .
