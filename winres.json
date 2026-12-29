@@ -1,0 +1,54 @@
+{
+  "RT_GROUP_ICON": {
+    "#2": {
+      "0000": "icon.ico"
+    }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": {
+        "identity": {
+          "name": "Woodpush.Chess",
+          "version": "2.5.0.0"
+        },
+        "description": "Woodpush Chess",
+        "minimum-os": "win10",
+        "execution-level": "as invoker",
+        "ui-access": false,
+        "auto-elevate": false,
+        "dpi-awareness": "system",
+        "disable-theming": false,
+        "disable-window-filtering": false,
+        "high-resolution-scrolling-aware": false,
+        "ultra-high-resolution-scrolling-aware": false,
+        "long-path-aware": false,
+        "printer-driver-isolation": false,
+        "gdi-scaling": false,
+        "segment-heap": false,
+        "use-common-controls-v6": false
+      }
+    }
+  },
+  "RT_VERSION": {
+    "#1": {
+      "0000": {
+        "fixed": {
+          "file_version": "2.5.0.0",
+          "product_version": "2.5.0.0"
+        },
+        "info": {
+          "0409": {
+            "CompanyName": "Roman Vahabov & Fateh \"Bio\" Mammadzada",
+            "FileDescription": "Woodpush",
+            "FileVersion": "2.5.0",
+            "InternalName": "Woodpush",
+            "LegalCopyright": "Copyright (C) 2026 Roman Vahabov & Fateh \"Bio\" Mammadzada. AGPL-3.0-or-later.",
+            "OriginalFilename": "Woodpush.exe",
+            "ProductName": "Woodpush",
+            "ProductVersion": "2.5.0"
+          }
+        }
+      }
+    }
+  }
+}
