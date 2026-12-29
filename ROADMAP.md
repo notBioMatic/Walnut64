@@ -2,10 +2,9 @@
 
 ## 2.5, incremental delivery
 
-- [x] Establish Woodpush branding in the manifest and credits, preserving third-party notices.
 - [x] Add pure, tested display preference validation (light/dark/automatic, UI scale, animation duration, highlight and arrow colours).
-- [ ] Wire display preferences into Settings, saved preferences, Chessground animation and F11 fullscreen; ship a verified dark stylesheet.
-- [ ] Complete rebranding of all project-owned UI, documentation, package metadata, executable resources, and source archives. Preserve old save directory as a migration-only identifier.
+- [ ] Complete branding across UI, executable resources, docs and packaging, with copyright for Roman Vahabov & Fateh "Bio" Mammadzada. Preserve third-party notices.
+- [ ] Wire display preferences into Settings, saved preferences, Chessground animation and F11 fullscreen; verify dark styling.
 - [ ] Extra wood/marble boards and properly licensed piece sets.
 - [ ] Premoves, draw offers, rematch, resume versus AI, configurable time controls and captured pieces.
 - [ ] Sound packs, individual volumes, clock ticking and low-time warning.
