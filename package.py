@@ -1,65 +1,29 @@
-"""Bundle the corresponding project source for the in-game download."""
+"""Bundle the corresponding Woodpush project source for in-game download."""
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 ROOT_FILES = {
-    "CREDITS.md",
-    "LICENSE",
-    "README.md",
-    "app.manifest",
-    "carve.cjs",
-    "engine.js",
-    "engine.test.js",
-    "game.js",
-    "go.mod",
-    "go.sum",
-    "icon.ico",
-    "icon.svg",
-    "js-sources.zip",
-    "main_linux.go",
-    "main_windows.go",
-    "lan-sync.js",
-    "lan-sync.test.js",
-    "material.ts",
-    "package-lock.json",
-    "package.json",
-    "package.py",
-    "package_test.py",
-    "persistence.go",
-    "rsrc_windows_amd64.syso",
-    "server.go",
-    "server_test.go",
-    "stockfish-source.zip",
-    "storage.js",
-    "storage.test.js",
-    "timber.cjs",
+    "BRANDING.md", "CREDITS.md", "LICENSE", "README.md", "ROADMAP.md",
+    "app.manifest", "carve.cjs", "display-prefs.js", "display-prefs.test.js",
+    "engine.js", "engine.test.js", "game.js", "go.mod",
+    "go.sum", "icon.ico", "icon.svg", "js-sources.zip", "main_linux.go",
+    "main_windows.go", "lan-sync.js", "lan-sync.test.js", "material.ts",
+    "package-lock.json", "package.json", "package.py", "package_test.py",
+    "persistence.go", "rsrc_windows_amd64.syso", "server.go", "server_test.go",
+    "stockfish-source.zip", "storage.js", "storage.test.js", "timber.cjs",
 }
 LICENSE_FILES = {
-    "AUTHORS",
-    "Copying.txt",
-    "History.scala.txt",
-    "WebView2Loader.txt",
-    "chess.js.txt",
-    "chessground.txt",
-    "ibm-plex-mono.txt",
-    "inter.txt",
-    "lila.md",
-    "lucide.txt",
+    "AUTHORS", "Copying.txt", "History.scala.txt", "WebView2Loader.txt",
+    "chess.js.txt", "chessground.txt", "ibm-plex-mono.txt", "inter.txt",
+    "lila.md", "lucide.txt",
 }
 APP_FILES = {
-    "app/base.css",
-    "app/book.json",
-    "app/bundle.js",
-    "app/dusk.svg",
-    "app/grain.png",
-    "app/index.html",
-    "app/inter.woff2",
-    "app/knight.svg",
-    "app/mono.woff2",
-    "app/stockfish-17.1-lite-single-03e3232.js",
-    "app/stockfish-17.1-lite-single-03e3232.wasm",
-    "app/style.css",
+    "app/base.css", "app/book.json", "app/bundle.js", "app/dusk.svg",
+    "app/grain.png", "app/index.html", "app/inter.woff2", "app/knight.svg",
+    "app/mono.woff2", "app/stockfish-17.1-lite-single-03e3232.js",
+    "app/stockfish-17.1-lite-single-03e3232.wasm", "app/style.css",
+    "app/theme.css", "app/theme.js", "app/theme.test.js",
 }
 APP_FILES.update(
     f"app/{directory}/{color}{piece}.svg"
@@ -72,25 +36,16 @@ APP_FILES.update(
     for name in ("Capture", "Check", "Checkmate", "Confirmation", "LowTime", "Move")
 )
 VENDOR_ROOTS = {
-    "vendor/github.com/gorilla/websocket",
-    "vendor/github.com/jchv/go-webview2",
-    "vendor/github.com/jchv/go-winloader",
-    "vendor/github.com/notnil/chess",
+    "vendor/github.com/gorilla/websocket", "vendor/github.com/jchv/go-webview2",
+    "vendor/github.com/jchv/go-winloader", "vendor/github.com/notnil/chess",
     "vendor/golang.org/x/sys",
 }
 VENDOR_SUFFIXES = {".dll", ".go", ".s", ".syso"}
 VENDOR_DOCS = {"AUTHORS", "CONTRIBUTORS", "LICENSE", "PATENTS", "README.md"}
 REQUIRED_FILES = {
-    "CREDITS.md",
-    "LICENSE",
-    "README.md",
-    "app/bundle.js",
-    "app/index.html",
-    "go.mod",
-    "server.go",
-    "stockfish-source.zip",
-    "vendor/modules.txt",
-    "licenses/Copying.txt",
+    "CREDITS.md", "LICENSE", "README.md", "app/bundle.js", "app/index.html",
+    "app/theme.css", "app/theme.js", "go.mod", "server.go",
+    "stockfish-source.zip", "vendor/modules.txt", "licenses/Copying.txt",
 }
 
 
@@ -110,10 +65,7 @@ def allowed(path):
         path = rel.as_posix()
         return path == "vendor/modules.txt" or any(
             path.startswith(f"{root}/")
-            and (
-                rel.suffix.lower() in VENDOR_SUFFIXES
-                or rel.name in VENDOR_DOCS
-            )
+            and (rel.suffix.lower() in VENDOR_SUFFIXES or rel.name in VENDOR_DOCS)
             for root in VENDOR_ROOTS
         )
     return False
@@ -124,10 +76,8 @@ def archive_paths(root=ROOT):
     for directory in ("app", "licenses", "vendor"):
         candidates.extend((root / directory).rglob("*"))
     paths = sorted(
-        path
-        for path in candidates
-        if path.is_file()
-        and not path.is_symlink()
+        path for path in candidates
+        if path.is_file() and not path.is_symlink()
         and allowed(path.relative_to(root))
     )
     present = {path.relative_to(root).as_posix() for path in paths}
@@ -142,7 +92,7 @@ def build_archive(root=ROOT):
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         for path in archive_paths(root):
             rel = path.relative_to(root).as_posix()
-            info = ZipInfo(f"KnightShift/{rel}", (1980, 1, 1, 0, 0, 0))
+            info = ZipInfo(f"Woodpush/{rel}", (1980, 1, 1, 0, 0, 0))
             info.compress_type = ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, path.read_bytes())

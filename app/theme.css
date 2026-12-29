@@ -1,0 +1,21 @@
+/* Woodpush 2.5 optional appearance layer. Load after style.css. */
+:root { --ui: 1; --hl-last: rgba(248,197,66,.38); --hl-select: rgba(248,197,66,.69); --arrow: #714613; --move-duration: 190ms; }
+html { font-size: calc(100% * var(--ui)); }
+cg-board square.last-move { background: var(--hl-last); }
+cg-board square.selected { background: var(--hl-select); }
+#lastArrow { fill: var(--arrow); }
+#displayDialog { min-width: min(320px, 92vw); }
+#displayDialog h2 { margin: 0 0 12px; font-size: 1.1rem; }
+#displayDialog .displayRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 10px 0; }
+#displayDialog input[type='color'] { width: 44px; height: 30px; padding: 0; border: 1px solid currentColor; border-radius: 6px; background: none; cursor: pointer; }
+#displayDialog .displayActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+#displayDialog button:focus-visible, #displayDialog input:focus-visible, #displayBtn:focus-visible { outline: 2px solid var(--arrow); outline-offset: 2px; }
+:root[data-theme='dark'] { color-scheme: dark; --paper:#161a19; --panel:#242a27; --ink:#f0eee7; --muted:#c1c8bf; --line:#4a534c; --tint:#313a34; --hover:#3b473e; --green:#b7dbb8; }
+:root[data-theme='dark'] body { background:var(--paper); color:var(--ink); }
+:root[data-theme='dark'] header { background:var(--panel); }
+:root[data-theme='dark'] #statusBar { background:var(--tint); border-color:var(--line); }
+:root[data-theme='dark'] #statusBar button, :root[data-theme='dark'] select, :root[data-theme='dark'] input[type='text'], :root[data-theme='dark'] .actions button, :root[data-theme='dark'] #displayDialog button:not(.primary) { background:var(--panel); color:var(--ink); border-color:var(--line); }
+:root[data-theme='dark'] .card, :root[data-theme='dark'] dialog { background:var(--panel); color:var(--ink); border-color:var(--line); }
+:root[data-theme='dark'] .moveRow:nth-child(even), :root[data-theme='dark'] #opening:not(:empty) { background:var(--tint); color:var(--ink); }
+:root[data-theme='dark'] dialog p, :root[data-theme='dark'] #lastText, :root[data-theme='dark'] #balance { color:var(--muted); }
+@media (prefers-reduced-motion: reduce) { .cg-wrap piece { transition-duration: 0ms !important; } }
