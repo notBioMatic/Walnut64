@@ -422,10 +422,10 @@ function showPlayer(id, c, fen) {
       : c === side
         ? "You"
         : "Opponent";
-  const pic = '<img alt="" src="' + pieceDir() + "/" + c + 'K.svg">';
   const diff = getMaterialDiff(fen),
     delta = getScore(diff) * (c === "w" ? 1 : -1);
-  let pieces = "";
+  const captures = document.createElement("div");
+  captures.className = "captures";
   for (const [r, p] of Object.entries({
     pawn: "P",
     knight: "N",
@@ -433,34 +433,48 @@ function showPlayer(id, c, fen) {
     rook: "R",
     queen: "Q",
   }))
-    pieces += (
-      '<img src="' +
-      pieceDir() +
-      "/" +
-      other(c) +
-      p +
-      '.svg" alt="">'
-    ).repeat(diff[full(c)][r]);
-  if (delta > 0) pieces += "<span>+" + delta + "</span>";
+    for (let count = diff[full(c)][r]; count > 0; count--) {
+      const piece = document.createElement("img");
+      piece.src = pieceDir() + "/" + other(c) + p + ".svg";
+      piece.alt = "";
+      captures.append(piece);
+    }
+  if (delta > 0) {
+    const advantage = document.createElement("span");
+    advantage.textContent = "+" + delta;
+    captures.append(advantage);
+  }
   $(id).classList.toggle(
     "active",
     !result && turn() === c && atEnd() && (mode !== "lan" || ready),
   );
-  $(id).innerHTML =
-    '<div class="avatar ' +
-    c +
-    '">' +
-    pic +
-    '</div><div><div class="playerName">' +
-    who +
-    (bot ? '<span class="tag botLevel"></span>' : "") +
-    '</div><div class="captures">' +
-    pieces +
-    '</div></div><div class="span"></div><div class="clock" id="clock' +
-    c +
-    '">' +
-    (pace === "0" ? icon("Infinite") : "") +
-    "</div>";
+  const avatar = document.createElement("div");
+  avatar.className = "avatar " + (c === "w" ? "w" : "b");
+  const king = document.createElement("img");
+  king.src = pieceDir() + "/" + (c === "w" ? "w" : "b") + "K.svg";
+  king.alt = "";
+  avatar.append(king);
+  const playerName = document.createElement("div");
+  playerName.className = "playerName";
+  playerName.textContent = who;
+  if (bot) {
+    const level = document.createElement("span");
+    level.className = "tag botLevel";
+    playerName.append(level);
+  }
+  const details = document.createElement("div");
+  details.append(playerName, captures);
+  const spacer = document.createElement("div");
+  spacer.className = "span";
+  const clock = document.createElement("div");
+  clock.className = "clock";
+  clock.id = "clock" + (c === "w" ? "w" : "b");
+  if (pace === "0") {
+    const infinite = document.createElement("i");
+    infinite.dataset.i = "Infinite";
+    clock.append(infinite);
+  }
+  $(id).replaceChildren(avatar, details, spacer, clock);
 }
 function times() {
   const v = [...clock];
