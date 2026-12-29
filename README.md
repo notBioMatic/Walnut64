@@ -1,6 +1,6 @@
 # Woodpush 2.5
 
-Copyright © Roman Vahabov & Fateh "Bio" Mammadzada.
+Copyright © Roman Vahabov & notBioMatic.
 
 Woodpush is a Windows x64 chess game. It uses the Microsoft Edge WebView2 Evergreen Runtime, which is preinstalled on Windows 11. If the runtime is missing, install the Evergreen Runtime from Microsoft's WebView2 download page.
 
