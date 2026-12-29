@@ -1,27 +1,18 @@
 # Woodpush roadmap
 
-## 2.5 delivery stages
+## 2.6 in review
 
-### Stage 1: appearance and branding (in progress)
-- Light, dark and automatic system theme; default stays light.
-- Display preferences for interface scale, animation duration, highlight and arrow colours.
-- F11 browser fullscreen; native borderless Windows fullscreen needs separate WebView2 integration.
-- Complete branding across the UI, executable resources, documentation and packaging while preserving third-party notices.
-- Preserve Walnut, Maple, Rosewood, Olive and Ebony, existing piece sets, material balance and compact status bar.
+- Gameplay adds premoves, animated captures and checks, captured piece history, pause and resume against the computer, draw offers, rematches and custom clocks with host timing on LAN.
+- Appearance adds two woods, two marbles, two piece styles, saved desktop display preferences, dark theme refinements and native borderless fullscreen.
+- Audio adds three sound packs, per-event levels, optional ticking and a low-time alert.
+- Analysis adds a Stockfish evaluation bar, post-game graph, best moves, mistake and blunder labels, an accuracy estimate and PGN import.
 
-### Stage 2: gameplay and audio (planned)
-- Animation integration with Chessground, premoves, captured pieces, rematches, draw offers and resume against AI.
-- Custom base/increment time controls, including authoritative LAN clocks.
-- Selectable and properly licensed sound packs, optional clock tick, per-sound volume and low-time warning.
+## Later work
 
-### Stage 3: analysis and coaching (planned)
-- Stockfish post-game analysis, evaluation bar, best moves, mistake/blunder labels, accuracy estimate and validated PGN import/export.
-- Coach Mode opt-in, disabled by default for casual and LAN play.
-
-### Stage 4: LAN, accessibility and distribution (planned)
-- Sanitized usernames, bounded chat, synchronized draw/rematch, reconnect and full replay.
-- English, Azerbaijani, Turkish and Russian translations; configurable shortcuts and conflict detection.
-- Versioned save migration with backups; Windows installer and portable build instructions.
+- Optional Coach Mode, disabled by default for casual and LAN play.
+- Sanitized usernames and bounded LAN chat.
+- Azerbaijani, Turkish and Russian translations, configurable shortcuts and conflict detection.
+- Versioned save migration with backups.
 
 ## 3.0+ (explicitly deferred)
 - 3D chessboard and 3D piece rendering.

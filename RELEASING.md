@@ -11,7 +11,7 @@ Copyright © Roman Vahabov & Fateh "Bio" Mammadzada.
 1. Set `version` in `package.json` (and the four version fields in `winres.json`, plus `AppVersion` default in `installer/Woodpush.iss` if you build locally without `/DAppVersion`).
 2. Update `.github/RELEASE_NOTES.md`.
 3. Merge to `main` and wait for CI to pass.
-4. Tag and push: `git tag v2.5.0 && git push origin v2.5.0`.
+4. Tag and push: `git tag v2.6.0 && git push origin v2.6.0`.
 5. The **Release** workflow runs CI, builds everything on `windows-latest`, smoke-tests a silent install, launch and uninstall, uploads the files as an artifact and creates a **draft** release. Review it, then publish.
 
 You can also run the **Release** workflow manually (Actions → Release → Run workflow) on any branch; it then only uploads the files as a workflow artifact.
@@ -33,7 +33,7 @@ The script runs, in order:
     python check_branding.py --zip source.zip
     python -B -m unittest package_test.py
     go build -mod=vendor -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o dist\Woodpush.exe .
-    "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" /DAppVersion=2.5.0 installer\Woodpush.iss
+    "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" /DAppVersion=2.6.0 installer\Woodpush.iss
     python installer\sha256sums.py dist
 
 Go tests (`go test -mod=vendor ./...` and `-race`) run on Linux in CI.
@@ -76,5 +76,5 @@ This also rewrites the `legacyName` constant. Restore the old folder name in `ma
 - [ ] Copy a pre-2.5 `games.json` into the previous version's `%APPDATA%` folder on a fresh profile, launch Woodpush: games appear and the old file is unchanged.
 - [ ] Run the setup again while Woodpush is open: it asks to close the game and upgrades without losing saves.
 - [ ] Uninstall: program files and shortcuts are removed; `%APPDATA%\Woodpush\games.json` remains.
-- [ ] Help → Source code and licenses downloads `Woodpush-2.5-source.zip`; it contains LICENSE, CREDITS.md, licenses/ and stockfish-source.zip, and no `.env`, tokens or build output.
+- [ ] Help → Source code and licenses downloads `Woodpush-2.6.0-source.zip`; it contains LICENSE, CREDITS.md, licenses/ and stockfish-source.zip, and no `.env`, tokens or build output.
 - [ ] `SHA256SUMS.txt` matches the uploaded files; publish the draft release.

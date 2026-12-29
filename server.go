@@ -18,6 +18,8 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -193,13 +195,22 @@ func (d *desk) handler(addr string, lan *room) http.Handler {
 					http.Error(w, "Select a private network", 400)
 					return
 				}
+				pace := r.URL.Query().Get("pace")
+				if pace == "" {
+					pace = "0"
+				}
+				base, inc, valid := control(pace)
+				if !valid {
+					http.Error(w, "Invalid time control", 400)
+					return
+				}
 				l, e := net.Listen("tcp4", ip+":0")
 				if e != nil {
 					http.Error(w, "Cannot start room", 400)
 					return
 				}
 				d.closeRoom()
-				rm := &room{host: d.key, invite: token(), game: chess.NewGame(), listener: l, black: r.URL.Query().Get("side") == "b"}
+				rm := &room{pace: pace, base: base, inc: inc, left: [2]int64{base, base}, host: d.key, invite: token(), game: chess.NewGame(), listener: l, black: r.URL.Query().Get("side") == "b"}
 				d.room = rm
 				rm.httpServer = server(d.handler(l.Addr().String(), rm))
 				launchHTTP(rm.httpServer, l)
@@ -211,7 +222,7 @@ func (d *desk) handler(addr string, lan *room) http.Handler {
 				http.NotFound(w, r)
 			}
 		case "/source.zip":
-			w.Header().Set("Content-Disposition", "attachment; filename=Woodpush-2.5-source.zip")
+			w.Header().Set("Content-Disposition", "attachment; filename=Woodpush-2.6.0-source.zip")
 			http.FileServer(http.FS(assets)).ServeHTTP(w, r)
 		default:
 			if r.Method != "GET" && r.Method != "HEAD" {
@@ -231,6 +242,9 @@ func (d *desk) closeRoom() {
 	rm.Lock()
 	defer rm.Unlock()
 	rm.closed = true
+	if rm.timer != nil {
+		rm.timer.Stop()
+	}
 	if rm.httpServer != nil {
 		rm.httpServer.Close()
 	} else {
@@ -304,14 +318,85 @@ type room struct {
 	game                *chess.Game
 	log                 history
 	result              string
+	pace                string
+	base, inc           int64
+	left                [2]int64
+	started             time.Time
+	timer               *time.Timer
+	round, offer, again int
 }
 type request struct {
 	Key, Seat, Move string
 	Version         int
 	Resign          bool
 	Replay          bool
+	Action          string
+	Round           int
 }
 
+func control(s string) (int64, int64, bool) {
+	if s == "0" {
+		return 0, 0, true
+	}
+	a, b, ok := strings.Cut(s, "+")
+	base, e := strconv.Atoi(a)
+	inc, f := strconv.Atoi(b)
+	if !ok || e != nil || f != nil || base < 1 || base > 180 || inc < 0 || inc > 120 || s != fmt.Sprintf("%d+%d", base, inc) {
+		return 0, 0, false
+	}
+	return int64(base) * 60000, int64(inc) * 1000, true
+}
+func (r *room) remaining() [2]int64 {
+	v := r.left
+	if !r.started.IsZero() {
+		t := len(r.game.Moves()) % 2
+		v[t] = max(0, v[t]-time.Since(r.started).Milliseconds())
+	}
+	return v
+}
+func (r *room) expired() bool {
+	if r.result != "" || r.started.IsZero() {
+		return false
+	}
+	v := r.remaining()
+	i := len(r.game.Moves()) % 2
+	if v[i] > 0 {
+		return false
+	}
+	r.left = v
+	r.started = time.Time{}
+	r.result = []string{"Black", "White"}[i] + " wins · Time expired"
+	winner := []chess.Color{chess.Black, chess.White}[i]
+	count := 0
+	for _, p := range r.game.Position().Board().SquareMap() {
+		if p.Color() == winner {
+			count++
+		}
+	}
+	if count <= 1 {
+		r.result = "Draw · Time expired against a lone king"
+	}
+	return true
+}
+func (r *room) schedule() {
+	if r.timer != nil {
+		r.timer.Stop()
+	}
+	if r.base == 0 || r.result != "" {
+		r.started = time.Time{}
+		return
+	}
+	r.started = time.Now()
+	start := r.started
+	r.timer = time.AfterFunc(time.Duration(r.left[len(r.game.Moves())%2])*time.Millisecond, func() {
+		r.Lock()
+		defer r.Unlock()
+		if !r.closed && r.started == start && r.expired() {
+			r.send(0, -1)
+			r.send(1, -1)
+		}
+	})
+}
 func (r *room) send(i, v int) {
 	c := r.players[i]
 	if c == nil {
@@ -332,21 +417,60 @@ func (r *room) send(i, v int) {
 		}
 	}
 	c.SetWriteDeadline(time.Now().Add(2 * time.Second))
-	if c.WriteJSON(map[string]any{"base": v, "full": full, "moves": delta, "ready": r.players[1-i] != nil, "result": r.result, "side": []string{"w", "b"}[i]}) != nil {
+	if c.WriteJSON(map[string]any{"round": r.round, "offer": r.offer, "again": r.again, "pace": r.pace, "clock": r.remaining(), "base": v, "full": full, "moves": delta, "ready": r.players[1-i] != nil, "result": r.result, "side": []string{"w", "b"}[i]}) != nil {
 		c.Close()
 	}
 }
 func (r *room) apply(i int, q request) error {
 	n := len(r.game.Moves())
-	if r.result != "" || q.Version != n {
+	if q.Round != r.round || q.Version != n {
+		return errors.New("stale")
+	}
+	if r.result != "" && q.Action == "rematch" && r.players[1-i] != nil {
+		if r.again == 2-i {
+			r.round++
+			r.again = 0
+			r.offer = 0
+			r.result = ""
+			r.left = [2]int64{r.base, r.base}
+			r.game = chess.NewGame()
+			r.log = nil
+			r.started = time.Time{}
+		} else {
+			r.again = i + 1
+		}
+		return nil
+	}
+	if r.result != "" {
 		return errors.New("inactive")
 	}
-	if q.Resign {
+	if r.expired() {
+		return nil
+	}
+	if q.Resign || q.Action == "accept" && r.offer == 2-i {
+		r.left = r.remaining()
+		r.started = time.Time{}
+		if r.timer != nil {
+			r.timer.Stop()
+		}
+		r.offer = 0
+		if !q.Resign {
+			r.result = "Draw · Agreement"
+			return nil
+		}
 		r.result = []string{"Black", "White"}[i] + " wins · Resignation"
 		return nil
 	}
 	if r.players[1-i] == nil {
 		return errors.New("opponent disconnected")
+	}
+	if q.Action == "draw" && r.offer == 0 {
+		r.offer = i + 1
+		return nil
+	}
+	if q.Action == "decline" && r.offer == 2-i {
+		r.offer = 0
+		return nil
 	}
 	if i != n%2 {
 		return errors.New("out of turn")
@@ -355,9 +479,15 @@ func (r *room) apply(i int, q request) error {
 		if m.String() != q.Move {
 			continue
 		}
+		v := r.remaining()
 		if e := r.game.Move(m); e != nil {
 			return e
 		}
+		if r.offer == 2-i {
+			r.offer = 0
+		}
+		r.left = v
+		r.left[i] += r.inc
 		r.log.add(event{n + 1, m.String()})
 		for _, method := range r.game.EligibleDraws() {
 			if method == chess.ThreefoldRepetition || method == chess.FiftyMoveRule {
@@ -373,6 +503,7 @@ func (r *room) apply(i int, q request) error {
 		case chess.Draw:
 			r.result = "Draw · " + r.game.Method().String()
 		}
+		r.schedule()
 		return nil
 	}
 	return errors.New("illegal move")
@@ -407,6 +538,9 @@ func (r *room) socket(w http.ResponseWriter, req *http.Request, host bool) {
 		old.Close()
 	}
 	r.players[i] = c
+	if auth.Round != r.round {
+		auth.Version = -1
+	}
 	r.send(i, auth.Version)
 	r.send(1-i, len(r.game.Moves()))
 	r.Unlock()

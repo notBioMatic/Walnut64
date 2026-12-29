@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960">
+  <filter id="veins" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".004 .011" numOctaves="6" seed="24"/>
+    <feColorMatrix values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues=".25 .9 .52 .83 .59 .78 .94 .16 .7 .91 .48 .9 .25 .8 .4 .88"/>
+      <feFuncG type="table" tableValues=".25 .9 .52 .83 .59 .78 .94 .16 .7 .91 .48 .9 .25 .8 .4 .88"/>
+      <feFuncB type="table" tableValues=".25 .9 .52 .83 .59 .78 .94 .16 .7 .91 .48 .9 .25 .8 .4 .88"/>
+    </feComponentTransfer>
+  </filter>
+  <rect width="960" height="960" filter="url(#veins)"/>
+</svg>

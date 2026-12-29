@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="play.css" />
     <script src="bundle.js" defer></script>
     <script src="theme.js" defer></script>
   </head>
@@ -30,13 +31,26 @@
         <div id="statusBar"><div id="turnText"><strong id="status" aria-live="polite">Your move</strong><small id="lastText"></small></div><div class="span"></div>
           <div id="timeLabel" title="Clock of the side to move"><i data-i="Clock3"></i><span id="activeTime"></span></div>
           <div id="balance" title="Material balance"><i data-i="Scale"></i><span id="score">Even</span></div>
+          <button id="pause" title="Pause game (P)" hidden><i data-i="Pause"></i></button>
           <button id="resign" title="Resign"><i data-i="Flag"></i></button><button id="badge" title="Adjust difficulty"></button>
           <button id="focus" title="Focus mode (B)"><i data-i="Maximize2"></i></button>
         </div>
         <div class="frame"><div id="surface"><svg id="lastArrow" viewBox="0 0 800 800" aria-hidden="true"><path id="shaft" /></svg><div id="board" class="cg-wrap" aria-label="Chessboard"></div></div></div>
       </section>
       <aside>
-        <section class="card" id="match"><div class="row"><button id="mode" title="Game setup"><span id="matchTitle"></span></button><div id="preset"></div></div><div class="players"><div class="player" id="top"></div><div class="player" id="bottom"></div></div><div id="difficulty"><div class="row"><label for="level">Difficulty</label><output id="value"></output></div><input aria-label="Difficulty" type="range" min="1" max="10" id="level" /></div><div id="info"></div></section>
+        <section class="card" id="match"><div class="row"><button id="mode" title="Game setup"><span id="matchTitle"></span></button><div id="preset"></div></div><div class="players"><div class="player" id="top"></div><div class="player" id="bottom"></div></div><div id="difficulty"><div class="row"><label for="level">Difficulty</label><output id="value"></output></div><input aria-label="Difficulty" type="range" min="1" max="10" id="level" /></div><div id="info"></div>
+          <div id="matchActions">
+            <button id="draw">Offer draw</button><button id="decline" hidden>Decline</button>
+            <button id="rematch" hidden>Rematch</button>
+            <button id="study">Analyze</button>
+          </div></section>
+        <section class="card" id="analysis" hidden>
+          <div class="row"><strong>Stockfish</strong><span id="progress"></span><button id="stopStudy" title="Close analysis"><i data-i="X"></i></button></div>
+          <div class="row"><div id="meter"><div id="whiteShare"></div></div><output id="evaluation"></output></div>
+          <div id="graph" aria-label="Evaluation history"></div>
+          <div id="accuracy"></div><div id="verdict"></div>
+          <button id="best"></button>
+        </section>
         <section class="card" id="journal"><div class="row sectionTitle"><strong><i data-i="ListOrdered"></i>Moves</strong><button id="export" title="Export PGN" class="flat"><i data-i="Download"></i></button></div><div id="opening"></div><div id="moves"></div><div id="transport"><button id="first" title="Starting position"><i data-i="ChevronsLeft"></i></button><button id="prev" title="Previous move (←)"><i data-i="ChevronLeft"></i></button><button id="next" title="Next move (→)"><i data-i="ChevronRight"></i></button><button id="last" title="Latest move"><i data-i="ChevronsRight"></i></button></div></section>
         <section id="tools" class="card"><button id="undo" title="Undo (U)"><i data-i="Undo2"></i>Undo</button><button id="hint" title="Hint (H)"><i data-i="Lightbulb"></i>Hint</button><button id="flip" title="Flip board (F)"><i data-i="ArrowDownUp"></i>Flip</button></section>
         <section class="card" id="finishes"><div class="row"><strong>Board finish</strong><button id="customize" title="Board and piece settings"><span id="finishLabel"></span><i data-i="ChevronDown"></i></button></div><div id="swatches"></div></section>

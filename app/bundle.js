@@ -1276,10 +1276,10 @@
     before;
     after;
     constructor(chess, internal) {
-      const { color, piece, from, to, flags, captured, promotion } = internal;
+      const { color: color2, piece, from, to, flags, captured, promotion } = internal;
       const fromAlgebraic = algebraic(from);
       const toAlgebraic = algebraic(to);
-      this.color = color;
+      this.color = color2;
       this.piece = piece;
       this.from = fromAlgebraic;
       this.to = toAlgebraic;
@@ -1984,8 +1984,8 @@
     const r = rank(square);
     return "abcdefgh".substring(f, f + 1) + "87654321".substring(r, r + 1);
   }
-  function swapColor(color) {
-    return color === WHITE ? BLACK : WHITE;
+  function swapColor(color2) {
+    return color2 === WHITE ? BLACK : WHITE;
   }
   function validateFen(fen) {
     const tokens = fen.split(/\s+/);
@@ -2063,12 +2063,12 @@
       { color: "white", regex: /K/g },
       { color: "black", regex: /k/g }
     ];
-    for (const { color, regex } of kings) {
+    for (const { color: color2, regex } of kings) {
       if (!regex.test(tokens[0])) {
-        return { ok: false, error: `Invalid FEN: missing ${color} king` };
+        return { ok: false, error: `Invalid FEN: missing ${color2} king` };
       }
       if ((tokens[0].match(regex) || []).length > 1) {
-        return { ok: false, error: `Invalid FEN: too many ${color} kings` };
+        return { ok: false, error: `Invalid FEN: too many ${color2} kings` };
       }
     }
     if (Array.from(rows[0] + rows[7]).some((char) => char.toUpperCase() === "P")) {
@@ -2111,13 +2111,13 @@
     }
     return "";
   }
-  function addMove(moves, color, from, to, piece, captured = void 0, flags = BITS.NORMAL) {
+  function addMove(moves, color2, from, to, piece, captured = void 0, flags = BITS.NORMAL) {
     const r = rank(to);
     if (piece === PAWN && (r === RANK_1 || r === RANK_8)) {
       for (let i = 0; i < PROMOTIONS.length; i++) {
         const promotion = PROMOTIONS[i];
         moves.push({
-          color,
+          color: color2,
           from,
           to,
           piece,
@@ -2128,7 +2128,7 @@
       }
     } else {
       moves.push({
-        color,
+        color: color2,
         from,
         to,
         piece,
@@ -2211,8 +2211,8 @@
         } else if (isDigit(piece)) {
           square += parseInt(piece, 10);
         } else {
-          const color = piece < "a" ? WHITE : BLACK;
-          this._put({ type: piece.toLowerCase(), color }, algebraic(square));
+          const color2 = piece < "a" ? WHITE : BLACK;
+          this._put({ type: piece.toLowerCase(), color: color2 }, algebraic(square));
           square++;
         }
       }
@@ -2245,8 +2245,8 @@
             fen += empty;
             empty = 0;
           }
-          const { color, type: piece } = this._board[i];
-          fen += color === WHITE ? piece.toUpperCase() : piece.toLowerCase();
+          const { color: color2, type: piece } = this._board[i];
+          fen += color2 === WHITE ? piece.toUpperCase() : piece.toLowerCase();
         } else {
           empty++;
         }
@@ -2286,17 +2286,17 @@
             if (square & 136) {
               continue;
             }
-            const color = this._turn;
-            if (this._board[square]?.color === color && this._board[square]?.type === PAWN) {
+            const color2 = this._turn;
+            if (this._board[square]?.color === color2 && this._board[square]?.type === PAWN) {
               this._makeMove({
-                color,
+                color: color2,
                 from: square,
                 to: this._epSquare,
                 piece: PAWN,
                 captured: PAWN,
                 flags: BITS.EP_CAPTURE
               });
-              const isLegal = !this._isKingAttacked(color);
+              const isLegal = !this._isKingAttacked(color2);
               this._undoMove();
               if (isLegal) {
                 epSquare = algebraic(this._epSquare);
@@ -2319,11 +2319,11 @@
       if (!this._board[i]) {
         return 0n;
       }
-      const { color, type } = this._board[i];
+      const { color: color2, type } = this._board[i];
       const colorIndex = {
         w: 0,
         b: 1
-      }[color];
+      }[color2];
       const typeIndex = {
         p: 0,
         n: 1,
@@ -2398,8 +2398,8 @@
       }
       return squares;
     }
-    put({ type, color }, square) {
-      if (this._put({ type, color }, square)) {
+    put({ type, color: color2 }, square) {
+      if (this._put({ type, color: color2 }, square)) {
         this._updateCastlingRights();
         this._updateEnPassantSquare();
         this._updateSetup(this.fen());
@@ -2412,7 +2412,7 @@
       this._board[sq] = piece;
       this._hash ^= this._pieceKey(sq);
     }
-    _put({ type, color }, square) {
+    _put({ type, color: color2 }, square) {
       if (SYMBOLS.indexOf(type.toLowerCase()) === -1) {
         return false;
       }
@@ -2420,16 +2420,16 @@
         return false;
       }
       const sq = Ox88[square];
-      if (type == KING && !(this._kings[color] == EMPTY || this._kings[color] == sq)) {
+      if (type == KING && !(this._kings[color2] == EMPTY || this._kings[color2] == sq)) {
         return false;
       }
       const currentPieceOnSquare = this._board[sq];
       if (currentPieceOnSquare && currentPieceOnSquare.type === KING) {
         this._kings[currentPieceOnSquare.color] = EMPTY;
       }
-      this._set(sq, { type, color });
+      this._set(sq, { type, color: color2 });
       if (type === KING) {
-        this._kings[color] = sq;
+        this._kings[color2] = sq;
       }
       return true;
     }
@@ -2484,14 +2484,14 @@
         this._epSquare = EMPTY;
       }
     }
-    _attacked(color, square, verbose) {
+    _attacked(color2, square, verbose) {
       const attackers = [];
       for (let i = Ox88.a8; i <= Ox88.h1; i++) {
         if (i & 136) {
           i += 7;
           continue;
         }
-        if (this._board[i] === void 0 || this._board[i].color !== color) {
+        if (this._board[i] === void 0 || this._board[i].color !== color2) {
           continue;
         }
         const piece = this._board[i];
@@ -2552,9 +2552,9 @@
         return this._attacked(attackedBy, Ox88[square], true);
       }
     }
-    _isKingAttacked(color) {
-      const square = this._kings[color];
-      return square === -1 ? false : this._attacked(swapColor(color), square);
+    _isKingAttacked(color2) {
+      const square = this._kings[color2];
+      return square === -1 ? false : this._attacked(swapColor(color2), square);
     }
     hash() {
       return this._hash.toString(16);
@@ -3263,8 +3263,8 @@
         }
         if (this._board[i]) {
           const piece = this._board[i].type;
-          const color = this._board[i].color;
-          const symbol = color === WHITE ? piece.toUpperCase() : piece.toLowerCase();
+          const color2 = this._board[i].color;
+          const symbol = color2 === WHITE ? piece.toUpperCase() : piece.toLowerCase();
           s += " " + symbol + " ";
         } else {
           s += " . ";
@@ -3281,10 +3281,10 @@
     perft(depth) {
       const moves = this._moves({ legal: false });
       let nodes = 0;
-      const color = this._turn;
+      const color2 = this._turn;
       for (let i = 0, len = moves.length; i < len; i++) {
         this._makeMove(moves[i]);
-        if (!this._isKingAttacked(color)) {
+        if (!this._isKingAttacked(color2)) {
           if (depth - 1 > 0) {
             nodes += this.perft(depth - 1);
           } else {
@@ -3295,8 +3295,8 @@
       }
       return nodes;
     }
-    setTurn(color) {
-      if (this._turn == color) {
+    setTurn(color2) {
+      if (this._turn == color2) {
         return false;
       }
       this.move("--");
@@ -3430,30 +3430,344 @@
         return { fen, comment };
       });
     }
-    setCastlingRights(color, rights) {
+    setCastlingRights(color2, rights) {
       for (const side2 of [KING, QUEEN]) {
         if (rights[side2] !== void 0) {
           if (rights[side2]) {
-            this._castling[color] |= SIDES[side2];
+            this._castling[color2] |= SIDES[side2];
           } else {
-            this._castling[color] &= ~SIDES[side2];
+            this._castling[color2] &= ~SIDES[side2];
           }
         }
       }
       this._updateCastlingRights();
-      const result2 = this.getCastlingRights(color);
+      const result2 = this.getCastlingRights(color2);
       return (rights[KING] === void 0 || rights[KING] === result2[KING]) && (rights[QUEEN] === void 0 || rights[QUEEN] === result2[QUEEN]);
     }
-    getCastlingRights(color) {
+    getCastlingRights(color2) {
       return {
-        [KING]: (this._castling[color] & SIDES[KING]) !== 0,
-        [QUEEN]: (this._castling[color] & SIDES[QUEEN]) !== 0
+        [KING]: (this._castling[color2] & SIDES[KING]) !== 0,
+        [QUEEN]: (this._castling[color2] & SIDES[QUEEN]) !== 0
       };
     }
     moveNumber() {
       return this._moveNumber;
     }
   };
+
+  // analysis.js
+  function scoreLine(line2, turn2) {
+    const m = /\bscore (cp|mate) (-?\d+)\b/.exec(line2);
+    if (!m || /\b(upperbound|lowerbound)\b/.test(line2)) return null;
+    const sign = turn2 === "w" ? 1 : -1, n = Number(m[2]);
+    return m[1] === "mate" ? { cp: Math.sign(n) * sign * 1e4, mate: n * sign } : { cp: n * sign };
+  }
+  var chance = (cp) => 1 / (1 + Math.exp(-cp / 290));
+  function grade(before, after, move3) {
+    const loss = before.best === move3.lan ? 0 : Math.max(
+      0,
+      (chance(before.cp) - chance(after.cp)) * (move3.color === "w" ? 100 : -100)
+    );
+    const label = before.best === move3.lan ? "Best" : loss >= 20 ? "Blunder" : loss >= 10 ? "Mistake" : loss >= 5 ? "Inaccuracy" : "Good";
+    return { label, loss, accuracy: 100 * Math.exp(-loss / 25) };
+  }
+  function readGame(text) {
+    if (!text.trim() || text.length > 25e4)
+      throw Error("Select one PGN under 250 KB.");
+    if ((text.match(/^\s*\[Event\s/gm) || []).length > 1)
+      throw Error("Import one game at a time.");
+    const game2 = new Chess();
+    try {
+      game2.loadPgn(text.trim().replace(/^\uFEFF/, ""));
+    } catch {
+      throw Error("Invalid PGN. Check the headers and move notation.");
+    }
+    const moves = game2.history({ verbose: true });
+    if (!moves.length || moves.length > 1e3)
+      throw Error("Use a game with 1\u20131,000 half-moves.");
+    if (moves[0].before !== new Chess().fen())
+      throw Error("Use a PGN starting from the standard opening position.");
+    const result2 = (/* @__PURE__ */ new Map([
+      ["1-0", "White wins"],
+      ["0-1", "Black wins"],
+      ["1/2-1/2", "Draw"]
+    ])).get(game2.getHeaders().Result) || "Unfinished";
+    return {
+      id: "pgn-" + Date.now(),
+      mode: "review",
+      side: "w",
+      moves: moves.map((m) => m.lan),
+      result: result2 + " \xB7 Imported PGN",
+      level: 1,
+      pace: "0",
+      date: Date.now(),
+      clock: [0, 0],
+      stamps: moves.map(() => [0, 0])
+    };
+  }
+  function evaluator() {
+    let worker2, serial = 0, alarm;
+    function cancel4() {
+      serial++;
+      clearTimeout(alarm);
+      worker2?.terminate();
+      worker2 = null;
+    }
+    function run(positions, onPosition, fail) {
+      cancel4();
+      const id = serial;
+      let i = 0, score, chess;
+      function error() {
+        if (serial !== id) return;
+        cancel4();
+        fail();
+      }
+      function watch() {
+        clearTimeout(alarm);
+        alarm = setTimeout(error, 13e3);
+      }
+      function done(data) {
+        onPosition(i++, data);
+        if (i === positions.length) cancel4();
+        else queueMicrotask(next);
+      }
+      function next() {
+        if (serial !== id) return;
+        watch();
+        score = null;
+        chess = new Chess(positions[i]);
+        if (chess.isCheckmate())
+          return done({ cp: chess.turn() === "w" ? -1e4 : 1e4, mated: true });
+        if (chess.isDraw()) return done({ cp: 0 });
+        worker2.postMessage("position fen " + chess.fen());
+        worker2.postMessage("go depth 12 movetime 180");
+      }
+      try {
+        worker2 = new Worker("stockfish-17.1-lite-single-03e3232.js");
+        worker2.onerror = error;
+        worker2.onmessage = ({ data }) => {
+          if (serial !== id || typeof data !== "string") return;
+          if (data === "uciok") {
+            worker2.postMessage("setoption name Hash value 16");
+            worker2.postMessage("isready");
+          } else if (data === "readyok") next();
+          else if (data.startsWith("info ") && chess)
+            score = scoreLine(data, chess.turn()) || score;
+          else if (data.startsWith("bestmove ")) {
+            const best = data.split(" ")[1], m = chess.moves({ verbose: true }).find((v) => v.lan === best);
+            if (!score || !m) return error();
+            done({ ...score, best, san: m.san });
+          }
+        };
+        watch();
+        worker2.postMessage("uci");
+      } catch {
+        error();
+      }
+    }
+    return { run, cancel: cancel4 };
+  }
+
+  // sound.js
+  var ctx;
+  var samples = /* @__PURE__ */ new Map();
+  function unlock() {
+    if (!window.AudioContext) return;
+    ctx ??= new AudioContext();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {
+    });
+  }
+  for (const event of ["pointerdown", "keydown"])
+    document.addEventListener(event, unlock, { capture: true });
+  var channels = {
+    Move: "Move",
+    Capture: "Capture",
+    Check: "Check",
+    Checkmate: "Game end",
+    LowTime: "Low time",
+    Confirmation: "Start",
+    Tick: "Clock"
+  };
+  function playSound(prefs2, id) {
+    if (!prefs2.sound) return;
+    const level = prefs2.volume * (prefs2.mix[id] ?? 100) / 1e4;
+    if (!level) return;
+    if (prefs2.pack === "Original" && id !== "Tick") {
+      const a = samples.get(id) || new Audio("sounds/" + id + ".ogg");
+      samples.set(id, a);
+      a.volume = level;
+      a.currentTime = 0;
+      a.play().catch(() => {
+      });
+      return;
+    }
+    if (!ctx || ctx.state !== "running") return;
+    const tick = id === "Tick", soft = prefs2.pack === "Felt";
+    const base = {
+      Move: 710,
+      Capture: 430,
+      Check: 1030,
+      Checkmate: 380,
+      LowTime: 1520,
+      Confirmation: 850,
+      Tick: 2200
+    }[id] * (soft ? 0.68 : 1);
+    const hits = {
+      Capture: [0, 0.075],
+      Check: [0, 0.105],
+      Checkmate: [0, 0.115, 0.25],
+      LowTime: [0, 0.14]
+    }[id] || [0];
+    hits.forEach((delay, index) => {
+      const f = base * (index ? 0.84 : 1) * (1 + Math.random() * 0.045), rate = ctx.sampleRate;
+      const buf = ctx.createBuffer(
+        1,
+        Math.floor(rate * (tick ? 0.035 : 0.18)),
+        rate
+      );
+      const out = buf.getChannelData(0);
+      for (let i = 0; i < out.length; i++) {
+        const t = i / rate, phase = t * f * Math.PI * 2;
+        const strike = (Math.random() - 0.5) * Math.exp(-t * 570);
+        const ring = (Math.sin(phase) + 0.46 * Math.sin(phase * 1.813) + 0.24 * Math.sin(phase * 3.17)) * Math.exp(-t * (tick ? 240 : soft ? 94 : 57));
+        out[i] = level * (tick ? 0.13 : soft ? 0.23 : 0.36) * (strike + ring);
+      }
+      const s = ctx.createBufferSource();
+      s.buffer = buf;
+      s.connect(ctx.destination);
+      s.start(ctx.currentTime + delay);
+    });
+  }
+
+  // display-prefs.js
+  var DEFAULT_DISPLAY = Object.freeze({ mode: "light", scale: 100, animation: 190, highlight: "#f8c542", arrow: "#714613" });
+  var plain = (x) => x !== null && typeof x === "object" && !Array.isArray(x) && (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null);
+  var color = (x) => typeof x === "string" && /^#[0-9a-f]{6}$/i.test(x);
+  function sanitizeDisplay(x) {
+    const out = { ...DEFAULT_DISPLAY };
+    if (!plain(x)) return out;
+    if (["light", "dark", "auto"].includes(x.mode)) out.mode = x.mode;
+    if (Number.isInteger(x.scale) && x.scale >= 80 && x.scale <= 130) out.scale = x.scale;
+    if (Number.isInteger(x.animation) && x.animation >= 0 && x.animation <= 600) out.animation = x.animation;
+    if (color(x.highlight)) out.highlight = x.highlight.toLowerCase();
+    if (color(x.arrow)) out.arrow = x.arrow.toLowerCase();
+    return out;
+  }
+
+  // storage.js
+  function validTime(pace2) {
+    if (pace2 === "0") return true;
+    if (typeof pace2 !== "string" || !/^([1-9]\d{0,2})\+(0|[1-9]\d{0,2})$/.test(pace2))
+      return false;
+    const [base, add] = pace2.split("+").map(Number);
+    return base <= 180 && add <= 120;
+  }
+  var themes = /* @__PURE__ */ new Set([
+    "Walnut",
+    "Cherry",
+    "Teak",
+    "Carrara",
+    "Onyx",
+    "Maple",
+    "Rosewood",
+    "Olive",
+    "Ebony",
+    "Midnight",
+    "Forest",
+    "Glacier",
+    "Lilac"
+  ]);
+  var booleanPreferences = [
+    "premove",
+    "tick",
+    "warning",
+    "arrow",
+    "grain",
+    "sound",
+    "coords",
+    "dots",
+    "rotate"
+  ];
+  var clockValue = (value) => Number.isFinite(value) && value >= 0 && value <= 24 * 60 * 60 * 1e3;
+  var object = (value) => value !== null && typeof value === "object" && !Array.isArray(value) && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+  var lanResults = /* @__PURE__ */ new Set([
+    "White wins \xB7 Checkmate",
+    "Black wins \xB7 Checkmate",
+    "White wins \xB7 Resignation",
+    "Black wins \xB7 Resignation",
+    "Draw \xB7 ThreefoldRepetition",
+    "Draw \xB7 FivefoldRepetition",
+    "Draw \xB7 FiftyMoveRule",
+    "Draw \xB7 SeventyFiveMoveRule",
+    "Draw \xB7 Agreement",
+    "White wins \xB7 Time expired",
+    "Black wins \xB7 Time expired",
+    "Draw \xB7 Time expired against a lone king",
+    "Draw \xB7 Stalemate",
+    "Draw \xB7 Insufficient material"
+  ]);
+  function sanitizePreferences(value, defaults2) {
+    const prefs2 = { ...defaults2 };
+    if (!object(value)) return prefs2;
+    for (const key of booleanPreferences)
+      if (typeof value[key] === "boolean") prefs2[key] = value[key];
+    if (Number.isInteger(value.level) && value.level >= 1 && value.level <= 10)
+      prefs2.level = value.level;
+    if (Number.isInteger(value.volume) && value.volume >= 0 && value.volume <= 100)
+      prefs2.volume = value.volume;
+    if (Number.isInteger(value.design) && value.design >= 0 && value.design <= 2)
+      prefs2.design = value.design;
+    if (themes.has(value.theme)) prefs2.theme = value.theme;
+    if (["Wood", "Original", "Felt"].includes(value.pack))
+      prefs2.pack = value.pack;
+    if (object(value.mix)) {
+      prefs2.mix = { ...prefs2.mix };
+      for (const k of [
+        "Move",
+        "Capture",
+        "Check",
+        "Checkmate",
+        "LowTime",
+        "Confirmation",
+        "Tick"
+      ])
+        if (Number.isInteger(value.mix[k]) && value.mix[k] >= 0 && value.mix[k] <= 100)
+          prefs2.mix[k] = value.mix[k];
+    }
+    if (["Carved", "Classic", "Silhouette", "Pewter"].includes(value.pieces))
+      prefs2.pieces = value.pieces;
+    if (prefs2.design !== 2 && prefs2.theme === "Midnight") prefs2.theme = "Walnut";
+    prefs2.design = 2;
+    return prefs2;
+  }
+  function sanitizeRecord(value) {
+    if (!object(value) || !["cpu", "local", "lan", "review"].includes(value.mode) || !["w", "b"].includes(value.side) || !validTime(value.pace) || !Number.isInteger(value.level) || value.level < 1 || value.level > 10 || !Array.isArray(value.moves) || value.moves.length > 1e4 || !value.moves.every(
+      (move3) => typeof move3 === "string" && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move3)
+    ) || !Array.isArray(value.clock) || value.clock.length !== 2 || !value.clock.every(clockValue) || !Array.isArray(value.stamps) || value.stamps.length !== value.moves.length || !value.stamps.every(
+      (stamp) => Array.isArray(stamp) && stamp.length === 2 && stamp.every(clockValue)
+    ) || !Number.isFinite(value.date) || value.date < 0 || typeof value.id !== "string" || value.id.length < 1 || value.id.length > 64 || value.result !== void 0 && value.result !== null && (typeof value.result !== "string" || value.result.length > 120))
+      return null;
+    return {
+      ...value.paused === true && value.mode === "cpu" ? { paused: true } : {},
+      mode: value.mode,
+      side: value.side,
+      pace: value.pace,
+      level: value.level,
+      clock: [...value.clock],
+      stamps: value.stamps.map((stamp) => [...stamp]),
+      moves: [...value.moves],
+      result: value.result || "",
+      date: value.date,
+      id: value.id
+    };
+  }
+  function sanitizeLibrary(value) {
+    if (!Array.isArray(value)) return [];
+    return value.map(sanitizeRecord).filter(Boolean).slice(0, 50);
+  }
+  function safeLANResult(value) {
+    return lanResults.has(value) ? value : "Game ended \xB7 Result unavailable";
+  }
 
   // node_modules/@lichess-org/chessground/dist/types.js
   var colors = ["white", "black"];
@@ -3660,26 +3974,26 @@
   var easing = (t) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1;
 
   // node_modules/@lichess-org/chessground/dist/premove.js
-  var pawn = (ctx) => diff(ctx.orig.pos[0], ctx.dest.pos[0]) <= 1 && (diff(ctx.orig.pos[0], ctx.dest.pos[0]) === 1 ? ctx.dest.pos[1] === ctx.orig.pos[1] + (ctx.color === "white" ? 1 : -1) : pawnDirAdvance(...ctx.orig.pos, ...ctx.dest.pos, ctx.color === "white"));
-  var knight = (ctx) => knightDir(...ctx.orig.pos, ...ctx.dest.pos);
-  var bishop = (ctx) => bishopDir(...ctx.orig.pos, ...ctx.dest.pos);
-  var rook = (ctx) => rookDir(...ctx.orig.pos, ...ctx.dest.pos);
-  var queen = (ctx) => bishop(ctx) || rook(ctx);
-  var king = (ctx) => kingDirNonCastling(...ctx.orig.pos, ...ctx.dest.pos) || ctx.orig.pos[1] === ctx.dest.pos[1] && ctx.orig.pos[1] === (ctx.color === "white" ? 0 : 7) && (ctx.orig.pos[0] === 4 && (ctx.dest.pos[0] === 2 && ctx.rookFilesFriendlies.includes(0) || ctx.dest.pos[0] === 6 && ctx.rookFilesFriendlies.includes(7)) || ctx.rookFilesFriendlies.includes(ctx.dest.pos[0]));
+  var pawn = (ctx2) => diff(ctx2.orig.pos[0], ctx2.dest.pos[0]) <= 1 && (diff(ctx2.orig.pos[0], ctx2.dest.pos[0]) === 1 ? ctx2.dest.pos[1] === ctx2.orig.pos[1] + (ctx2.color === "white" ? 1 : -1) : pawnDirAdvance(...ctx2.orig.pos, ...ctx2.dest.pos, ctx2.color === "white"));
+  var knight = (ctx2) => knightDir(...ctx2.orig.pos, ...ctx2.dest.pos);
+  var bishop = (ctx2) => bishopDir(...ctx2.orig.pos, ...ctx2.dest.pos);
+  var rook = (ctx2) => rookDir(...ctx2.orig.pos, ...ctx2.dest.pos);
+  var queen = (ctx2) => bishop(ctx2) || rook(ctx2);
+  var king = (ctx2) => kingDirNonCastling(...ctx2.orig.pos, ...ctx2.dest.pos) || ctx2.orig.pos[1] === ctx2.dest.pos[1] && ctx2.orig.pos[1] === (ctx2.color === "white" ? 0 : 7) && (ctx2.orig.pos[0] === 4 && (ctx2.dest.pos[0] === 2 && ctx2.rookFilesFriendlies.includes(0) || ctx2.dest.pos[0] === 6 && ctx2.rookFilesFriendlies.includes(7)) || ctx2.rookFilesFriendlies.includes(ctx2.dest.pos[0]));
   var mobilityByRole = { pawn, knight, bishop, rook, queen, king };
   function premove(state2, key) {
     const pieces = state2.pieces;
     const piece = pieces.get(key);
     if (!piece || piece.color === state2.turnColor)
       return [];
-    const color = piece.color, friendlies = new Map([...pieces].filter(([_, p]) => p.color === color)), enemies = new Map([...pieces].filter(([_, p]) => p.color === opposite(color))), orig = { key, pos: key2pos(key) }, mobility = (ctx) => mobilityByRole[piece.role](ctx) && state2.premovable.additionalPremoveRequirements(ctx), partialCtx = {
+    const color2 = piece.color, friendlies = new Map([...pieces].filter(([_, p]) => p.color === color2)), enemies = new Map([...pieces].filter(([_, p]) => p.color === opposite(color2))), orig = { key, pos: key2pos(key) }, mobility = (ctx2) => mobilityByRole[piece.role](ctx2) && state2.premovable.additionalPremoveRequirements(ctx2), partialCtx = {
       orig,
       role: piece.role,
       allPieces: pieces,
       friendlies,
       enemies,
-      color,
-      rookFilesFriendlies: Array.from(pieces).filter(([k, p]) => k[1] === (color === "white" ? "1" : "8") && p.color === color && p.role === "rook").map(([k]) => key2pos(k)[0]),
+      color: color2,
+      rookFilesFriendlies: Array.from(pieces).filter(([k, p]) => k[1] === (color2 === "white" ? "1" : "8") && p.color === color2 && p.role === "rook").map(([k]) => key2pos(k)[0]),
       lastMove: state2.lastMove
     };
     return allPosAndKey.filter((dest) => mobility({ ...partialCtx, dest })).map((pk) => pk.key);
@@ -3702,13 +4016,13 @@
         state2.pieces.delete(key);
     }
   }
-  function setCheck(state2, color) {
+  function setCheck(state2, color2) {
     state2.check = void 0;
-    if (color === true)
-      color = state2.turnColor;
-    if (color)
+    if (color2 === true)
+      color2 = state2.turnColor;
+    if (color2)
       for (const [k, p] of state2.pieces) {
-        if (p.role === "king" && p.color === color) {
+        if (p.role === "king" && p.color === color2) {
           state2.check = k;
         }
       }
@@ -4580,9 +4894,9 @@
   function renderShape(state2, { shape, hash: hash2 }, bounds) {
     const orig = shape.orig;
     const role = shape.piece?.role;
-    const color = shape.piece?.color;
+    const color2 = shape.piece?.color;
     const scale = shape.piece?.scale;
-    const pieceEl = createEl("piece", `${role} ${color}`);
+    const pieceEl = createEl("piece", `${role} ${color2}`);
     pieceEl.setAttribute("cgHash", hash2);
     pieceEl.cgKey = orig;
     pieceEl.cgScale = scale;
@@ -5019,9 +5333,9 @@
       const brushes2 = /* @__PURE__ */ new Map();
       for (const s of thisPlane.filter((s2) => s2.shape.dest && s2.shape.brush)) {
         const brush = makeCustomBrush(d.brushes[s.shape.brush], s.shape.modifiers);
-        const { key, color } = hiliteOf(s.shape);
-        if (key && color)
-          brushes2.set(key, { key, color, opacity: 1, lineWidth: 1 });
+        const { key, color: color2 } = hiliteOf(s.shape);
+        if (key && color2)
+          brushes2.set(key, { key, color: color2, opacity: 1, lineWidth: 1 });
         brushes2.set(brush.key, brush);
       }
       const keysInDom = /* @__PURE__ */ new Set();
@@ -5211,7 +5525,7 @@
     g.appendChild(labelEl);
     return g;
   }
-  var orient = (pos, color) => color === "white" ? pos : [7 - pos[0], 7 - pos[1]];
+  var orient = (pos, color2) => color2 === "white" ? pos : [7 - pos[0], 7 - pos[1]];
   var mod = (n, m) => (n % m + m) % m;
   var rotateAngleSlot = (slot, steps) => mod(slot + steps, 16);
   var anyTwoCloserThan90Degrees = (slots) => [...slots].some((slot) => [-3, -2, -1, 1, 2, 3].some((i) => slots.has(rotateAngleSlot(slot, i))));
@@ -5417,10 +5731,10 @@
         const lower = ch.toLowerCase();
         const role = charToRole(ch);
         if (role) {
-          const color = ch === lower ? "black" : "white";
-          const them = diff2[opposite(color)];
+          const color2 = ch === lower ? "black" : "white";
+          const them = diff2[opposite(color2)];
           if (them[role] > 0) them[role]--;
-          else diff2[color][role]++;
+          else diff2[color2][role]++;
         } else if (ch === "[" || ch === " ") break;
         else if (ch === "/") part++;
       }
@@ -5609,87 +5923,6 @@
       return { status: "invalid" };
     }
     return { status: "ok", game: nextGame, line: nextLine };
-  }
-
-  // storage.js
-  var paces = /* @__PURE__ */ new Set(["0", "1+0", "3+2", "5+0", "10+0", "15+10", "30+0"]);
-  var themes = /* @__PURE__ */ new Set([
-    "Walnut",
-    "Maple",
-    "Rosewood",
-    "Olive",
-    "Ebony",
-    "Midnight",
-    "Forest",
-    "Glacier",
-    "Lilac"
-  ]);
-  var booleanPreferences = [
-    "arrow",
-    "grain",
-    "sound",
-    "coords",
-    "dots",
-    "rotate"
-  ];
-  var clockValue = (value) => Number.isFinite(value) && value >= 0 && value <= 24 * 60 * 60 * 1e3;
-  var object = (value) => value !== null && typeof value === "object" && !Array.isArray(value) && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
-  var lanResults = /* @__PURE__ */ new Set([
-    "White wins \xB7 Checkmate",
-    "Black wins \xB7 Checkmate",
-    "White wins \xB7 Resignation",
-    "Black wins \xB7 Resignation",
-    "Draw \xB7 ThreefoldRepetition",
-    "Draw \xB7 FivefoldRepetition",
-    "Draw \xB7 FiftyMoveRule",
-    "Draw \xB7 SeventyFiveMoveRule",
-    "Draw \xB7 Stalemate",
-    "Draw \xB7 Insufficient material"
-  ]);
-  function sanitizePreferences(value, defaults2) {
-    const prefs2 = { ...defaults2 };
-    if (!object(value)) return prefs2;
-    for (const key of booleanPreferences)
-      if (typeof value[key] === "boolean") prefs2[key] = value[key];
-    if (Number.isInteger(value.level) && value.level >= 1 && value.level <= 10)
-      prefs2.level = value.level;
-    if (Number.isInteger(value.volume) && value.volume >= 0 && value.volume <= 100)
-      prefs2.volume = value.volume;
-    if (Number.isInteger(value.design) && value.design >= 0 && value.design <= 2)
-      prefs2.design = value.design;
-    if (themes.has(value.theme)) prefs2.theme = value.theme;
-    if (value.pieces === "Carved" || value.pieces === "Classic")
-      prefs2.pieces = value.pieces;
-    if (prefs2.design !== 2 && prefs2.theme === "Midnight") prefs2.theme = "Walnut";
-    prefs2.design = 2;
-    return prefs2;
-  }
-  function sanitizeRecord(value) {
-    if (!object(value) || !["cpu", "local", "lan"].includes(value.mode) || !["w", "b"].includes(value.side) || !paces.has(value.pace) || !Number.isInteger(value.level) || value.level < 1 || value.level > 10 || !Array.isArray(value.moves) || value.moves.length > 1e4 || !value.moves.every(
-      (move3) => typeof move3 === "string" && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move3)
-    ) || !Array.isArray(value.clock) || value.clock.length !== 2 || !value.clock.every(clockValue) || !Array.isArray(value.stamps) || value.stamps.length !== value.moves.length || !value.stamps.every(
-      (stamp) => Array.isArray(stamp) && stamp.length === 2 && stamp.every(clockValue)
-    ) || !Number.isFinite(value.date) || value.date < 0 || typeof value.id !== "string" || value.id.length < 1 || value.id.length > 64 || value.result !== void 0 && value.result !== null && (typeof value.result !== "string" || value.result.length > 120))
-      return null;
-    return {
-      mode: value.mode,
-      side: value.side,
-      pace: value.pace,
-      level: value.level,
-      clock: [...value.clock],
-      stamps: value.stamps.map((stamp) => [...stamp]),
-      moves: [...value.moves],
-      result: value.result || "",
-      date: value.date,
-      id: value.id
-    };
-  }
-  function sanitizeLibrary(value) {
-    if (!Array.isArray(value)) return [];
-    return value.map(sanitizeRecord).filter(Boolean).slice(0, 50);
-  }
-  function safeLANResult(value) {
-    return lanResults.has(value) ? value : "Game ended \xB7 Result unavailable";
   }
 
   // node_modules/lucide/dist/esm/defaultAttributes.mjs
@@ -5978,6 +6211,20 @@
     ["path", { d: "M4 14h6v6" }]
   ];
 
+  // node_modules/lucide/dist/esm/icons/pause.mjs
+  var Pause = [
+    ["rect", { x: "14", y: "3", width: "5", height: "18", rx: "1" }],
+    ["rect", { x: "5", y: "3", width: "5", height: "18", rx: "1" }]
+  ];
+
+  // node_modules/lucide/dist/esm/icons/play.mjs
+  var Play = [
+    [
+      "path",
+      { d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" }
+    ]
+  ];
+
   // node_modules/lucide/dist/esm/icons/plus.mjs
   var Plus = [
     ["path", { d: "M5 12h14" }],
@@ -6114,6 +6361,8 @@
 
   // game.js
   var icons = {
+    Pause,
+    Play,
     History: RotateCcwClock,
     Clock3,
     Scale,
@@ -6194,13 +6443,17 @@
     Rosewood: ["#f1ceaf", "#9c5945", "#381713", "#5d2821", "#894738"],
     Olive: ["#e4dfbc", "#8a906d", "#2a3223", "#424b35", "#686f50"],
     Ebony: ["#e1d9c9", "#767371", "#201f1d", "#353332", "#55514e"],
+    Cherry: ["#ffdeb2", "#b06042", "#411c18", "#803525", "#c66f44"],
+    Teak: ["#f6ddad", "#997144", "#402619", "#77512e", "#bc9254"],
+    Carrara: ["#f5f2eb", "#95a5af", "#3e505b", "#596876", "#b1c4ca"],
+    Onyx: ["#e7dcca", "#506064", "#192129", "#2b383f", "#708080"],
     Midnight: ["#e2e5f1", "#7986ab", "#212533", "#323951", "#515876"],
     Forest: ["#e7ebd4", "#749686", "#273c33", "#304b3d", "#516b5d"],
     Glacier: ["#d8e9ee", "#6190a5", "#263d4d", "#354e60", "#53758c"],
     Lilac: ["#ece3f0", "#9982ad", "#32243b", "#523f60", "#795881"]
   };
-  var finishes = Object.keys(themes2).slice(0, 5);
-  var pieceDir = () => prefs.pieces === "Classic" ? "pieces" : "turned";
+  var finishes = Object.keys(themes2).slice(0, 7);
+  var pieceDir = () => prefs.pieces === "Silhouette" ? "silhouette" : prefs.pieces === "Classic" ? "pieces" : "turned";
   function chooseTheme(theme) {
     prefs.theme = theme;
     style();
@@ -6251,9 +6504,26 @@
       "translate(" + x + " " + y + ") rotate(" + angle + ")"
     );
   }
-  var audio = {};
+  var display = sanitizeDisplay();
+  var loaded = false;
+  var paused = false;
+  var lastTick = "";
+  var offer = 0;
+  var again = 0;
+  var round = 0;
+  var analyzer = evaluator();
+  var drawEngine = evaluator();
+  var studying = false;
+  var analysisKey = "";
+  var scores = [];
+  var grades = [];
   var prefs = {
     level: 3,
+    premove: true,
+    pack: "Wood",
+    mix: {},
+    tick: false,
+    warning: true,
     theme: "Walnut",
     pieces: "Carved",
     arrow: true,
@@ -6316,9 +6586,12 @@
     draggable: { showGhost: true }
   });
   document.addEventListener("woodpush:displaychange", (event) => {
-    const duration = event.detail?.animation;
+    display = sanitizeDisplay(event.detail);
+    if (loaded) save();
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : display.animation;
     if (Number.isInteger(duration) && duration >= 0 && duration <= 600) {
       cg.set({ animation: { duration } });
+      cg.set({ animation: { enabled: duration >= 70 } });
     }
   });
   var turn = () => game.turn();
@@ -6337,15 +6610,7 @@
     tipTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
   }
   function sound(id) {
-    if (!prefs.sound) return;
-    try {
-      let a = audio[id] ??= new Audio("sounds/" + id + ".ogg");
-      a.currentTime = 0;
-      a.volume = prefs.volume / 100;
-      a.play().catch(() => {
-      });
-    } catch {
-    }
+    playSound(prefs, id);
   }
   async function api(op, body) {
     const r = await fetch("/api?action=" + op, {
@@ -6359,6 +6624,7 @@
   function snapshot() {
     return {
       mode,
+      paused,
       side,
       pace,
       level: prefs.level,
@@ -6378,7 +6644,7 @@
         if (saved?.id === recordId) next.date = saved.date;
         saved = next;
       } else saved = null;
-    const data = JSON.stringify({ prefs, library, saved });
+    const data = JSON.stringify({ prefs, display, library, saved });
     if (data === lastSavedData) return;
     lastSavedData = data;
     saveQueue = saveQueue.then(() => api("save", data)).catch(() => {
@@ -6426,6 +6692,11 @@
       "plain",
       !prefs.grain || !finishes.includes(prefs.theme)
     );
+    document.body.dataset.set = prefs.pieces;
+    document.body.classList.toggle(
+      "marble",
+      ["Carrara", "Onyx"].includes(prefs.theme)
+    );
     document.body.classList.toggle("classic", prefs.pieces === "Classic");
     document.body.classList.toggle("noCoords", !prefs.coords);
     fitBoard();
@@ -6457,10 +6728,11 @@
       rook: "R",
       queen: "Q"
     }))
-      for (let count = diff2[full(c)][r]; count > 0; count--) {
+      for (let count = line.slice(0, cursor).filter((m) => m.color === c && m.captured === p.toLowerCase()).length; count > 0; count--) {
         const piece = document.createElement("img");
         piece.src = pieceDir() + "/" + other(c) + p + ".svg";
-        piece.alt = "";
+        piece.alt = r;
+        piece.title = "Captured " + r;
         captures.append(piece);
       }
     if (delta > 0) {
@@ -6470,7 +6742,7 @@
     }
     $(id).classList.toggle(
       "active",
-      !result && turn() === c && atEnd() && (mode !== "lan" || ready2)
+      !paused && !result && turn() === c && atEnd() && (mode !== "lan" || ready2)
     );
     const avatar = document.createElement("div");
     avatar.className = "avatar " + (c === "w" ? "w" : "b");
@@ -6522,17 +6794,21 @@
       if (!el) continue;
       const text = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
       if (el.textContent !== text) el.textContent = text;
-      if (sec === 10 && !el.classList.contains("low") && turn() === c)
-        sound("LowTime");
+      if (mark && turn() === c && sec > 0 && lastTick !== c + sec) {
+        lastTick = c + sec;
+        if (sec === 10 && prefs.warning) sound("LowTime");
+        else if (prefs.tick) sound("Tick");
+      }
       if (el.classList.contains("low") !== sec <= 10)
         el.classList.toggle("low", sec <= 10);
       if (c === turn()) {
-        if ($("activeTime").textContent !== text) $("activeTime").textContent = text;
+        if ($("activeTime").textContent !== text)
+          $("activeTime").textContent = text;
         if ($("activeTime").classList.contains("low") !== sec <= 10)
           $("activeTime").classList.toggle("low", sec <= 10);
       }
     }
-    if (!result && Math.min(...v) <= 0) {
+    if (mode !== "lan" && !result && Math.min(...v) <= 0) {
       mark = 0;
       clock = v.map((time) => Math.max(0, time));
       const winner = other(turn());
@@ -6577,7 +6853,12 @@
     let pos = game;
     if (!atEnd()) pos = new Chess(cursor ? line[cursor - 1].after : void 0);
     const m = line[cursor - 1], fen = pos.fen();
-    const playable = atEnd() && !result && human() && !busy;
+    const live = atEnd() && !result && !paused && !busy;
+    const playable = live && human();
+    const queue = live && !human() && prefs.premove && (mode === "cpu" || mode === "lan" && ready2);
+    if (!live || !prefs.premove) cg.cancelPremove();
+    document.body.classList.toggle("mate", pos.isCheckmate());
+    document.body.classList.toggle("paused", paused);
     const dests = /* @__PURE__ */ new Map();
     if (playable)
       for (const x of pos.moves({ verbose: true })) {
@@ -6591,8 +6872,12 @@
       lastMove: m && [m.from, m.to],
       check: pos.inCheck(),
       selected: void 0,
+      premovable: {
+        enabled: queue || playable && prefs.premove,
+        showDests: prefs.dots
+      },
       movable: {
-        color: playable ? full(turn()) : void 0,
+        color: playable ? full(turn()) : queue ? full(side) : void 0,
         dests,
         showDests: prefs.dots
       },
@@ -6605,16 +6890,16 @@
     const advantage = getScore(getMaterialDiff(fen));
     $("score").textContent = advantage ? (advantage > 0 ? "White" : "Black") + " +" + Math.abs(advantage) : "Even";
     $("badge").hidden = mode !== "cpu";
-    $("preset").textContent = presets[pace];
+    $("preset").textContent = presets[pace] || pace;
     $("statusBar").classList.toggle("waiting", !human() || !!result || !atEnd());
     $("matchTitle").innerHTML = labels[mode] + (desk ? icon("ChevronDown") : "");
-    $("status").textContent = !atEnd() ? "Review \xB7 " + cursor + " / " + line.length : result ? result.split(" \xB7 ")[0] : mode === "lan" && !ready2 ? network : (mode === "local" ? name(turn()) + " to move" : human() ? "Your move" : mode === "cpu" ? "Thinking\u2026" : "Opponent\u2019s turn") + (game.inCheck() ? " \xB7 Check" : "");
+    $("status").textContent = paused ? "Paused" : !atEnd() ? "Review \xB7 " + cursor + " / " + line.length : result ? result.split(" \xB7 ")[0] : mode === "lan" && !ready2 ? network : (mode === "local" ? name(turn()) + " to move" : human() ? "Your move" : mode === "cpu" ? "Thinking\u2026" : "Opponent\u2019s turn") + (game.inCheck() ? " \xB7 Check" : "");
     $("mode").disabled = !desk;
     $("difficulty").hidden = mode !== "cpu";
     $("info").replaceChildren();
     if (mode === "review") $("info").textContent = result;
     if (mode === "lan") {
-      $("info").textContent = room && !ready2 ? "Send the invitation to a friend on the same Wi-Fi." : "You play " + name(side) + " \xB7 Unlimited";
+      $("info").textContent = room && !ready2 ? "Send the invitation to a friend on the same Wi-Fi." : "You play " + name(side) + " \xB7 " + (presets[pace] || pace);
       if (room) {
         const b = document.createElement("button");
         b.innerHTML = icon("Copy") + "Invite link";
@@ -6623,17 +6908,22 @@
       }
     }
     $("new").hidden = !desk;
-    $("undo").disabled = mode === "lan" || mode === "review" || !line.length || mode === "cpu" && side === "b" && line.length === 1 || !!result;
+    $("undo").disabled = paused || mode === "lan" || mode === "review" || !line.length || mode === "cpu" && side === "b" && line.length === 1 || !!result;
     $("hint").disabled = !playable || mode === "lan";
-    $("resign").disabled = !!result || !atEnd() || mode === "lan" && socket?.readyState !== 1;
+    $("resign").disabled = paused || !!result || !atEnd() || mode === "lan" && socket?.readyState !== 1;
     updateLevel();
     showMoves();
+    updateActions();
+    updateStudy();
     drawIcons();
     clocks();
+    if (playable && cg.state.premovable.current)
+      queueMicrotask(() => cg.playPremove());
   }
   function review(n) {
     cursor = Math.min(line.length, Math.max(0, n));
     render4();
+    if (atEnd()) bot();
   }
   function outcome() {
     if (game.isCheckmate()) return name(other(turn())) + " wins \xB7 Checkmate";
@@ -6654,6 +6944,8 @@
     busy = false;
     clock = times();
     mark = 0;
+    paused = false;
+    drawEngine.cancel();
     result = reason;
     cursor = line.length;
     storeRecord();
@@ -6663,10 +6955,15 @@
     const [a, b] = reason.split(" \xB7 ");
     modal(
       a,
-      "<p>" + b + " \xB7 " + Math.ceil(line.length / 2) + (line.length <= 2 ? " move" : " moves") + '</p><div class="actions"><button id="look">Review board</button>' + (desk ? '<button class="primary" id="again">New game</button>' : "") + "</div>",
+      "<p>" + b + " \xB7 " + Math.ceil(line.length / 2) + (line.length <= 2 ? " move" : " moves") + '</p><div class="actions"><button id="look">Review board</button>' + (line.length ? '<button id="analyzeGame">Analyze</button>' : "") + '<button class="primary" id="again">Rematch</button></div>',
       () => {
         click("look", () => dialog.close());
-        if (desk) click("again", setup);
+        if (line.length)
+          click("analyzeGame", () => {
+            dialog.close();
+            study(true);
+          });
+        click("again", rematch);
       }
     );
   }
@@ -6674,7 +6971,7 @@
     sound(game.inCheck() ? "Check" : m.captured ? "Capture" : "Move");
   }
   function play(input) {
-    if (result) return;
+    if (result || paused) return;
     const vals = times(), i = turn() === "w" ? 0 : 1;
     if (pace !== "0" && vals[i] <= 0) {
       clocks();
@@ -6690,6 +6987,7 @@
     line.push(m);
     cursor = line.length;
     if (mode === "local" && prefs.rotate) face = turn();
+    capture(m);
     if (outcome()) {
       end3(outcome());
       return;
@@ -6700,7 +6998,7 @@
     bot();
   }
   function userMove2(from, to) {
-    if (!atEnd() || result || !human() || busy) {
+    if (paused || !atEnd() || result || !human() || busy) {
       render4();
       return;
     }
@@ -6739,7 +7037,7 @@
     );
   }
   function bot() {
-    if (mode !== "cpu" || human() || result) return;
+    if (paused || !atEnd() || mode !== "cpu" || human() || result) return;
     const position = game, fen = game.fen(), moves = line.map(uci).join(" ");
     const legal = game.moves({ verbose: true }).map(uci);
     if (!legal.length) {
@@ -6752,7 +7050,7 @@
       legal,
       prefs.level,
       (u, failed) => {
-        if (game !== position || mode !== "cpu" || result || !atEnd() || game.fen() !== fen || line.map(uci).join(" ") !== moves)
+        if (game !== position || paused || mode !== "cpu" || result || !atEnd() || game.fen() !== fen || line.map(uci).join(" ") !== moves)
           return;
         if (failed) tip("Engine unavailable. Played a random legal move.");
         play(decode2(u));
@@ -6788,6 +7086,7 @@
   function undo() {
     if ($("undo").disabled) return;
     cancel3();
+    cg.cancelPremove();
     do {
       game.undo();
       line.pop();
@@ -6801,6 +7100,10 @@
   }
   function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
     const wantsRecord = !!record;
+    clearAnalysis();
+    cg.cancelPremove();
+    round = offer = again = 0;
+    lastTick = "";
     cancel3();
     if (socket) {
       socket.onclose = socket.onmessage = null;
@@ -6819,6 +7122,7 @@
       if (!record || record.id !== recordId) storeRecord();
     }
     if (k === "lan" || k === "review") saved = null;
+    paused = false;
     mode = k;
     side = face = s;
     pace = t;
@@ -6855,7 +7159,8 @@
         clock = [...record.clock];
         prefs.level = record.level;
         library = library.filter((x) => x.id !== record.id);
-        if (pace !== "0" && line.length) mark = performance.now();
+        paused = !!record.paused;
+        if (!paused && pace !== "0" && line.length) mark = performance.now();
       }
     }
     if (record && !result && outcome()) {
@@ -6880,7 +7185,7 @@
         ["lan", "Wifi", "LAN"]
       ].map(
         ([k, i, text]) => '<button data-v="' + k + '">' + icon(i) + text + "</button>"
-      ).join("") + '</div><div id="cpuSetup"><div class="row"><label for="strength">Difficulty</label><output id="strengthLabel"></output></div><input id="strength" type="range" min="1" max="10"></div><div id="chooseSide"><label>Play as</label><div class="pick" id="sides"><button data-v="w">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div><div id="timeSetup"><label for="pace">Time control</label><select id="pace">' + Object.keys(presets).map((p) => '<option value="' + p + '">' + presets[p] + "</option>").join("") + '</select></div><div id="lanSetup"><label for="ip">Host address</label><select id="ip"></select><p id="networkTip">Use a trusted private network. Your friend opens the link in a browser. LAN games are untimed.</p></div><p id="warning"></p><button class="primary" id="start"></button>',
+      ).join("") + '</div><div id="cpuSetup"><div class="row"><label for="strength">Difficulty</label><output id="strengthLabel"></output></div><input id="strength" type="range" min="1" max="10"></div><div id="chooseSide"><label>Play as</label><div class="pick" id="sides"><button data-v="w">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div><div id="timeSetup"><label for="pace">Time control</label><select id="pace">' + Object.keys(presets).map((p) => '<option value="' + p + '">' + presets[p] + "</option>").join("") + '<option value="custom">Custom\u2026</option></select><div id="customTime" class="row" hidden><label>Minutes<input id="minutes" type="number" min="1" max="180" required></label><label>Increment (sec)<input id="increment" type="number" min="0" max="120" required></label></div></div><div id="lanSetup"><label for="ip">Host address</label><select id="ip"></select><p id="networkTip">Use a trusted private network. Your friend opens the link in a browser. The host keeps both clocks.</p></div><p id="warning"></p><button class="primary" id="start"></button>',
       () => {
         function group(id, v, change) {
           for (const e of $(id).children) {
@@ -6896,7 +7201,7 @@
           group("sides", s, (v) => s = v);
           $("cpuSetup").hidden = type !== "cpu";
           $("chooseSide").hidden = type === "local";
-          $("timeSetup").hidden = type === "lan";
+          $("customTime").hidden = $("pace").value !== "custom";
           $("lanSetup").hidden = type !== "lan";
           range("strength", n);
           $("strengthLabel").textContent = language(n);
@@ -6909,8 +7214,11 @@
           range("strength", n);
           $("strengthLabel").textContent = language(n);
         };
-        $("pace").value = t;
-        $("pace").onchange = (e) => t = e.target.value;
+        $("pace").value = presets[t] ? t : "custom";
+        const [mins, inc] = (t === "0" ? "10+0" : t).split("+");
+        $("minutes").value = mins;
+        $("increment").value = inc;
+        $("pace").onchange = refresh;
         refresh();
         const ips = $("ip");
         api("addresses").then((list) => {
@@ -6925,14 +7233,22 @@
         }).catch(() => {
         });
         click("start", async () => {
-          const color = type === "local" ? "w" : s === "r" ? Math.random() < 0.5 ? "w" : "b" : s;
+          t = $("pace").value;
+          if (t === "custom") {
+            t = $("minutes").value + "+" + $("increment").value;
+            if (!validTime(t)) {
+              $("warning").textContent = "Choose 1\u2013180 whole minutes and 0\u2013120 seconds of increment.";
+              return;
+            }
+          }
+          const color2 = type === "local" ? "w" : s === "r" ? Math.random() < 0.5 ? "w" : "b" : s;
           if (type === "lan") {
             $("start").disabled = true;
             try {
               const data = await api(
-                "host&ip=" + encodeURIComponent(ips.value) + "&side=" + color
+                "host&ip=" + encodeURIComponent(ips.value) + "&side=" + color2 + "&pace=" + encodeURIComponent(t)
               );
-              reset("lan", color);
+              reset("lan", color2, t);
               room = data.url;
               connect();
               invite();
@@ -6943,7 +7259,7 @@
               }
             }
           } else {
-            reset(type, color, t, null, n);
+            reset(type, color2, t, null, n);
             sound("Confirmation");
           }
         });
@@ -6953,7 +7269,7 @@
   function invite() {
     modal(
       "Invite a friend",
-      '<p>Open this link on a second device connected to the same private network. Keep KnightShift running on this PC.</p><input id="link" type="text" readonly aria-label="Invitation link"><button class="primary" id="copy">' + icon("Copy") + "Copy link</button><p>The first browser to join gets the other seat. Share only with your opponent.</p>",
+      '<p>Open this link on a second device connected to the same private network. Keep Woodpush running on this PC.</p><input id="link" type="text" readonly aria-label="Invitation link"><button class="primary" id="copy">' + icon("Copy") + "Copy link</button><p>The first browser to join gets the other seat. Share only with your opponent.</p>",
       () => {
         $("link").value = room;
         $("link").onclick = () => $("link").select();
@@ -6972,7 +7288,7 @@
   }
   function send(msg) {
     if (socket?.readyState === 1)
-      socket.send(JSON.stringify({ ...msg, version: line.length }));
+      socket.send(JSON.stringify({ ...msg, round, version: line.length }));
     else {
       ready2 = false;
       busy = false;
@@ -6995,13 +7311,28 @@
       if (w === socket) send({ key: desk || join, seat });
     };
     w.onmessage = ({ data }) => {
-      if (socket !== w || result) return;
+      if (socket !== w) return;
       let msg;
       try {
         msg = JSON.parse(data);
       } catch {
         w.close();
         return;
+      }
+      if (!validTime(msg.pace) || !Number.isInteger(msg.round) || !Array.isArray(msg.clock) || msg.clock.length !== 2 || !msg.clock.every((t) => Number.isFinite(t) && t >= 0)) {
+        w.close();
+        return;
+      }
+      if (round !== msg.round) {
+        clearAnalysis();
+        cg.cancelPremove();
+        if (dialog.open) dialog.close();
+        game = new Chess();
+        line = [];
+        result = "";
+        recordId = String(Date.now());
+        round = msg.round;
+        lastTick = "";
       }
       const old = line.length;
       const replay = applyReplay(game, line, msg);
@@ -7018,11 +7349,22 @@
       if (!line.length && side !== msg.side) face = msg.side;
       side = msg.side;
       ready2 = msg.ready;
+      offer = msg.offer;
+      again = msg.again;
+      if (result) {
+        updateActions();
+        return;
+      }
+      pace = msg.pace;
+      clock = msg.clock;
+      mark = pace !== "0" && replay.line.length && !msg.result ? performance.now() : 0;
+      stamps = replay.line.map(() => [0, 0]);
       network = "Waiting for opponent";
       game = replay.game;
       line = replay.line;
       cursor = line.length;
       if (ready2 && $("link") && dialog.open) dialog.close();
+      if (line.length === old + 1) capture(line.at(-1));
       if (msg.result || outcome()) {
         end3(outcome() || safeLANResult(msg.result));
         return;
@@ -7031,7 +7373,7 @@
       render4();
     };
     w.onclose = (e) => {
-      if (socket !== w || result) return;
+      if (socket !== w) return;
       ready2 = false;
       busy = false;
       const stop2 = [4001, 4003].includes(e.code) || retry >= 12;
@@ -7048,7 +7390,12 @@
   function settings() {
     modal(
       "Settings",
-      '<label for="theme">Board theme</label><select id="theme">' + Object.keys(themes2).map((t) => "<option>" + t + "</option>").join("") + '</select><label for="pieceSet">Pieces</label><select id="pieceSet"><option>Carved</option><option>Classic</option></select><div class="row"><label for="volume">Sound volume</label><output id="vol"></output></div><input type="range" id="volume" min="0" max="100">' + [
+      '<label for="theme">Board theme</label><select id="theme">' + Object.keys(themes2).map((t) => "<option>" + t + "</option>").join("") + '</select><label for="pieceSet">Pieces</label><select id="pieceSet"><option>Carved</option><option>Classic</option><option>Silhouette</option><option>Pewter</option></select><label for="pack">Sound pack</label><select id="pack"><option>Wood</option><option>Felt</option><option>Original</option></select><div class="row"><label for="volume">Sound volume</label><output id="vol"></output></div><input type="range" id="volume" min="0" max="100"><details><summary>Individual volumes</summary>' + Object.entries(channels).map(
+        ([id, title]) => '<label class="row">' + title + '<input type="range" id="mix' + id + '" min="0" max="100"><output id="gain' + id + '"></output></label>'
+      ).join("") + "</details>" + [
+        ["tick", "Clock ticking"],
+        ["warning", "Ten-second warning"],
+        ["premove", "Allow premoves"],
         ["arrow", "Last-move arrow"],
         ["grain", "Wood grain on wooden boards"],
         ["coords", "Coordinates"],
@@ -7058,6 +7405,28 @@
         ([id, t]) => '<label class="row option">' + t + '<input type="checkbox" id="' + id + '"></label>'
       ).join("") + '<div class="actions"><button id="done" class="primary">Done</button></div>',
       () => {
+        $("pack").value = prefs.pack;
+        $("pack").onchange = (e) => {
+          prefs.pack = e.target.value;
+          sound("Move");
+          save();
+        };
+        for (const id of Object.keys(channels)) {
+          let update = function() {
+            range(slider.id, prefs.mix[id] ?? 100);
+            $("gain" + id).textContent = slider.value + "%";
+          };
+          const slider = $("mix" + id);
+          slider.oninput = () => {
+            prefs.mix[id] = +slider.value;
+            update();
+          };
+          slider.onchange = () => {
+            sound(id);
+            save();
+          };
+          update();
+        }
         $("pieceSet").value = prefs.pieces;
         $("pieceSet").onchange = (e) => {
           prefs.pieces = e.target.value;
@@ -7086,7 +7455,16 @@
           sound("Move");
           save();
         };
-        for (const id of ["arrow", "grain", "coords", "dots", "rotate"]) {
+        for (const id of [
+          "tick",
+          "warning",
+          "premove",
+          "arrow",
+          "grain",
+          "coords",
+          "dots",
+          "rotate"
+        ]) {
           $(id).checked = prefs[id];
           $(id).onchange = (e) => {
             prefs[id] = e.target.checked;
@@ -7102,8 +7480,8 @@
   }
   function help() {
     modal(
-      "KnightShift",
-      '<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p><p><a href="/source.zip" download="KnightShift-2.0-source.zip">Source code and licenses</a></p>'
+      "Woodpush",
+      '<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Analysis</strong><br>Evaluate shows the current position from White\u2019s side. After a game, Analyze checks every move. Click the graph to jump or the best move to see it on the board. Accuracy estimates how closely moves preserve Stockfish\u2019s winning chances. ?! is an inaccuracy, ? a mistake and ?? a blunder. Import one standard game from My games.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.6</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p><p>\xA9 Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada \xB7 AGPL-3.0-or-later</p><p><a href="/source.zip" download="Woodpush-2.6.0-source.zip">Source code and licenses</a></p>'
     );
   }
   function archive() {
@@ -7113,9 +7491,25 @@
     ];
     modal(
       "My games",
-      '<p>Up to 50 games are kept on this PC. Finished games open in review mode.</p><div id="records"></div>',
+      '<p>Up to 50 games are kept on this PC. Finished games open in review mode.</p><label>Import PGN<input id="importPGN" type="file" accept=".pgn,.txt"></label><p id="importError" role="alert"></p><div id="records"></div>',
       () => {
         const root = $("records");
+        $("importPGN").disabled = mode === "lan" && !result;
+        $("importPGN").onchange = async (e) => {
+          const file2 = e.target.files[0];
+          if (!file2) return;
+          try {
+            if (file2.size > 25e4) throw Error("Select one PGN under 250 KB.");
+            const item = readGame(await file2.text());
+            if (root !== $("records") || !dialog.open) return;
+            library = [item, ...library].slice(0, 50);
+            reset("review", "w", "0", item);
+            study(true);
+          } catch (err) {
+            $("importError").textContent = err.message;
+            e.target.value = "";
+          }
+        };
         if (!entries.length)
           root.textContent = "Play a move to save your first game.";
         for (const item of entries) {
@@ -7154,7 +7548,7 @@
     for (const x of line) g.move(decode2(uci(x)));
     g.header(
       "Event",
-      "KnightShift",
+      "Woodpush",
       "Site",
       "Local",
       "Date",
@@ -7172,7 +7566,7 @@
     a.href = URL.createObjectURL(
       new Blob([g.pgn()], { type: "application/x-chess-pgn" })
     );
-    a.download = "KnightShift-" + recordId + ".pgn";
+    a.download = "Woodpush-" + recordId + ".pgn";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
   }
@@ -7249,13 +7643,18 @@
     bot();
   };
   document.addEventListener("keydown", (e) => {
-    if (dialog.open || e.altKey || e.ctrlKey || e.metaKey || e.target.matches("input,select"))
+    if (dialog.open || $("displayDialog").open || e.altKey || e.ctrlKey || e.metaKey || e.target.matches("input,select"))
       return;
+    if (e.key === "Escape" && cg.state.premovable.current) {
+      cg.cancelPremove();
+      return;
+    }
     if (e.key === "Escape" && document.body.classList.contains("focus")) {
       focusBoard();
       return;
     }
     const id = {
+      p: "pause",
       b: "focus",
       f: "flip",
       u: "undo",
@@ -7270,6 +7669,216 @@
       $(id).click();
     }
   });
+  function capture(m) {
+    if (!m.captured || !display.animation || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const tile = m.isEnPassant() ? m.to[0] + m.from[1] : m.to;
+    const x = tile.charCodeAt(0) - 97, y = 8 - Number(tile[1]);
+    const ghost = document.createElement("img");
+    ghost.alt = "";
+    ghost.src = pieceDir() + "/" + other(m.color) + m.captured.toUpperCase() + ".svg";
+    ghost.className = "taken";
+    ghost.style.left = (face === "w" ? x : 7 - x) * 12.5 + "%";
+    ghost.style.top = (face === "w" ? y : 7 - y) * 12.5 + "%";
+    $("surface").append(ghost);
+    setTimeout(() => ghost.remove(), display.animation + 80);
+  }
+  function updateActions() {
+    const lan = mode === "lan", me = side === "w" ? 1 : 2;
+    $("pause").hidden = mode !== "cpu" || !!result;
+    $("pause").title = paused ? "Resume game (P)" : "Pause game (P)";
+    $("pause").innerHTML = icon(paused ? "Play" : "Pause");
+    $("pause").setAttribute("aria-pressed", String(paused));
+    $("pause").disabled = $("pause").hidden;
+    $("draw").hidden = !!result;
+    $("draw").textContent = offer === me ? "Draw offered" : offer ? "Accept draw" : "Offer draw";
+    $("draw").disabled = paused || busy || !atEnd() || lan && (!ready2 || offer === me) || mode === "cpu" && !human();
+    $("decline").hidden = !!result || !offer || offer === me;
+    $("rematch").hidden = !result || mode === "review";
+    $("rematch").disabled = lan && (!ready2 || again === me);
+    $("rematch").textContent = again === me ? "Requested" : again ? "Accept rematch" : "Rematch";
+    $("study").hidden = lan && !result || studying;
+    $("study").textContent = result ? "Analyze game" : "Evaluate";
+    $("matchActions").hidden = [...$("matchActions").children].every(
+      (b) => b.hidden
+    );
+  }
+  click("pause", () => {
+    if (mode !== "cpu" || result) return;
+    clocks();
+    if (result) return;
+    if (!paused) {
+      clock = times();
+      mark = 0;
+      cancel3();
+      drawEngine.cancel();
+    } else if (line.length && pace !== "0") mark = performance.now();
+    paused = !paused;
+    render4();
+    save();
+    bot();
+  });
+  function rematch() {
+    if (!result || mode === "review") return;
+    dialog.close();
+    if (mode === "lan") send({ action: "rematch" });
+    else reset(mode, mode === "cpu" ? other(side) : "w", pace);
+  }
+  click("rematch", rematch);
+  click("decline", () => send({ action: "decline" }));
+  click("draw", () => {
+    if (mode === "lan") return send({ action: offer ? "accept" : "draw" });
+    if (mode === "local") {
+      modal(
+        "Draw offered",
+        "<p>" + name(other(turn())) + ', accept a draw?</p><div class="actions"><button id="noDraw">Decline</button><button class="primary" id="yesDraw">Accept draw</button></div>',
+        () => {
+          click("noDraw", () => dialog.close());
+          click("yesDraw", () => end3("Draw \xB7 Agreement"));
+        }
+      );
+      return;
+    }
+    if (line.length < 20) return tip("Stockfish considers draws after move 10.");
+    const fen = game.fen();
+    drawEngine.run(
+      [fen],
+      (_, score) => {
+        if (result || paused || fen !== game.fen()) return;
+        if (score.cp * (side === "w" ? 1 : -1) >= -35) end3("Draw \xB7 Agreement");
+        else tip("Stockfish declined the draw.");
+      },
+      () => tip("Draw evaluation unavailable.")
+    );
+  });
+  function clearAnalysis() {
+    analyzer.cancel();
+    drawEngine.cancel();
+    studying = false;
+    scores = [];
+    grades = [];
+    analysisKey = "";
+    cg.setAutoShapes([]);
+  }
+  function study(on) {
+    if (!on) clearAnalysis();
+    else if (mode !== "lan" || result) {
+      studying = true;
+      if (document.body.classList.contains("focus")) focusBoard();
+    }
+    updateActions();
+    updateStudy();
+    drawIcons();
+  }
+  click("study", () => study(true));
+  click("stopStudy", () => study(false));
+  click("graph", (e) => {
+    if (e.target.dataset.ply) review(+e.target.dataset.ply);
+  });
+  function scoreText(value) {
+    if (!value) return "\u2026";
+    if (value.mated) return value.cp > 0 ? "1\u20130" : "0\u20131";
+    if (value.mate)
+      return (value.mate > 0 ? "+" : "\u2212") + "M" + Math.abs(value.mate);
+    return (value.cp > 0 ? "+" : "") + (value.cp / 100).toFixed(2);
+  }
+  function paintStudy() {
+    const previous = grades[cursor], current = scores[cursor];
+    $("evaluation").textContent = scoreText(current);
+    $("whiteShare").style.width = 50 + 50 * Math.tanh((current?.cp || 0) / 500) + "%";
+    $("progress").textContent = result ? Math.max(0, scores.length - 1) + " / " + line.length : "Live \xB7 White\u2019s view";
+    $("verdict").textContent = previous ? line[cursor - 1].san + " \xB7 " + previous.label : current ? cursor ? "Position after " + line[cursor - 1].san : "Starting position" : "Evaluating\u2026";
+    $("verdict").dataset.grade = previous?.label || "";
+    const at = previous ? cursor - 1 : cursor;
+    const pick = scores[at];
+    $("best").hidden = !pick?.best;
+    if (pick?.best) {
+      $("best").textContent = (previous ? "Best was " : "Best move ") + pick.san + " \u2192";
+      click("best", () => {
+        if (at !== cursor) review(at);
+        cg.setAutoShapes([
+          {
+            orig: pick.best.slice(0, 2),
+            dest: pick.best.slice(2, 4),
+            brush: "green"
+          }
+        ]);
+        tip(name(at % 2 ? "b" : "w") + " \xB7 " + pick.san);
+      });
+    }
+    if (!result) return;
+    for (const button of $("graph").children)
+      button.classList.toggle("here", +button.dataset.ply === cursor);
+    const stats = ["w", "b"].map((c) => {
+      const moves = grades.filter((g, i) => g && line[i - 1].color === c);
+      return name(c) + " " + (moves.length ? (moves.reduce((s, g) => s + g.accuracy, 0) / moves.length).toFixed(
+        1
+      ) + "%" : "\u2014");
+    });
+    $("accuracy").textContent = "Accuracy \xB7 " + stats.join("   ");
+    $("accuracy").title = "Estimated from average move quality. ? mistake \xB7 ?? blunder \xB7 ?! inaccuracy";
+  }
+  function annotate(i) {
+    const g = grades[i];
+    if (!g) return;
+    const button = $("moves").querySelector('[data-ply="' + i + '"]');
+    if (!button) return;
+    button.dataset.grade = g.label;
+    button.title = g.label + " \xB7 Best " + scores[i - 1].san;
+  }
+  function updateStudy() {
+    $("analysis").hidden = !studying;
+    document.body.classList.toggle("studying", studying);
+    document.body.classList.toggle("report", studying && !!result);
+    if (!studying) {
+      for (const b of $("moves").querySelectorAll("[data-grade]")) {
+        delete b.dataset.grade;
+        b.removeAttribute("title");
+      }
+      return;
+    }
+    $("accuracy").hidden = $("graph").hidden = !result;
+    const fen = cursor ? line[cursor - 1].after : new Chess().fen();
+    const key = result ? "finished:" + recordId : "live:" + fen;
+    if (analysisKey === key) {
+      grades.forEach((_, i) => annotate(i));
+      paintStudy();
+      return;
+    }
+    analysisKey = key;
+    scores = [];
+    grades = [];
+    $("graph").replaceChildren();
+    const positions = result ? [new Chess().fen(), ...line.map((m) => m.after)] : [fen];
+    paintStudy();
+    analyzer.run(
+      positions,
+      (index, data) => {
+        const i = result ? index : cursor;
+        if (result && i === line.length && game.isDraw()) data = { cp: 0 };
+        scores[i] = data;
+        if (result) {
+          if (i) {
+            grades[i] = grade(scores[i - 1], data, line[i - 1]);
+            annotate(i);
+          }
+          const col = document.createElement("button");
+          col.dataset.ply = i;
+          col.title = (i ? line[i - 1].san : "Start") + " \xB7 " + scoreText(data);
+          col.style.setProperty(
+            "--share",
+            50 + 48 * Math.tanh(data.cp / 500) + "%"
+          );
+          $("graph").append(col);
+        }
+        paintStudy();
+      },
+      () => {
+        study(false);
+        tip("Stockfish analysis unavailable. Try again.");
+      }
+    );
+  }
   async function boot() {
     fetch("book.json").then((r) => r.json()).then((b) => {
       book = b;
@@ -7279,15 +7888,22 @@
     if (desk)
       try {
         const d = await api("load");
+        if (d.display)
+          document.dispatchEvent(
+            new CustomEvent("woodpush:restore", {
+              detail: sanitizeDisplay(d.display)
+            })
+          );
         prefs = sanitizePreferences(d.prefs, prefs);
         library = sanitizeLibrary(d.library);
         saved = sanitizeRecord(d.saved);
         if (saved?.result || saved && !["cpu", "local"].includes(saved.mode))
           saved = null;
-        lastSavedData = JSON.stringify({ prefs, library, saved });
+        lastSavedData = JSON.stringify({ prefs, display, library, saved });
       } catch {
         tip("Local saves unavailable");
       }
+    loaded = true;
     swatches();
     style();
     if (join) {
@@ -7359,6 +7975,8 @@ lucide/dist/esm/icons/lightbulb.mjs:
 lucide/dist/esm/icons/list-ordered.mjs:
 lucide/dist/esm/icons/maximize-2.mjs:
 lucide/dist/esm/icons/minimize-2.mjs:
+lucide/dist/esm/icons/pause.mjs:
+lucide/dist/esm/icons/play.mjs:
 lucide/dist/esm/icons/plus.mjs:
 lucide/dist/esm/icons/rotate-ccw-clock.mjs:
 lucide/dist/esm/icons/scale.mjs:

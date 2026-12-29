@@ -1,10 +1,10 @@
 ; Woodpush Windows installer (Inno Setup 6.3 or later).
 ; Build from the repository root after dist\Woodpush.exe exists:
-;   ISCC.exe /DAppVersion=2.5.0 installer\Woodpush.iss
+;   ISCC.exe /DAppVersion=2.6.0 installer\Woodpush.iss
 ; installer\build-release.ps1 runs the whole pipeline.
 
 #ifndef AppVersion
-  #define AppVersion "2.5.0"
+  #define AppVersion "2.6.0"
 #endif
 #ifndef BinDir
   #define BinDir "..\dist"

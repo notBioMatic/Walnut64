@@ -1,4 +1,4 @@
-// Woodpush 2.5 display controller. Stores only UI preferences; game saves are untouched.
+// Woodpush display controller. Desktop preferences also travel with the local save.
 (() => {
   const THEME_KEY = 'woodpush.appearance.v1';
   const DISPLAY_KEY = 'woodpush.display.v1';
@@ -53,6 +53,9 @@
     if (scaleValue) scaleValue.textContent = `${display.scale}%`;
     if (animation) animation.value = String(display.animation);
     if (animationValue) animationValue.textContent = `${display.animation} ms`;
+    for (const slider of [animation, scale]) {
+      if (slider) slider.style.setProperty('--fill', (slider.value - slider.min) * 100 / (slider.max - slider.min) + '%');
+    }
     if (highlight) highlight.value = display.highlight;
     if (arrow) arrow.value = display.arrow;
     document.dispatchEvent(new CustomEvent('woodpush:displaychange', { detail: { ...display } }));
@@ -62,14 +65,22 @@
     write(DISPLAY_KEY, JSON.stringify(display));
     apply();
   }
+  let nativeFull = false;
+  document.addEventListener('woodpush:restore', event => {
+    display = { ...event.detail };
+    apply();
+  });
   async function toggleFullscreen() {
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
+      if (typeof window.woodpushFullscreen === 'function') {
+        nativeFull = await window.woodpushFullscreen(!nativeFull);
+        syncFullscreenLabel();
+      } else if (document.fullscreenElement) await document.exitFullscreen();
       else await root.requestFullscreen?.();
     } catch {}
   }
   function syncFullscreenLabel() {
-    if (fullscreen) fullscreen.textContent = document.fullscreenElement ? 'Exit fullscreen (F11)' : 'Fullscreen (F11)';
+    if (fullscreen) fullscreen.textContent = (nativeFull || document.fullscreenElement) ? 'Exit fullscreen (F11)' : 'Fullscreen (F11)';
   }
 
   select?.addEventListener('change', () => {
@@ -97,7 +108,7 @@
   fullscreen?.addEventListener('click', toggleFullscreen);
   document.addEventListener('fullscreenchange', syncFullscreenLabel);
   document.addEventListener('keydown', event => {
-    if (event.key !== 'F11' || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.repeat || event.key !== 'F11' || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     toggleFullscreen();
   });

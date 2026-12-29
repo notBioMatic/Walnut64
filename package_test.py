@@ -27,6 +27,8 @@ class PackageTests(unittest.TestCase):
         paths = {path.relative_to(ROOT).as_posix() for path in archive_paths()}
         self.assertTrue({
             "LICENSE", "CREDITS.md", "stockfish-source.zip", "vendor/modules.txt",
+            "analysis.js", "sound.js", "app/play.css", "app/marble.svg",
+            "app/silhouette/wK.svg", "fullscreen_windows.go",
             "licenses/Copying.txt", "app/theme.js", "app/theme.css",
             "app/stockfish-17.1-lite-single-03e3232.js",
             "app/stockfish-17.1-lite-single-03e3232.wasm",
