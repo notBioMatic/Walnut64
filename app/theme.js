@@ -1,12 +1,12 @@
-// Woodpush appearance settings. Kept independent from game saves.
+// Woodpush appearance selector. No changes to existing game-save schema.
 const key = 'woodpush.appearance.v1';
 const allowed = new Set(['light', 'dark', 'auto']);
-const media = matchMedia('(prefers-color-scheme: dark)');
+const media = window.matchMedia('(prefers-color-scheme: dark)');
 let mode = 'light';
 try { const value = localStorage.getItem(key); if (allowed.has(value)) mode = value; } catch {}
 const select = document.getElementById('appearance');
 function apply() {
-  document.documentElement.dataset.appearance = mode === 'auto' ? (media.matches ? 'dark' : 'light') : mode;
+  document.documentElement.dataset.theme = mode === 'auto' ? (media.matches ? 'dark' : 'light') : mode;
   if (select) select.value = mode;
 }
 if (select) select.addEventListener('change', () => {

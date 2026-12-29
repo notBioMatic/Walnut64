@@ -9,6 +9,10 @@ test('appearance selector is connected without inline script', () => {
 });
 test('theme stylesheet retains board ownership and supports dark mode', () => {
   const css = readFileSync(new URL('./theme.css', import.meta.url), 'utf8');
-  assert.match(css, /data-appearance='dark'/);
+  assert.match(css, /data-theme='dark'/);
   assert.doesNotMatch(css, /cg-board\s*\{/);
+});
+test('theme controller uses the same data attribute as CSS', () => {
+  const js = readFileSync(new URL('./theme.js', import.meta.url), 'utf8');
+  assert.match(js, /dataset\.theme\s*=/);
 });
