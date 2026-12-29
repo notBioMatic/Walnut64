@@ -12,7 +12,6 @@
 #define AppName "Woodpush"
 #define AppExe "Woodpush.exe"
 #define AppPublisher "Roman Vahabov & Fateh ""Bio"" Mammadzada"
-#define AppURL "https://<scrubbed-url-domain>/romn4rch/Woodpush"
 
 [Setup]
 ; Never change AppId: upgrades and the uninstaller entry depend on it.
@@ -22,9 +21,6 @@ AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
 AppCopyright=Copyright (C) 2026 {#AppPublisher}
-AppPublisherURL={#AppURL}
-AppSupportURL={#AppURL}/issues
-AppUpdatesURL={#AppURL}/releases
 VersionInfoVersion={#AppVersion}.0
 VersionInfoProductName={#AppName}
 VersionInfoProductVersion={#AppVersion}
