@@ -67,6 +67,10 @@ func main() {
 	}
 	defer w.Destroy()
 	w.SetSize(530, 480, web.HintMin)
+	if err := bindFullscreen(w); err != nil {
+		message(err.Error())
+		return
+	}
 	w.Navigate(url)
 	w.Run()
 }

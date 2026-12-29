@@ -1,6 +1,19 @@
-const paces = new Set(["0", "1+0", "3+2", "5+0", "10+0", "15+10", "30+0"]);
+export function validTime(pace) {
+  if (pace === "0") return true;
+  if (
+    typeof pace !== "string" ||
+    !/^([1-9]\d{0,2})\+(0|[1-9]\d{0,2})$/.test(pace)
+  )
+    return false;
+  const [base, add] = pace.split("+").map(Number);
+  return base <= 180 && add <= 120;
+}
 const themes = new Set([
   "Walnut",
+  "Cherry",
+  "Teak",
+  "Carrara",
+  "Onyx",
   "Maple",
   "Rosewood",
   "Olive",
@@ -11,6 +24,9 @@ const themes = new Set([
   "Lilac",
 ]);
 const booleanPreferences = [
+  "premove",
+  "tick",
+  "warning",
   "arrow",
   "grain",
   "sound",
@@ -35,6 +51,10 @@ const lanResults = new Set([
   "Draw · FivefoldRepetition",
   "Draw · FiftyMoveRule",
   "Draw · SeventyFiveMoveRule",
+  "Draw · Agreement",
+  "White wins · Time expired",
+  "Black wins · Time expired",
+  "Draw · Time expired against a lone king",
   "Draw · Stalemate",
   "Draw · Insufficient material",
 ]);
@@ -46,12 +66,36 @@ export function sanitizePreferences(value, defaults) {
     if (typeof value[key] === "boolean") prefs[key] = value[key];
   if (Number.isInteger(value.level) && value.level >= 1 && value.level <= 10)
     prefs.level = value.level;
-  if (Number.isInteger(value.volume) && value.volume >= 0 && value.volume <= 100)
+  if (
+    Number.isInteger(value.volume) &&
+    value.volume >= 0 &&
+    value.volume <= 100
+  )
     prefs.volume = value.volume;
   if (Number.isInteger(value.design) && value.design >= 0 && value.design <= 2)
     prefs.design = value.design;
   if (themes.has(value.theme)) prefs.theme = value.theme;
-  if (value.pieces === "Carved" || value.pieces === "Classic")
+  if (["Wood", "Original", "Felt"].includes(value.pack))
+    prefs.pack = value.pack;
+  if (object(value.mix)) {
+    prefs.mix = { ...prefs.mix };
+    for (const k of [
+      "Move",
+      "Capture",
+      "Check",
+      "Checkmate",
+      "LowTime",
+      "Confirmation",
+      "Tick",
+    ])
+      if (
+        Number.isInteger(value.mix[k]) &&
+        value.mix[k] >= 0 &&
+        value.mix[k] <= 100
+      )
+        prefs.mix[k] = value.mix[k];
+  }
+  if (["Carved", "Classic", "Silhouette", "Pewter"].includes(value.pieces))
     prefs.pieces = value.pieces;
   if (prefs.design !== 2 && prefs.theme === "Midnight") prefs.theme = "Walnut";
   prefs.design = 2;
@@ -61,16 +105,17 @@ export function sanitizePreferences(value, defaults) {
 export function sanitizeRecord(value) {
   if (
     !object(value) ||
-    !["cpu", "local", "lan"].includes(value.mode) ||
+    !["cpu", "local", "lan", "review"].includes(value.mode) ||
     !["w", "b"].includes(value.side) ||
-    !paces.has(value.pace) ||
+    !validTime(value.pace) ||
     !Number.isInteger(value.level) ||
     value.level < 1 ||
     value.level > 10 ||
     !Array.isArray(value.moves) ||
     value.moves.length > 10000 ||
     !value.moves.every(
-      (move) => typeof move === "string" && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move),
+      (move) =>
+        typeof move === "string" && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move),
     ) ||
     !Array.isArray(value.clock) ||
     value.clock.length !== 2 ||
@@ -79,9 +124,7 @@ export function sanitizeRecord(value) {
     value.stamps.length !== value.moves.length ||
     !value.stamps.every(
       (stamp) =>
-        Array.isArray(stamp) &&
-        stamp.length === 2 &&
-        stamp.every(clockValue),
+        Array.isArray(stamp) && stamp.length === 2 && stamp.every(clockValue),
     ) ||
     !Number.isFinite(value.date) ||
     value.date < 0 ||
@@ -94,6 +137,7 @@ export function sanitizeRecord(value) {
   )
     return null;
   return {
+    ...(value.paused === true && value.mode === "cpu" ? { paused: true } : {}),
     mode: value.mode,
     side: value.side,
     pace: value.pace,

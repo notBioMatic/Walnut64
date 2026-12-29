@@ -8,6 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 ROOT_FILES = {
+    "analysis.js", "analysis.test.js", "sound.js", "fullscreen_windows.go",
     "BRANDING.md", "CREDITS.md", "LICENSE", "README.md", "RELEASING.md", "ROADMAP.md",
     "app.manifest", "carve.cjs", "check_branding.py", "display-prefs.js",
     "display-prefs.test.js", "display.js",
@@ -28,6 +29,7 @@ LICENSE_FILES = {
     "lila.md", "lucide.txt",
 }
 APP_FILES = {
+    "app/play.css", "app/marble.svg",
     "app/base.css", "app/book.json", "app/bundle.js", "app/dusk.svg",
     "app/grain.png", "app/index.html", "app/inter.woff2", "app/knight.svg",
     "app/mono.woff2", "app/stockfish-17.1-lite-single-03e3232.js",
@@ -36,7 +38,7 @@ APP_FILES = {
 }
 APP_FILES.update(
     f"app/{directory}/{color}{piece}.svg"
-    for directory in ("pieces", "turned")
+    for directory in ("pieces", "turned", "silhouette")
     for color in ("w", "b")
     for piece in ("B", "K", "N", "P", "Q", "R")
 )

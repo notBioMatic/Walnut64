@@ -1,3 +1,7 @@
+import { evaluator, grade, readGame } from "./analysis.js";
+import { channels, playSound } from "./sound.js";
+import { sanitizeDisplay } from "./display-prefs.js";
+import { validTime } from "./storage.js";
 import { Chess } from "chess.js";
 import { Chessground } from "@lichess-org/chessground";
 import { getMaterialDiff, getScore } from "./material";
@@ -11,6 +15,8 @@ import {
 } from "./storage.js";
 import {
   createIcons,
+  Pause,
+  Play,
   History,
   Clock3,
   Scale,
@@ -44,6 +50,8 @@ import {
   BookOpen,
 } from "lucide";
 const icons = {
+  Pause,
+  Play,
   History,
   Clock3,
   Scale,
@@ -127,13 +135,22 @@ const themes = {
   Rosewood: ["#f1ceaf", "#9c5945", "#381713", "#5d2821", "#894738"],
   Olive: ["#e4dfbc", "#8a906d", "#2a3223", "#424b35", "#686f50"],
   Ebony: ["#e1d9c9", "#767371", "#201f1d", "#353332", "#55514e"],
+  Cherry: ["#ffdeb2", "#b06042", "#411c18", "#803525", "#c66f44"],
+  Teak: ["#f6ddad", "#997144", "#402619", "#77512e", "#bc9254"],
+  Carrara: ["#f5f2eb", "#95a5af", "#3e505b", "#596876", "#b1c4ca"],
+  Onyx: ["#e7dcca", "#506064", "#192129", "#2b383f", "#708080"],
   Midnight: ["#e2e5f1", "#7986ab", "#212533", "#323951", "#515876"],
   Forest: ["#e7ebd4", "#749686", "#273c33", "#304b3d", "#516b5d"],
   Glacier: ["#d8e9ee", "#6190a5", "#263d4d", "#354e60", "#53758c"],
   Lilac: ["#ece3f0", "#9982ad", "#32243b", "#523f60", "#795881"],
 };
-const finishes = Object.keys(themes).slice(0, 5);
-const pieceDir = () => (prefs.pieces === "Classic" ? "pieces" : "turned");
+const finishes = Object.keys(themes).slice(0, 7);
+const pieceDir = () =>
+  prefs.pieces === "Silhouette"
+    ? "silhouette"
+    : prefs.pieces === "Classic"
+      ? "pieces"
+      : "turned";
 function chooseTheme(theme) {
   prefs.theme = theme;
   style();
@@ -199,9 +216,26 @@ function paintLastMove(m) {
     "translate(" + x + " " + y + ") rotate(" + angle + ")",
   );
 }
-const audio = {};
+let display = sanitizeDisplay(),
+  loaded = false,
+  paused = false,
+  lastTick = "",
+  offer = 0,
+  again = 0,
+  round = 0;
+const analyzer = evaluator(),
+  drawEngine = evaluator();
+let studying = false,
+  analysisKey = "",
+  scores = [],
+  grades = [];
 let prefs = {
     level: 3,
+    premove: true,
+    pack: "Wood",
+    mix: {},
+    tick: false,
+    warning: true,
     theme: "Walnut",
     pieces: "Carved",
     arrow: true,
@@ -268,9 +302,15 @@ const cg = Chessground($("board"), {
   draggable: { showGhost: true },
 });
 document.addEventListener("woodpush:displaychange", (event) => {
-  const duration = event.detail?.animation;
+  display = sanitizeDisplay(event.detail);
+  if (loaded) save();
+  const duration = matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? 0
+    : display.animation;
   if (Number.isInteger(duration) && duration >= 0 && duration <= 600) {
+    // Chessground disables animations below 70 ms. Restore the duration first.
     cg.set({ animation: { duration } });
+    cg.set({ animation: { enabled: duration >= 70 } });
   }
 });
 const turn = () => game.turn(),
@@ -292,13 +332,7 @@ function tip(t) {
   tipTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
 }
 function sound(id) {
-  if (!prefs.sound) return;
-  try {
-    let a = (audio[id] ??= new Audio("sounds/" + id + ".ogg"));
-    a.currentTime = 0;
-    a.volume = prefs.volume / 100;
-    a.play().catch(() => {});
-  } catch {}
+  playSound(prefs, id);
 }
 async function api(op, body) {
   const r = await fetch("/api?action=" + op, {
@@ -312,6 +346,7 @@ async function api(op, body) {
 function snapshot() {
   return {
     mode,
+    paused,
     side,
     pace,
     level: prefs.level,
@@ -331,7 +366,7 @@ function save() {
       if (saved?.id === recordId) next.date = saved.date;
       saved = next;
     } else saved = null;
-  const data = JSON.stringify({ prefs, library, saved });
+  const data = JSON.stringify({ prefs, display, library, saved });
   if (data === lastSavedData) return;
   lastSavedData = data;
   saveQueue = saveQueue
@@ -398,6 +433,11 @@ function style() {
     "plain",
     !prefs.grain || !finishes.includes(prefs.theme),
   );
+  document.body.dataset.set = prefs.pieces;
+  document.body.classList.toggle(
+    "marble",
+    ["Carrara", "Onyx"].includes(prefs.theme),
+  );
   document.body.classList.toggle("classic", prefs.pieces === "Classic");
   document.body.classList.toggle("noCoords", !prefs.coords);
   fitBoard();
@@ -439,10 +479,17 @@ function showPlayer(id, c, fen) {
     rook: "R",
     queen: "Q",
   }))
-    for (let count = diff[full(c)][r]; count > 0; count--) {
+    for (
+      let count = line
+        .slice(0, cursor)
+        .filter((m) => m.color === c && m.captured === p.toLowerCase()).length;
+      count > 0;
+      count--
+    ) {
       const piece = document.createElement("img");
       piece.src = pieceDir() + "/" + other(c) + p + ".svg";
-      piece.alt = "";
+      piece.alt = r;
+      piece.title = "Captured " + r;
       captures.append(piece);
     }
   if (delta > 0) {
@@ -452,7 +499,7 @@ function showPlayer(id, c, fen) {
   }
   $(id).classList.toggle(
     "active",
-    !result && turn() === c && atEnd() && (mode !== "lan" || ready),
+    !paused && !result && turn() === c && atEnd() && (mode !== "lan" || ready),
   );
   const avatar = document.createElement("div");
   avatar.className = "avatar " + (c === "w" ? "w" : "b");
@@ -507,17 +554,21 @@ function clocks() {
       ":" +
       String(sec % 60).padStart(2, "0");
     if (el.textContent !== text) el.textContent = text;
-    if (sec === 10 && !el.classList.contains("low") && turn() === c)
-      sound("LowTime");
-    if (el.classList.contains("low") !== (sec <= 10))
+    if (mark && turn() === c && sec > 0 && lastTick !== c + sec) {
+      lastTick = c + sec;
+      if (sec === 10 && prefs.warning) sound("LowTime");
+      else if (prefs.tick) sound("Tick");
+    }
+    if (el.classList.contains("low") !== sec <= 10)
       el.classList.toggle("low", sec <= 10);
     if (c === turn()) {
-      if ($("activeTime").textContent !== text) $("activeTime").textContent = text;
-      if ($("activeTime").classList.contains("low") !== (sec <= 10))
+      if ($("activeTime").textContent !== text)
+        $("activeTime").textContent = text;
+      if ($("activeTime").classList.contains("low") !== sec <= 10)
         $("activeTime").classList.toggle("low", sec <= 10);
     }
   }
-  if (!result && Math.min(...v) <= 0) {
+  if (mode !== "lan" && !result && Math.min(...v) <= 0) {
     mark = 0;
     clock = v.map((time) => Math.max(0, time));
     const winner = other(turn());
@@ -585,7 +636,16 @@ function render() {
   if (!atEnd()) pos = new Chess(cursor ? line[cursor - 1].after : undefined);
   const m = line[cursor - 1],
     fen = pos.fen();
-  const playable = atEnd() && !result && human() && !busy;
+  const live = atEnd() && !result && !paused && !busy;
+  const playable = live && human();
+  const queue =
+    live &&
+    !human() &&
+    prefs.premove &&
+    (mode === "cpu" || (mode === "lan" && ready));
+  if (!live || !prefs.premove) cg.cancelPremove();
+  document.body.classList.toggle("mate", pos.isCheckmate());
+  document.body.classList.toggle("paused", paused);
   const dests = new Map();
   if (playable)
     for (const x of pos.moves({ verbose: true })) {
@@ -599,8 +659,12 @@ function render() {
     lastMove: m && [m.from, m.to],
     check: pos.inCheck(),
     selected: undefined,
+    premovable: {
+      enabled: queue || (playable && prefs.premove),
+      showDests: prefs.dots,
+    },
     movable: {
-      color: playable ? full(turn()) : undefined,
+      color: playable ? full(turn()) : queue ? full(side) : undefined,
       dests,
       showDests: prefs.dots,
     },
@@ -620,22 +684,24 @@ function render() {
     ? (advantage > 0 ? "White" : "Black") + " +" + Math.abs(advantage)
     : "Even";
   $("badge").hidden = mode !== "cpu";
-  $("preset").textContent = presets[pace];
+  $("preset").textContent = presets[pace] || pace;
   $("statusBar").classList.toggle("waiting", !human() || !!result || !atEnd());
   $("matchTitle").innerHTML = labels[mode] + (desk ? icon("ChevronDown") : "");
-  $("status").textContent = !atEnd()
-    ? "Review · " + cursor + " / " + line.length
-    : result
-      ? result.split(" · ")[0]
-      : mode === "lan" && !ready
-        ? network
-        : (mode === "local"
-            ? name(turn()) + " to move"
-            : human()
-              ? "Your move"
-              : mode === "cpu"
-                ? "Thinking…"
-                : "Opponent’s turn") + (game.inCheck() ? " · Check" : "");
+  $("status").textContent = paused
+    ? "Paused"
+    : !atEnd()
+      ? "Review · " + cursor + " / " + line.length
+      : result
+        ? result.split(" · ")[0]
+        : mode === "lan" && !ready
+          ? network
+          : (mode === "local"
+              ? name(turn()) + " to move"
+              : human()
+                ? "Your move"
+                : mode === "cpu"
+                  ? "Thinking…"
+                  : "Opponent’s turn") + (game.inCheck() ? " · Check" : "");
   $("mode").disabled = !desk;
   $("difficulty").hidden = mode !== "cpu";
   $("info").replaceChildren();
@@ -645,7 +711,7 @@ function render() {
     $("info").textContent =
       room && !ready
         ? "Send the invitation to a friend on the same Wi-Fi."
-        : "You play " + name(side) + " · Unlimited";
+        : "You play " + name(side) + " · " + (presets[pace] || pace);
     if (room) {
       const b = document.createElement("button");
       b.innerHTML = icon("Copy") + "Invite link";
@@ -655,6 +721,7 @@ function render() {
   }
   $("new").hidden = !desk;
   $("undo").disabled =
+    paused ||
     mode === "lan" ||
     mode === "review" ||
     !line.length ||
@@ -662,15 +729,23 @@ function render() {
     !!result;
   $("hint").disabled = !playable || mode === "lan";
   $("resign").disabled =
-    !!result || !atEnd() || (mode === "lan" && socket?.readyState !== 1);
+    paused ||
+    !!result ||
+    !atEnd() ||
+    (mode === "lan" && socket?.readyState !== 1);
   updateLevel();
   showMoves();
+  updateActions();
+  updateStudy();
   drawIcons();
   clocks();
+  if (playable && cg.state.premovable.current)
+    queueMicrotask(() => cg.playPremove());
 }
 function review(n) {
   cursor = Math.min(line.length, Math.max(0, n));
   render();
+  if (atEnd()) bot();
 }
 function outcome() {
   if (game.isCheckmate()) return name(other(turn())) + " wins · Checkmate";
@@ -691,6 +766,8 @@ function end(reason) {
   busy = false;
   clock = times();
   mark = 0;
+  paused = false;
+  drawEngine.cancel();
   result = reason;
   cursor = line.length;
   storeRecord();
@@ -706,11 +783,17 @@ function end(reason) {
       Math.ceil(line.length / 2) +
       (line.length <= 2 ? " move" : " moves") +
       '</p><div class="actions"><button id="look">Review board</button>' +
-      (desk ? '<button class="primary" id="again">New game</button>' : "") +
+      (line.length ? '<button id="analyzeGame">Analyze</button>' : "") +
+      '<button class="primary" id="again">Rematch</button>' +
       "</div>",
     () => {
       click("look", () => dialog.close());
-      if (desk) click("again", setup);
+      if (line.length)
+        click("analyzeGame", () => {
+          dialog.close();
+          study(true);
+        });
+      click("again", rematch);
     },
   );
 }
@@ -718,7 +801,7 @@ function moveAudio(m) {
   sound(game.inCheck() ? "Check" : m.captured ? "Capture" : "Move");
 }
 function play(input) {
-  if (result) return;
+  if (result || paused) return;
   const vals = times(),
     i = turn() === "w" ? 0 : 1;
   if (pace !== "0" && vals[i] <= 0) {
@@ -735,6 +818,7 @@ function play(input) {
   line.push(m);
   cursor = line.length;
   if (mode === "local" && prefs.rotate) face = turn();
+  capture(m);
   if (outcome()) {
     end(outcome());
     return;
@@ -745,7 +829,7 @@ function play(input) {
   bot();
 }
 function userMove(from, to) {
-  if (!atEnd() || result || !human() || busy) {
+  if (paused || !atEnd() || result || !human() || busy) {
     render();
     return;
   }
@@ -802,7 +886,7 @@ function userMove(from, to) {
   );
 }
 function bot() {
-  if (mode !== "cpu" || human() || result) return;
+  if (paused || !atEnd() || mode !== "cpu" || human() || result) return;
   const position = game,
     fen = game.fen(),
     moves = line.map(uci).join(" ");
@@ -819,6 +903,7 @@ function bot() {
     (u, failed) => {
       if (
         game !== position ||
+        paused ||
         mode !== "cpu" ||
         result ||
         !atEnd() ||
@@ -842,8 +927,20 @@ function hint() {
     game.moves({ verbose: true }).map(uci),
     10,
     (u, failed) => {
-      if (game !== position || !atEnd() || game.fen() !== fen || result || mode === "lan") {
-        $("hint").disabled = !(atEnd() && !result && human() && !busy && mode !== "lan");
+      if (
+        game !== position ||
+        !atEnd() ||
+        game.fen() !== fen ||
+        result ||
+        mode === "lan"
+      ) {
+        $("hint").disabled = !(
+          atEnd() &&
+          !result &&
+          human() &&
+          !busy &&
+          mode !== "lan"
+        );
         return;
       }
       $("hint").disabled = false;
@@ -865,6 +962,7 @@ function hint() {
 function undo() {
   if ($("undo").disabled) return;
   engine.cancel();
+  cg.cancelPremove();
   do {
     game.undo();
     line.pop();
@@ -878,6 +976,10 @@ function undo() {
 }
 function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
   const wantsRecord = !!record;
+  clearAnalysis();
+  cg.cancelPremove();
+  round = offer = again = 0;
+  lastTick = "";
   engine.cancel();
   if (socket) {
     socket.onclose = socket.onmessage = null;
@@ -897,6 +999,7 @@ function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
   }
 
   if (k === "lan" || k === "review") saved = null;
+  paused = false;
   mode = k;
   side = face = s;
   pace = t;
@@ -934,7 +1037,8 @@ function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
       clock = [...record.clock];
       prefs.level = record.level;
       library = library.filter((x) => x.id !== record.id);
-      if (pace !== "0" && line.length) mark = performance.now();
+      paused = !!record.paused;
+      if (!paused && pace !== "0" && line.length) mark = performance.now();
     }
   }
   if (record && !result && outcome()) {
@@ -974,8 +1078,8 @@ function setup() {
       Object.keys(presets)
         .map((p) => '<option value="' + p + '">' + presets[p] + "</option>")
         .join("") +
-      "</select></div>" +
-      '<div id="lanSetup"><label for="ip">Host address</label><select id="ip"></select><p id="networkTip">Use a trusted private network. Your friend opens the link in a browser. LAN games are untimed.</p></div>' +
+      '<option value="custom">Custom…</option></select><div id="customTime" class="row" hidden><label>Minutes<input id="minutes" type="number" min="1" max="180" required></label><label>Increment (sec)<input id="increment" type="number" min="0" max="120" required></label></div></div>' +
+      '<div id="lanSetup"><label for="ip">Host address</label><select id="ip"></select><p id="networkTip">Use a trusted private network. Your friend opens the link in a browser. The host keeps both clocks.</p></div>' +
       '<p id="warning"></p><button class="primary" id="start"></button>',
     () => {
       function group(id, v, change) {
@@ -992,7 +1096,7 @@ function setup() {
         group("sides", s, (v) => (s = v));
         $("cpuSetup").hidden = type !== "cpu";
         $("chooseSide").hidden = type === "local";
-        $("timeSetup").hidden = type === "lan";
+        $("customTime").hidden = $("pace").value !== "custom";
         $("lanSetup").hidden = type !== "lan";
         range("strength", n);
         $("strengthLabel").textContent = language(n);
@@ -1011,8 +1115,11 @@ function setup() {
         range("strength", n);
         $("strengthLabel").textContent = language(n);
       };
-      $("pace").value = t;
-      $("pace").onchange = (e) => (t = e.target.value);
+      $("pace").value = presets[t] ? t : "custom";
+      const [mins, inc] = (t === "0" ? "10+0" : t).split("+");
+      $("minutes").value = mins;
+      $("increment").value = inc;
+      $("pace").onchange = refresh;
       refresh();
       const ips = $("ip");
       api("addresses")
@@ -1031,6 +1138,15 @@ function setup() {
         })
         .catch(() => {});
       click("start", async () => {
+        t = $("pace").value;
+        if (t === "custom") {
+          t = $("minutes").value + "+" + $("increment").value;
+          if (!validTime(t)) {
+            $("warning").textContent =
+              "Choose 1–180 whole minutes and 0–120 seconds of increment.";
+            return;
+          }
+        }
         const color =
           type === "local"
             ? "w"
@@ -1043,9 +1159,14 @@ function setup() {
           $("start").disabled = true;
           try {
             const data = await api(
-              "host&ip=" + encodeURIComponent(ips.value) + "&side=" + color,
+              "host&ip=" +
+                encodeURIComponent(ips.value) +
+                "&side=" +
+                color +
+                "&pace=" +
+                encodeURIComponent(t),
             );
-            reset("lan", color);
+            reset("lan", color, t);
             room = data.url;
             connect();
             invite();
@@ -1088,7 +1209,7 @@ function invite() {
 }
 function send(msg) {
   if (socket?.readyState === 1)
-    socket.send(JSON.stringify({ ...msg, version: line.length }));
+    socket.send(JSON.stringify({ ...msg, round, version: line.length }));
   else {
     ready = false;
     busy = false;
@@ -1110,13 +1231,34 @@ function connect() {
     if (w === socket) send({ key: desk || join, seat });
   };
   w.onmessage = ({ data }) => {
-    if (socket !== w || result) return;
+    if (socket !== w) return;
     let msg;
     try {
       msg = JSON.parse(data);
     } catch {
       w.close();
       return;
+    }
+    if (
+      !validTime(msg.pace) ||
+      !Number.isInteger(msg.round) ||
+      !Array.isArray(msg.clock) ||
+      msg.clock.length !== 2 ||
+      !msg.clock.every((t) => Number.isFinite(t) && t >= 0)
+    ) {
+      w.close();
+      return;
+    }
+    if (round !== msg.round) {
+      clearAnalysis();
+      cg.cancelPremove();
+      if (dialog.open) dialog.close();
+      game = new Chess();
+      line = [];
+      result = "";
+      recordId = String(Date.now());
+      round = msg.round;
+      lastTick = "";
     }
     const old = line.length;
     const replay = applyReplay(game, line, msg);
@@ -1133,11 +1275,23 @@ function connect() {
     if (!line.length && side !== msg.side) face = msg.side;
     side = msg.side;
     ready = msg.ready;
+    offer = msg.offer;
+    again = msg.again;
+    if (result) {
+      updateActions();
+      return;
+    }
+    pace = msg.pace;
+    clock = msg.clock;
+    mark =
+      pace !== "0" && replay.line.length && !msg.result ? performance.now() : 0;
+    stamps = replay.line.map(() => [0, 0]);
     network = "Waiting for opponent";
     game = replay.game;
     line = replay.line;
     cursor = line.length;
     if (ready && $("link") && dialog.open) dialog.close();
+    if (line.length === old + 1) capture(line.at(-1));
     if (msg.result || outcome()) {
       end(outcome() || safeLANResult(msg.result));
       return;
@@ -1146,7 +1300,7 @@ function connect() {
     render();
   };
   w.onclose = (e) => {
-    if (socket !== w || result) return;
+    if (socket !== w) return;
     ready = false;
     busy = false;
     const stop = [4001, 4003].includes(e.code) || retry >= 12;
@@ -1171,9 +1325,27 @@ function settings() {
       Object.keys(themes)
         .map((t) => "<option>" + t + "</option>")
         .join("") +
-      '</select><label for="pieceSet">Pieces</label><select id="pieceSet"><option>Carved</option><option>Classic</option></select>' +
+      '</select><label for="pieceSet">Pieces</label><select id="pieceSet"><option>Carved</option><option>Classic</option><option>Silhouette</option><option>Pewter</option></select>' +
+      '<label for="pack">Sound pack</label><select id="pack"><option>Wood</option><option>Felt</option><option>Original</option></select>' +
       '<div class="row"><label for="volume">Sound volume</label><output id="vol"></output></div><input type="range" id="volume" min="0" max="100">' +
+      "<details><summary>Individual volumes</summary>" +
+      Object.entries(channels)
+        .map(
+          ([id, title]) =>
+            '<label class="row">' +
+            title +
+            '<input type="range" id="mix' +
+            id +
+            '" min="0" max="100"><output id="gain' +
+            id +
+            '"></output></label>',
+        )
+        .join("") +
+      "</details>" +
       [
+        ["tick", "Clock ticking"],
+        ["warning", "Ten-second warning"],
+        ["premove", "Allow premoves"],
         ["arrow", "Last-move arrow"],
         ["grain", "Wood grain on wooden boards"],
         ["coords", "Coordinates"],
@@ -1191,6 +1363,28 @@ function settings() {
         .join("") +
       '<div class="actions"><button id="done" class="primary">Done</button></div>',
     () => {
+      $("pack").value = prefs.pack;
+      $("pack").onchange = (e) => {
+        prefs.pack = e.target.value;
+        sound("Move");
+        save();
+      };
+      for (const id of Object.keys(channels)) {
+        const slider = $("mix" + id);
+        function update() {
+          range(slider.id, prefs.mix[id] ?? 100);
+          $("gain" + id).textContent = slider.value + "%";
+        }
+        slider.oninput = () => {
+          prefs.mix[id] = +slider.value;
+          update();
+        };
+        slider.onchange = () => {
+          sound(id);
+          save();
+        };
+        update();
+      }
       $("pieceSet").value = prefs.pieces;
       $("pieceSet").onchange = (e) => {
         prefs.pieces = e.target.value;
@@ -1219,7 +1413,16 @@ function settings() {
         sound("Move");
         save();
       };
-      for (const id of ["arrow", "grain", "coords", "dots", "rotate"]) {
+      for (const id of [
+        "tick",
+        "warning",
+        "premove",
+        "arrow",
+        "grain",
+        "coords",
+        "dots",
+        "rotate",
+      ]) {
         $(id).checked = prefs[id];
         $(id).onchange = (e) => {
           prefs[id] = e.target.checked;
@@ -1237,11 +1440,12 @@ function help() {
   modal(
     "Woodpush",
     "<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p>" +
-      "<p><strong>Shortcuts</strong><br>B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use ← and → to review, then End to return to play. Clocks start after White’s first move and run during review.</p>" +
+      "<p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent’s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use ← and → to review, then End to return to play. Clocks start after White’s first move and run during review.</p>" +
+      "<p><strong>Analysis</strong><br>Evaluate shows the current position from White’s side. After a game, Analyze checks every move. Click the graph to jump or the best move to see it on the board. Accuracy estimates how closely moves preserve Stockfish’s winning chances. ?! is an inaccuracy, ? a mistake and ?? a blunder. Import one standard game from My games.</p>" +
       "<p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p>" +
-      '<p><strong>Open source · v2.5</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p>' +
+      "<p><strong>Open source · v2.6</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p>" +
       "<p>© Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada · AGPL-3.0-or-later</p>" +
-      '<p><a href="/source.zip" download="Woodpush-2.5-source.zip">Source code and licenses</a></p>',
+      '<p><a href="/source.zip" download="Woodpush-2.6.0-source.zip">Source code and licenses</a></p>',
   );
 }
 function archive() {
@@ -1251,9 +1455,25 @@ function archive() {
   ];
   modal(
     "My games",
-    '<p>Up to 50 games are kept on this PC. Finished games open in review mode.</p><div id="records"></div>',
+    '<p>Up to 50 games are kept on this PC. Finished games open in review mode.</p><label>Import PGN<input id="importPGN" type="file" accept=".pgn,.txt"></label><p id="importError" role="alert"></p><div id="records"></div>',
     () => {
       const root = $("records");
+      $("importPGN").disabled = mode === "lan" && !result;
+      $("importPGN").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          if (file.size > 250000) throw Error("Select one PGN under 250 KB.");
+          const item = readGame(await file.text());
+          if (root !== $("records") || !dialog.open) return;
+          library = [item, ...library].slice(0, 50);
+          reset("review", "w", "0", item);
+          study(true);
+        } catch (err) {
+          $("importError").textContent = err.message;
+          e.target.value = "";
+        }
+      };
       if (!entries.length)
         root.textContent = "Play a move to save your first game.";
       for (const item of entries) {
@@ -1419,17 +1639,23 @@ $("level").onchange = () => {
 document.addEventListener("keydown", (e) => {
   if (
     dialog.open ||
+    $("displayDialog").open ||
     e.altKey ||
     e.ctrlKey ||
     e.metaKey ||
     e.target.matches("input,select")
   )
     return;
+  if (e.key === "Escape" && cg.state.premovable.current) {
+    cg.cancelPremove();
+    return;
+  }
   if (e.key === "Escape" && document.body.classList.contains("focus")) {
     focusBoard();
     return;
   }
   const id = {
+    p: "pause",
     b: "focus",
     f: "flip",
     u: "undo",
@@ -1444,6 +1670,256 @@ document.addEventListener("keydown", (e) => {
     $(id).click();
   }
 });
+function capture(m) {
+  if (
+    !m.captured ||
+    !display.animation ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+  const tile = m.isEnPassant() ? m.to[0] + m.from[1] : m.to;
+  const x = tile.charCodeAt(0) - 97,
+    y = 8 - Number(tile[1]);
+  const ghost = document.createElement("img");
+  ghost.alt = "";
+  ghost.src =
+    pieceDir() + "/" + other(m.color) + m.captured.toUpperCase() + ".svg";
+  ghost.className = "taken";
+  ghost.style.left = (face === "w" ? x : 7 - x) * 12.5 + "%";
+  ghost.style.top = (face === "w" ? y : 7 - y) * 12.5 + "%";
+  $("surface").append(ghost);
+  setTimeout(() => ghost.remove(), display.animation + 80);
+}
+
+function updateActions() {
+  const lan = mode === "lan",
+    me = side === "w" ? 1 : 2;
+  $("pause").hidden = mode !== "cpu" || !!result;
+  $("pause").title = paused ? "Resume game (P)" : "Pause game (P)";
+  $("pause").innerHTML = icon(paused ? "Play" : "Pause");
+  $("pause").setAttribute("aria-pressed", String(paused));
+  $("pause").disabled = $("pause").hidden;
+  $("draw").hidden = !!result;
+  $("draw").textContent =
+    offer === me ? "Draw offered" : offer ? "Accept draw" : "Offer draw";
+  $("draw").disabled =
+    paused ||
+    busy ||
+    !atEnd() ||
+    (lan && (!ready || offer === me)) ||
+    (mode === "cpu" && !human());
+  $("decline").hidden = !!result || !offer || offer === me;
+  $("rematch").hidden = !result || mode === "review";
+  $("rematch").disabled = lan && (!ready || again === me);
+  $("rematch").textContent =
+    again === me ? "Requested" : again ? "Accept rematch" : "Rematch";
+  $("study").hidden = (lan && !result) || studying;
+  $("study").textContent = result ? "Analyze game" : "Evaluate";
+  $("matchActions").hidden = [...$("matchActions").children].every(
+    (b) => b.hidden,
+  );
+}
+click("pause", () => {
+  if (mode !== "cpu" || result) return;
+  clocks();
+  if (result) return;
+  if (!paused) {
+    clock = times();
+    mark = 0;
+    engine.cancel();
+    drawEngine.cancel();
+  } else if (line.length && pace !== "0") mark = performance.now();
+  paused = !paused;
+  render();
+  save();
+  bot();
+});
+function rematch() {
+  if (!result || mode === "review") return;
+  dialog.close();
+  if (mode === "lan") send({ action: "rematch" });
+  else reset(mode, mode === "cpu" ? other(side) : "w", pace);
+}
+click("rematch", rematch);
+click("decline", () => send({ action: "decline" }));
+click("draw", () => {
+  if (mode === "lan") return send({ action: offer ? "accept" : "draw" });
+  if (mode === "local") {
+    modal(
+      "Draw offered",
+      "<p>" +
+        name(other(turn())) +
+        ", accept a draw?</p>" +
+        '<div class="actions"><button id="noDraw">Decline</button><button class="primary" id="yesDraw">Accept draw</button></div>',
+      () => {
+        click("noDraw", () => dialog.close());
+        click("yesDraw", () => end("Draw · Agreement"));
+      },
+    );
+    return;
+  }
+  if (line.length < 20) return tip("Stockfish considers draws after move 10.");
+  const fen = game.fen();
+  drawEngine.run(
+    [fen],
+    (_, score) => {
+      if (result || paused || fen !== game.fen()) return;
+      if (score.cp * (side === "w" ? 1 : -1) >= -35) end("Draw · Agreement");
+      else tip("Stockfish declined the draw.");
+    },
+    () => tip("Draw evaluation unavailable."),
+  );
+});
+
+function clearAnalysis() {
+  analyzer.cancel();
+  drawEngine.cancel();
+  studying = false;
+  scores = [];
+  grades = [];
+  analysisKey = "";
+  cg.setAutoShapes([]);
+}
+function study(on) {
+  if (!on) clearAnalysis();
+  else if (mode !== "lan" || result) {
+    studying = true;
+    if (document.body.classList.contains("focus")) focusBoard();
+  }
+  updateActions();
+  updateStudy();
+  drawIcons();
+}
+click("study", () => study(true));
+click("stopStudy", () => study(false));
+click("graph", (e) => {
+  if (e.target.dataset.ply) review(+e.target.dataset.ply);
+});
+function scoreText(value) {
+  if (!value) return "…";
+  if (value.mated) return value.cp > 0 ? "1–0" : "0–1";
+  if (value.mate)
+    return (value.mate > 0 ? "+" : "−") + "M" + Math.abs(value.mate);
+  return (value.cp > 0 ? "+" : "") + (value.cp / 100).toFixed(2);
+}
+function paintStudy() {
+  const previous = grades[cursor],
+    current = scores[cursor];
+  $("evaluation").textContent = scoreText(current);
+  $("whiteShare").style.width =
+    50 + 50 * Math.tanh((current?.cp || 0) / 500) + "%";
+  $("progress").textContent = result
+    ? Math.max(0, scores.length - 1) + " / " + line.length
+    : "Live · White’s view";
+  $("verdict").textContent = previous
+    ? line[cursor - 1].san + " · " + previous.label
+    : current
+      ? cursor
+        ? "Position after " + line[cursor - 1].san
+        : "Starting position"
+      : "Evaluating…";
+  $("verdict").dataset.grade = previous?.label || "";
+  const at = previous ? cursor - 1 : cursor;
+  const pick = scores[at];
+  $("best").hidden = !pick?.best;
+  if (pick?.best) {
+    $("best").textContent =
+      (previous ? "Best was " : "Best move ") + pick.san + " →";
+    click("best", () => {
+      if (at !== cursor) review(at);
+      cg.setAutoShapes([
+        {
+          orig: pick.best.slice(0, 2),
+          dest: pick.best.slice(2, 4),
+          brush: "green",
+        },
+      ]);
+      tip(name(at % 2 ? "b" : "w") + " · " + pick.san);
+    });
+  }
+  if (!result) return;
+  for (const button of $("graph").children)
+    button.classList.toggle("here", +button.dataset.ply === cursor);
+  const stats = ["w", "b"].map((c) => {
+    const moves = grades.filter((g, i) => g && line[i - 1].color === c);
+    return (
+      name(c) +
+      " " +
+      (moves.length
+        ? (moves.reduce((s, g) => s + g.accuracy, 0) / moves.length).toFixed(
+            1,
+          ) + "%"
+        : "—")
+    );
+  });
+  $("accuracy").textContent = "Accuracy · " + stats.join("   ");
+  $("accuracy").title =
+    "Estimated from average move quality. ? mistake · ?? blunder · ?! inaccuracy";
+}
+function annotate(i) {
+  const g = grades[i];
+  if (!g) return;
+  const button = $("moves").querySelector('[data-ply="' + i + '"]');
+  if (!button) return;
+  button.dataset.grade = g.label;
+  button.title = g.label + " · Best " + scores[i - 1].san;
+}
+function updateStudy() {
+  $("analysis").hidden = !studying;
+  document.body.classList.toggle("studying", studying);
+  document.body.classList.toggle("report", studying && !!result);
+  if (!studying) {
+    for (const b of $("moves").querySelectorAll("[data-grade]")) {
+      delete b.dataset.grade;
+      b.removeAttribute("title");
+    }
+    return;
+  }
+  $("accuracy").hidden = $("graph").hidden = !result;
+  const fen = cursor ? line[cursor - 1].after : new Chess().fen();
+  const key = result ? "finished:" + recordId : "live:" + fen;
+  if (analysisKey === key) {
+    grades.forEach((_, i) => annotate(i));
+    paintStudy();
+    return;
+  }
+  analysisKey = key;
+  scores = [];
+  grades = [];
+  $("graph").replaceChildren();
+  const positions = result
+    ? [new Chess().fen(), ...line.map((m) => m.after)]
+    : [fen];
+  paintStudy();
+  analyzer.run(
+    positions,
+    (index, data) => {
+      const i = result ? index : cursor;
+      if (result && i === line.length && game.isDraw()) data = { cp: 0 };
+      scores[i] = data;
+      if (result) {
+        if (i) {
+          grades[i] = grade(scores[i - 1], data, line[i - 1]);
+          annotate(i);
+        }
+        const col = document.createElement("button");
+        col.dataset.ply = i;
+        col.title = (i ? line[i - 1].san : "Start") + " · " + scoreText(data);
+        col.style.setProperty(
+          "--share",
+          50 + 48 * Math.tanh(data.cp / 500) + "%",
+        );
+        $("graph").append(col);
+      }
+      paintStudy();
+    },
+    () => {
+      study(false);
+      tip("Stockfish analysis unavailable. Try again.");
+    },
+  );
+}
+
 async function boot() {
   fetch("book.json")
     .then((r) => r.json())
@@ -1455,15 +1931,22 @@ async function boot() {
   if (desk)
     try {
       const d = await api("load");
+      if (d.display)
+        document.dispatchEvent(
+          new CustomEvent("woodpush:restore", {
+            detail: sanitizeDisplay(d.display),
+          }),
+        );
       prefs = sanitizePreferences(d.prefs, prefs);
       library = sanitizeLibrary(d.library);
       saved = sanitizeRecord(d.saved);
       if (saved?.result || (saved && !["cpu", "local"].includes(saved.mode)))
         saved = null;
-      lastSavedData = JSON.stringify({ prefs, library, saved });
+      lastSavedData = JSON.stringify({ prefs, display, library, saved });
     } catch {
       tip("Local saves unavailable");
     }
+  loaded = true;
   swatches();
   style();
   if (join) {

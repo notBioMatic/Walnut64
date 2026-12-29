@@ -264,3 +264,37 @@ func TestDeskSaveValidation(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestMatchControls(t *testing.T) {
+	for _, invalid := range []string{"3+999", "0+0", "1+-1", "1800+0"} {
+		if _, _, ok := control(invalid); ok {
+			t.Fatal(invalid)
+		}
+	}
+	base, inc, ok := control("7+4")
+	if !ok {
+		t.Fatal("valid custom control")
+	}
+	r := room{game: chess.NewGame(), players: [2]*websocket.Conn{{}, {}}, base: base, inc: inc, left: [2]int64{base, base}}
+	if r.apply(0, request{Move: "e2e4"}) != nil || r.left[0] != 424000 || r.started.IsZero() {
+		t.Fatal("clock")
+	}
+	if r.apply(1, request{Version: 1, Action: "draw"}) != nil || r.apply(1, request{Version: 1, Action: "accept"}) == nil {
+		t.Fatal("self acceptance")
+	}
+	if r.apply(0, request{Version: 1, Action: "accept"}) != nil || r.result != "Draw · Agreement" {
+		t.Fatal("agreement")
+	}
+	for i := 0; i < 2; i++ {
+		if r.apply(i, request{Version: 1, Action: "rematch"}) != nil {
+			t.Fatal("rematch")
+		}
+	}
+	if r.round != 1 || len(r.game.Moves()) != 0 || r.apply(0, request{Move: "e2e4"}) == nil {
+		t.Fatal("round reset")
+	}
+	r.started = time.Now().Add(-time.Hour)
+	if !r.expired() || r.result != "Black wins · Time expired" {
+		t.Fatal("timeout")
+	}
+}
