@@ -1,17 +1,26 @@
-"""Bundle the corresponding Woodpush project source for in-game download."""
+"""Bundle the corresponding Woodpush project source for in-game download.
+
+Only explicitly allowlisted paths are archived, so secrets (.env, tokens),
+build output (dist/, staging/, *.exe) and editor junk can never leak in.
+"""
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 ROOT_FILES = {
-    "BRANDING.md", "CREDITS.md", "LICENSE", "README.md", "ROADMAP.md",
-    "app.manifest", "carve.cjs", "display-prefs.js", "display-prefs.test.js", "display.js",
+    "BRANDING.md", "CREDITS.md", "LICENSE", "README.md", "RELEASING.md", "ROADMAP.md",
+    "app.manifest", "carve.cjs", "check_branding.py", "display-prefs.js",
+    "display-prefs.test.js", "display.js",
     "engine.js", "engine.test.js", "game.js", "go.mod",
     "go.sum", "icon.ico", "icon.svg", "js-sources.zip", "main_linux.go",
     "main_windows.go", "lan-sync.js", "lan-sync.test.js", "material.ts",
     "package-lock.json", "package.json", "package.py", "package_test.py",
     "persistence.go", "rsrc_windows_amd64.syso", "server.go", "server_test.go",
     "stockfish-source.zip", "storage.js", "storage.test.js", "timber.cjs",
+    "winres.json",
+}
+INSTALLER_FILES = {
+    "installer/Woodpush.iss", "installer/build-release.ps1", "installer/sha256sums.py",
 }
 LICENSE_FILES = {
     "AUTHORS", "Copying.txt", "History.scala.txt", "WebView2Loader.txt",
@@ -59,6 +68,8 @@ def allowed(path):
     top = rel.parts[0]
     if top == "app":
         return rel.as_posix() in APP_FILES
+    if top == "installer":
+        return rel.as_posix() in INSTALLER_FILES
     if top == "licenses":
         return len(rel.parts) == 2 and rel.name in LICENSE_FILES
     if top == "vendor":
@@ -73,8 +84,9 @@ def allowed(path):
 
 def archive_paths(root=ROOT):
     candidates = [root / name for name in ROOT_FILES]
-    for directory in ("app", "licenses", "vendor"):
-        candidates.extend((root / directory).rglob("*"))
+    for directory in ("app", "installer", "licenses", "vendor"):
+        if (root / directory).is_dir():
+            candidates.extend((root / directory).rglob("*"))
     paths = sorted(
         path for path in candidates
         if path.is_file() and not path.is_symlink()

@@ -1,2 +1,8 @@
 node_modules/
 __pycache__/
+# Build output (installer, portable files, staging).
+dist/
+staging/
+*.exe
+.env
+.env.*
