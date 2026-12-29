@@ -2,7 +2,7 @@
 
 © Roman Vahabov & notBioMatic.
 
-A Windows x64 chess game, formerly released as KnightShift. Run Woodpush.exe as a normal user. The game uses the Microsoft Edge WebView2 Evergreen Runtime. If the runtime is missing, use the [official Windows installer](https://<scrubbed-url-domain>/en-us/microsoft-edge/webview2/). The executable is unsigned.
+A Windows x64 chess game, Run Woodpush.exe as a normal user. The game uses the Microsoft Edge WebView2 Evergreen Runtime. If the runtime is missing, use the [official Windows installer](https://<scrubbed-url-domain>/en-us/microsoft-edge/webview2/). The executable is unsigned.
 
 > Woodpush 2.5 is in development. See ROADMAP.md for what is finished and what is planned. 3D board, internet matchmaking, profiles, ratings and achievements are planned for 3.0+.
 
