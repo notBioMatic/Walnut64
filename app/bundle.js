@@ -1,21 +1,4 @@
 (() => {
-  var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __esm = (fn, res, err) => function __init() {
-    if (err) throw err[0];
-    try {
-      return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
-    } catch (e) {
-      throw err = [e], e;
-    }
-  };
-  var __commonJS = (cb, mod2) => function __require() {
-    try {
-      return mod2 || (0, cb[__getOwnPropNames(cb)[0]])((mod2 = { exports: {} }).exports, mod2), mod2.exports;
-    } catch (e) {
-      throw mod2 = 0, e;
-    }
-  };
-
   // node_modules/chess.js/dist/esm/chess.js
   function rootNode(comment) {
     return comment !== null ? { comment, variations: [] } : { variations: [] };
@@ -45,13 +28,13 @@
     }
     return root;
   }
-  function pgn(headers, game) {
-    if (game.marker && game.marker.comment) {
-      let node2 = game.root;
+  function pgn(headers, game2) {
+    if (game2.marker && game2.marker.comment) {
+      let node2 = game2.root;
       while (true) {
         const next = node2.variations[0];
         if (!next) {
-          node2.comment = game.marker.comment;
+          node2.comment = game2.marker.comment;
           break;
         }
         node2 = next;
@@ -59,8 +42,8 @@
     }
     return {
       headers,
-      root: game.root,
-      result: (game.marker && game.marker.result) ?? void 0
+      root: game2.root,
+      result: (game2.marker && game2.marker.result) ?? void 0
     };
   }
   function peg$subclass(child, parent) {
@@ -81,6 +64,7 @@
     self.name = "SyntaxError";
     return self;
   }
+  peg$subclass(peg$SyntaxError, Error);
   function peg$padEnd(str, targetLength, padString) {
     padString = padString || " ";
     if (str.length > targetLength) {
@@ -90,6 +74,101 @@
     padString += padString.repeat(targetLength);
     return str + padString.slice(0, targetLength);
   }
+  peg$SyntaxError.prototype.format = function(sources) {
+    var str = "Error: " + this.message;
+    if (this.location) {
+      var src = null;
+      var k;
+      for (k = 0; k < sources.length; k++) {
+        if (sources[k].source === this.location.source) {
+          src = sources[k].text.split(/\r\n|\n|\r/g);
+          break;
+        }
+      }
+      var s = this.location.start;
+      var offset_s = this.location.source && typeof this.location.source.offset === "function" ? this.location.source.offset(s) : s;
+      var loc = this.location.source + ":" + offset_s.line + ":" + offset_s.column;
+      if (src) {
+        var e = this.location.end;
+        var filler = peg$padEnd("", offset_s.line.toString().length, " ");
+        var line2 = src[s.line - 1];
+        var last = s.line === e.line ? e.column : line2.length + 1;
+        var hatLen = last - s.column || 1;
+        str += "\n --> " + loc + "\n" + filler + " |\n" + offset_s.line + " | " + line2 + "\n" + filler + " | " + peg$padEnd("", s.column - 1, " ") + peg$padEnd("", hatLen, "^");
+      } else {
+        str += "\n at " + loc;
+      }
+    }
+    return str;
+  };
+  peg$SyntaxError.buildMessage = function(expected, found) {
+    var DESCRIBE_EXPECTATION_FNS = {
+      literal: function(expectation) {
+        return '"' + literalEscape(expectation.text) + '"';
+      },
+      class: function(expectation) {
+        var escapedParts = expectation.parts.map(function(part) {
+          return Array.isArray(part) ? classEscape(part[0]) + "-" + classEscape(part[1]) : classEscape(part);
+        });
+        return "[" + (expectation.inverted ? "^" : "") + escapedParts.join("") + "]";
+      },
+      any: function() {
+        return "any character";
+      },
+      end: function() {
+        return "end of input";
+      },
+      other: function(expectation) {
+        return expectation.description;
+      }
+    };
+    function hex(ch) {
+      return ch.charCodeAt(0).toString(16).toUpperCase();
+    }
+    function literalEscape(s) {
+      return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\0/g, "\\0").replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/[\x00-\x0F]/g, function(ch) {
+        return "\\x0" + hex(ch);
+      }).replace(/[\x10-\x1F\x7F-\x9F]/g, function(ch) {
+        return "\\x" + hex(ch);
+      });
+    }
+    function classEscape(s) {
+      return s.replace(/\\/g, "\\\\").replace(/\]/g, "\\]").replace(/\^/g, "\\^").replace(/-/g, "\\-").replace(/\0/g, "\\0").replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/[\x00-\x0F]/g, function(ch) {
+        return "\\x0" + hex(ch);
+      }).replace(/[\x10-\x1F\x7F-\x9F]/g, function(ch) {
+        return "\\x" + hex(ch);
+      });
+    }
+    function describeExpectation(expectation) {
+      return DESCRIBE_EXPECTATION_FNS[expectation.type](expectation);
+    }
+    function describeExpected(expected2) {
+      var descriptions = expected2.map(describeExpectation);
+      var i, j;
+      descriptions.sort();
+      if (descriptions.length > 0) {
+        for (i = 1, j = 1; i < descriptions.length; i++) {
+          if (descriptions[i - 1] !== descriptions[i]) {
+            descriptions[j] = descriptions[i];
+            j++;
+          }
+        }
+        descriptions.length = j;
+      }
+      switch (descriptions.length) {
+        case 1:
+          return descriptions[0];
+        case 2:
+          return descriptions[0] + " or " + descriptions[1];
+        default:
+          return descriptions.slice(0, -1).join(", ") + ", or " + descriptions[descriptions.length - 1];
+      }
+    }
+    function describeFound(found2) {
+      return found2 ? '"' + literalEscape(found2) + '"' : "end of input";
+    }
+    return "Expected " + describeExpected(expected) + " but " + describeFound(found) + " found.";
+  };
   function peg$parse(input, options) {
     options = options !== void 0 ? options : {};
     var peg$FAILED = {};
@@ -164,8 +243,8 @@
     var peg$e37 = peg$literalExpectation("*", false);
     var peg$e38 = peg$otherExpectation("whitespace");
     var peg$e39 = peg$classExpectation([" ", "	", "\r", "\n"], false, false);
-    var peg$f0 = function(headers, game) {
-      return pgn(headers, game);
+    var peg$f0 = function(headers, game2) {
+      return pgn(headers, game2);
     };
     var peg$f1 = function(tagPairs) {
       return Object.fromEntries(tagPairs);
@@ -191,11 +270,11 @@
     var peg$f8 = function(comment) {
       return comment.trim();
     };
-    var peg$f9 = function(line) {
-      return line;
+    var peg$f9 = function(line2) {
+      return line2;
     };
-    var peg$f10 = function(result, comment) {
-      return { result, comment };
+    var peg$f10 = function(result2, comment) {
+      return { result: result2, comment };
     };
     var peg$currPos = options.peg$currPos | 0;
     var peg$posDetailsCache = [{ line: 1, column: 1 }];
@@ -1145,24 +1224,752 @@
       );
     }
   }
+  var MASK64 = 0xffffffffffffffffn;
   function rotl(x, k) {
     return (x << k | x >> 64n - k) & 0xffffffffffffffffn;
   }
   function wrappingMul(x, y) {
     return x * y & MASK64;
   }
-  function xoroshiro128(state) {
+  function xoroshiro128(state2) {
     return function() {
-      let s0 = BigInt(state & MASK64);
-      let s1 = BigInt(state >> 64n & MASK64);
-      const result = wrappingMul(rotl(wrappingMul(s0, 5n), 7n), 9n);
+      let s0 = BigInt(state2 & MASK64);
+      let s1 = BigInt(state2 >> 64n & MASK64);
+      const result2 = wrappingMul(rotl(wrappingMul(s0, 5n), 7n), 9n);
       s1 ^= s0;
       s0 = (rotl(s0, 24n) ^ s1 ^ s1 << 16n) & MASK64;
       s1 = rotl(s1, 37n);
-      state = s1 << 64n | s0;
-      return result;
+      state2 = s1 << 64n | s0;
+      return result2;
     };
   }
+  var rand = xoroshiro128(0xa187eb39cdcaed8f31c4b365b102e01en);
+  var PIECE_KEYS = Array.from({ length: 2 }, () => Array.from({ length: 6 }, () => Array.from({ length: 128 }, () => rand())));
+  var EP_KEYS = Array.from({ length: 8 }, () => rand());
+  var CASTLING_KEYS = Array.from({ length: 16 }, () => rand());
+  var SIDE_KEY = rand();
+  var WHITE = "w";
+  var BLACK = "b";
+  var PAWN = "p";
+  var KNIGHT = "n";
+  var BISHOP = "b";
+  var ROOK = "r";
+  var QUEEN = "q";
+  var KING = "k";
+  var DEFAULT_POSITION = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  var Move = class {
+    color;
+    from;
+    to;
+    piece;
+    captured;
+    promotion;
+    /**
+     * @deprecated This field is deprecated and will be removed in version 2.0.0.
+     * Please use move descriptor functions instead: `isCapture`, `isPromotion`,
+     * `isEnPassant`, `isKingsideCastle`, `isQueensideCastle`, `isCastle`, and
+     * `isBigPawn`
+     */
+    flags;
+    san;
+    lan;
+    before;
+    after;
+    constructor(chess, internal) {
+      const { color, piece, from, to, flags, captured, promotion } = internal;
+      const fromAlgebraic = algebraic(from);
+      const toAlgebraic = algebraic(to);
+      this.color = color;
+      this.piece = piece;
+      this.from = fromAlgebraic;
+      this.to = toAlgebraic;
+      this.san = chess["_moveToSan"](internal, chess["_moves"]({ legal: true }));
+      this.lan = fromAlgebraic + toAlgebraic;
+      this.before = chess.fen();
+      chess["_makeMove"](internal);
+      this.after = chess.fen();
+      chess["_undoMove"]();
+      this.flags = "";
+      for (const flag in BITS) {
+        if (BITS[flag] & flags) {
+          this.flags += FLAGS[flag];
+        }
+      }
+      if (captured) {
+        this.captured = captured;
+      }
+      if (promotion) {
+        this.promotion = promotion;
+        this.lan += promotion;
+      }
+    }
+    isCapture() {
+      return this.flags.indexOf(FLAGS["CAPTURE"]) > -1;
+    }
+    isPromotion() {
+      return this.flags.indexOf(FLAGS["PROMOTION"]) > -1;
+    }
+    isEnPassant() {
+      return this.flags.indexOf(FLAGS["EP_CAPTURE"]) > -1;
+    }
+    isKingsideCastle() {
+      return this.flags.indexOf(FLAGS["KSIDE_CASTLE"]) > -1;
+    }
+    isQueensideCastle() {
+      return this.flags.indexOf(FLAGS["QSIDE_CASTLE"]) > -1;
+    }
+    isBigPawn() {
+      return this.flags.indexOf(FLAGS["BIG_PAWN"]) > -1;
+    }
+  };
+  var EMPTY = -1;
+  var FLAGS = {
+    NORMAL: "n",
+    CAPTURE: "c",
+    BIG_PAWN: "b",
+    EP_CAPTURE: "e",
+    PROMOTION: "p",
+    KSIDE_CASTLE: "k",
+    QSIDE_CASTLE: "q",
+    NULL_MOVE: "-"
+  };
+  var BITS = {
+    NORMAL: 1,
+    CAPTURE: 2,
+    BIG_PAWN: 4,
+    EP_CAPTURE: 8,
+    PROMOTION: 16,
+    KSIDE_CASTLE: 32,
+    QSIDE_CASTLE: 64,
+    NULL_MOVE: 128
+  };
+  var SEVEN_TAG_ROSTER = {
+    Event: "?",
+    Site: "?",
+    Date: "????.??.??",
+    Round: "?",
+    White: "?",
+    Black: "?",
+    Result: "*"
+  };
+  var SUPLEMENTAL_TAGS = {
+    WhiteTitle: null,
+    BlackTitle: null,
+    WhiteElo: null,
+    BlackElo: null,
+    WhiteUSCF: null,
+    BlackUSCF: null,
+    WhiteNA: null,
+    BlackNA: null,
+    WhiteType: null,
+    BlackType: null,
+    EventDate: null,
+    EventSponsor: null,
+    Section: null,
+    Stage: null,
+    Board: null,
+    Opening: null,
+    Variation: null,
+    SubVariation: null,
+    ECO: null,
+    NIC: null,
+    Time: null,
+    UTCTime: null,
+    UTCDate: null,
+    TimeControl: null,
+    SetUp: null,
+    FEN: null,
+    Termination: null,
+    Annotator: null,
+    Mode: null,
+    PlyCount: null
+  };
+  var HEADER_TEMPLATE = {
+    ...SEVEN_TAG_ROSTER,
+    ...SUPLEMENTAL_TAGS
+  };
+  var Ox88 = {
+    a8: 0,
+    b8: 1,
+    c8: 2,
+    d8: 3,
+    e8: 4,
+    f8: 5,
+    g8: 6,
+    h8: 7,
+    a7: 16,
+    b7: 17,
+    c7: 18,
+    d7: 19,
+    e7: 20,
+    f7: 21,
+    g7: 22,
+    h7: 23,
+    a6: 32,
+    b6: 33,
+    c6: 34,
+    d6: 35,
+    e6: 36,
+    f6: 37,
+    g6: 38,
+    h6: 39,
+    a5: 48,
+    b5: 49,
+    c5: 50,
+    d5: 51,
+    e5: 52,
+    f5: 53,
+    g5: 54,
+    h5: 55,
+    a4: 64,
+    b4: 65,
+    c4: 66,
+    d4: 67,
+    e4: 68,
+    f4: 69,
+    g4: 70,
+    h4: 71,
+    a3: 80,
+    b3: 81,
+    c3: 82,
+    d3: 83,
+    e3: 84,
+    f3: 85,
+    g3: 86,
+    h3: 87,
+    a2: 96,
+    b2: 97,
+    c2: 98,
+    d2: 99,
+    e2: 100,
+    f2: 101,
+    g2: 102,
+    h2: 103,
+    a1: 112,
+    b1: 113,
+    c1: 114,
+    d1: 115,
+    e1: 116,
+    f1: 117,
+    g1: 118,
+    h1: 119
+  };
+  var PAWN_OFFSETS = {
+    b: [16, 32, 17, 15],
+    w: [-16, -32, -17, -15]
+  };
+  var PIECE_OFFSETS = {
+    n: [-18, -33, -31, -14, 18, 33, 31, 14],
+    b: [-17, -15, 17, 15],
+    r: [-16, 1, 16, -1],
+    q: [-17, -16, -15, 1, 17, 16, 15, -1],
+    k: [-17, -16, -15, 1, 17, 16, 15, -1]
+  };
+  var ATTACKS = [
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    24,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    24,
+    0,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    24,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    24,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    24,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    20,
+    2,
+    24,
+    2,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    53,
+    56,
+    53,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    56,
+    0,
+    56,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    53,
+    56,
+    53,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    20,
+    2,
+    24,
+    2,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    24,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    24,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    24,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    24,
+    0,
+    0,
+    0,
+    0,
+    0,
+    20,
+    0,
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    24,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    20
+  ];
+  var RAYS = [
+    17,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    16,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    15,
+    0,
+    0,
+    17,
+    0,
+    0,
+    0,
+    0,
+    0,
+    16,
+    0,
+    0,
+    0,
+    0,
+    0,
+    15,
+    0,
+    0,
+    0,
+    0,
+    17,
+    0,
+    0,
+    0,
+    0,
+    16,
+    0,
+    0,
+    0,
+    0,
+    15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    17,
+    0,
+    0,
+    0,
+    16,
+    0,
+    0,
+    0,
+    15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    17,
+    0,
+    0,
+    16,
+    0,
+    0,
+    15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    17,
+    0,
+    16,
+    0,
+    15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    17,
+    16,
+    15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -15,
+    -16,
+    -17,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -15,
+    0,
+    -16,
+    0,
+    -17,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -15,
+    0,
+    0,
+    -16,
+    0,
+    0,
+    -17,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -15,
+    0,
+    0,
+    0,
+    -16,
+    0,
+    0,
+    0,
+    -17,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -15,
+    0,
+    0,
+    0,
+    0,
+    -16,
+    0,
+    0,
+    0,
+    0,
+    -17,
+    0,
+    0,
+    0,
+    0,
+    -15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -16,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -17,
+    0,
+    0,
+    -15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -16,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -17
+  ];
+  var PIECE_MASKS = { p: 1, n: 2, b: 4, r: 8, q: 16, k: 32 };
+  var SYMBOLS = "pnbrqkPNBRQK";
+  var PROMOTIONS = [KNIGHT, BISHOP, ROOK, QUEEN];
+  var RANK_1 = 7;
+  var RANK_2 = 6;
+  var RANK_7 = 1;
+  var RANK_8 = 0;
+  var SIDES = {
+    [KING]: BITS.KSIDE_CASTLE,
+    [QUEEN]: BITS.QSIDE_CASTLE
+  };
+  var ROOKS = {
+    w: [
+      { square: Ox88.a1, flag: BITS.QSIDE_CASTLE },
+      { square: Ox88.h1, flag: BITS.KSIDE_CASTLE }
+    ],
+    b: [
+      { square: Ox88.a8, flag: BITS.QSIDE_CASTLE },
+      { square: Ox88.h8, flag: BITS.KSIDE_CASTLE }
+    ]
+  };
+  var SECOND_RANK = { b: RANK_7, w: RANK_2 };
+  var SAN_NULLMOVE = "--";
   function rank(square) {
     return square >> 4;
   }
@@ -1348,2146 +2155,1319 @@
   function strippedSan(move3) {
     return move3.replace(/=/, "").replace(/[+#]?[?!]*$/, "");
   }
-  var MASK64, rand, PIECE_KEYS, EP_KEYS, CASTLING_KEYS, SIDE_KEY, WHITE, BLACK, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, DEFAULT_POSITION, Move, EMPTY, FLAGS, BITS, SEVEN_TAG_ROSTER, SUPLEMENTAL_TAGS, HEADER_TEMPLATE, Ox88, PAWN_OFFSETS, PIECE_OFFSETS, ATTACKS, RAYS, PIECE_MASKS, SYMBOLS, PROMOTIONS, RANK_1, RANK_2, RANK_7, RANK_8, SIDES, ROOKS, SECOND_RANK, SAN_NULLMOVE, Chess;
-  var init_chess = __esm({
-    "node_modules/chess.js/dist/esm/chess.js"() {
-      peg$subclass(peg$SyntaxError, Error);
-      peg$SyntaxError.prototype.format = function(sources) {
-        var str = "Error: " + this.message;
-        if (this.location) {
-          var src = null;
-          var k;
-          for (k = 0; k < sources.length; k++) {
-            if (sources[k].source === this.location.source) {
-              src = sources[k].text.split(/\r\n|\n|\r/g);
+  var Chess = class {
+    _board = new Array(128);
+    _turn = WHITE;
+    _header = {};
+    _kings = { w: EMPTY, b: EMPTY };
+    _epSquare = -1;
+    _halfMoves = 0;
+    _moveNumber = 0;
+    _history = [];
+    _comments = {};
+    _castling = { w: 0, b: 0 };
+    _hash = 0n;
+    // tracks number of times a position has been seen for repetition checking
+    _positionCount = /* @__PURE__ */ new Map();
+    constructor(fen = DEFAULT_POSITION, { skipValidation = false } = {}) {
+      this.load(fen, { skipValidation });
+    }
+    clear({ preserveHeaders = false } = {}) {
+      this._board = new Array(128);
+      this._kings = { w: EMPTY, b: EMPTY };
+      this._turn = WHITE;
+      this._castling = { w: 0, b: 0 };
+      this._epSquare = EMPTY;
+      this._halfMoves = 0;
+      this._moveNumber = 1;
+      this._history = [];
+      this._comments = {};
+      this._header = preserveHeaders ? this._header : { ...HEADER_TEMPLATE };
+      this._hash = this._computeHash();
+      this._positionCount = /* @__PURE__ */ new Map();
+      this._header["SetUp"] = null;
+      this._header["FEN"] = null;
+    }
+    load(fen, { skipValidation = false, preserveHeaders = false } = {}) {
+      let tokens = fen.split(/\s+/);
+      if (tokens.length >= 2 && tokens.length < 6) {
+        const adjustments = ["-", "-", "0", "1"];
+        fen = tokens.concat(adjustments.slice(-(6 - tokens.length))).join(" ");
+      }
+      tokens = fen.split(/\s+/);
+      if (!skipValidation) {
+        const { ok, error } = validateFen(fen);
+        if (!ok) {
+          throw new Error(error);
+        }
+      }
+      const position = tokens[0];
+      let square = 0;
+      this.clear({ preserveHeaders });
+      for (let i = 0; i < position.length; i++) {
+        const piece = position.charAt(i);
+        if (piece === "/") {
+          square += 8;
+        } else if (isDigit(piece)) {
+          square += parseInt(piece, 10);
+        } else {
+          const color = piece < "a" ? WHITE : BLACK;
+          this._put({ type: piece.toLowerCase(), color }, algebraic(square));
+          square++;
+        }
+      }
+      this._turn = tokens[1];
+      if (tokens[2].indexOf("K") > -1) {
+        this._castling.w |= BITS.KSIDE_CASTLE;
+      }
+      if (tokens[2].indexOf("Q") > -1) {
+        this._castling.w |= BITS.QSIDE_CASTLE;
+      }
+      if (tokens[2].indexOf("k") > -1) {
+        this._castling.b |= BITS.KSIDE_CASTLE;
+      }
+      if (tokens[2].indexOf("q") > -1) {
+        this._castling.b |= BITS.QSIDE_CASTLE;
+      }
+      this._epSquare = tokens[3] === "-" ? EMPTY : Ox88[tokens[3]];
+      this._halfMoves = parseInt(tokens[4], 10);
+      this._moveNumber = parseInt(tokens[5], 10);
+      this._hash = this._computeHash();
+      this._updateSetup(fen);
+      this._incPositionCount();
+    }
+    fen({ forceEnpassantSquare = false } = {}) {
+      let empty = 0;
+      let fen = "";
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+        if (this._board[i]) {
+          if (empty > 0) {
+            fen += empty;
+            empty = 0;
+          }
+          const { color, type: piece } = this._board[i];
+          fen += color === WHITE ? piece.toUpperCase() : piece.toLowerCase();
+        } else {
+          empty++;
+        }
+        if (i + 1 & 136) {
+          if (empty > 0) {
+            fen += empty;
+          }
+          if (i !== Ox88.h1) {
+            fen += "/";
+          }
+          empty = 0;
+          i += 8;
+        }
+      }
+      let castling = "";
+      if (this._castling[WHITE] & BITS.KSIDE_CASTLE) {
+        castling += "K";
+      }
+      if (this._castling[WHITE] & BITS.QSIDE_CASTLE) {
+        castling += "Q";
+      }
+      if (this._castling[BLACK] & BITS.KSIDE_CASTLE) {
+        castling += "k";
+      }
+      if (this._castling[BLACK] & BITS.QSIDE_CASTLE) {
+        castling += "q";
+      }
+      castling = castling || "-";
+      let epSquare = "-";
+      if (this._epSquare !== EMPTY) {
+        if (forceEnpassantSquare) {
+          epSquare = algebraic(this._epSquare);
+        } else {
+          const bigPawnSquare = this._epSquare + (this._turn === WHITE ? 16 : -16);
+          const squares = [bigPawnSquare + 1, bigPawnSquare - 1];
+          for (const square of squares) {
+            if (square & 136) {
+              continue;
+            }
+            const color = this._turn;
+            if (this._board[square]?.color === color && this._board[square]?.type === PAWN) {
+              this._makeMove({
+                color,
+                from: square,
+                to: this._epSquare,
+                piece: PAWN,
+                captured: PAWN,
+                flags: BITS.EP_CAPTURE
+              });
+              const isLegal = !this._isKingAttacked(color);
+              this._undoMove();
+              if (isLegal) {
+                epSquare = algebraic(this._epSquare);
+                break;
+              }
+            }
+          }
+        }
+      }
+      return [
+        fen,
+        this._turn,
+        castling,
+        epSquare,
+        this._halfMoves,
+        this._moveNumber
+      ].join(" ");
+    }
+    _pieceKey(i) {
+      if (!this._board[i]) {
+        return 0n;
+      }
+      const { color, type } = this._board[i];
+      const colorIndex = {
+        w: 0,
+        b: 1
+      }[color];
+      const typeIndex = {
+        p: 0,
+        n: 1,
+        b: 2,
+        r: 3,
+        q: 4,
+        k: 5
+      }[type];
+      return PIECE_KEYS[colorIndex][typeIndex][i];
+    }
+    _epKey() {
+      return this._epSquare === EMPTY ? 0n : EP_KEYS[this._epSquare & 7];
+    }
+    _castlingKey() {
+      const index = this._castling.w >> 5 | this._castling.b >> 3;
+      return CASTLING_KEYS[index];
+    }
+    _computeHash() {
+      let hash2 = 0n;
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+        if (i & 136) {
+          i += 7;
+          continue;
+        }
+        if (this._board[i]) {
+          hash2 ^= this._pieceKey(i);
+        }
+      }
+      hash2 ^= this._epKey();
+      hash2 ^= this._castlingKey();
+      if (this._turn === "b") {
+        hash2 ^= SIDE_KEY;
+      }
+      return hash2;
+    }
+    /*
+     * Called when the initial board setup is changed with put() or remove().
+     * modifies the SetUp and FEN properties of the header object. If the FEN
+     * is equal to the default position, the SetUp and FEN are deleted the setup
+     * is only updated if history.length is zero, ie moves haven't been made.
+     */
+    _updateSetup(fen) {
+      if (this._history.length > 0)
+        return;
+      if (fen !== DEFAULT_POSITION) {
+        this._header["SetUp"] = "1";
+        this._header["FEN"] = fen;
+      } else {
+        this._header["SetUp"] = null;
+        this._header["FEN"] = null;
+      }
+    }
+    reset() {
+      this.load(DEFAULT_POSITION);
+    }
+    get(square) {
+      return this._board[Ox88[square]];
+    }
+    findPiece(piece) {
+      const squares = [];
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+        if (i & 136) {
+          i += 7;
+          continue;
+        }
+        if (!this._board[i] || this._board[i]?.color !== piece.color) {
+          continue;
+        }
+        if (this._board[i].color === piece.color && this._board[i].type === piece.type) {
+          squares.push(algebraic(i));
+        }
+      }
+      return squares;
+    }
+    put({ type, color }, square) {
+      if (this._put({ type, color }, square)) {
+        this._updateCastlingRights();
+        this._updateEnPassantSquare();
+        this._updateSetup(this.fen());
+        return true;
+      }
+      return false;
+    }
+    _set(sq, piece) {
+      this._hash ^= this._pieceKey(sq);
+      this._board[sq] = piece;
+      this._hash ^= this._pieceKey(sq);
+    }
+    _put({ type, color }, square) {
+      if (SYMBOLS.indexOf(type.toLowerCase()) === -1) {
+        return false;
+      }
+      if (!(square in Ox88)) {
+        return false;
+      }
+      const sq = Ox88[square];
+      if (type == KING && !(this._kings[color] == EMPTY || this._kings[color] == sq)) {
+        return false;
+      }
+      const currentPieceOnSquare = this._board[sq];
+      if (currentPieceOnSquare && currentPieceOnSquare.type === KING) {
+        this._kings[currentPieceOnSquare.color] = EMPTY;
+      }
+      this._set(sq, { type, color });
+      if (type === KING) {
+        this._kings[color] = sq;
+      }
+      return true;
+    }
+    _clear(sq) {
+      this._hash ^= this._pieceKey(sq);
+      delete this._board[sq];
+    }
+    remove(square) {
+      const piece = this.get(square);
+      this._clear(Ox88[square]);
+      if (piece && piece.type === KING) {
+        this._kings[piece.color] = EMPTY;
+      }
+      this._updateCastlingRights();
+      this._updateEnPassantSquare();
+      this._updateSetup(this.fen());
+      return piece;
+    }
+    _updateCastlingRights() {
+      this._hash ^= this._castlingKey();
+      const whiteKingInPlace = this._board[Ox88.e1]?.type === KING && this._board[Ox88.e1]?.color === WHITE;
+      const blackKingInPlace = this._board[Ox88.e8]?.type === KING && this._board[Ox88.e8]?.color === BLACK;
+      if (!whiteKingInPlace || this._board[Ox88.a1]?.type !== ROOK || this._board[Ox88.a1]?.color !== WHITE) {
+        this._castling.w &= -65;
+      }
+      if (!whiteKingInPlace || this._board[Ox88.h1]?.type !== ROOK || this._board[Ox88.h1]?.color !== WHITE) {
+        this._castling.w &= -33;
+      }
+      if (!blackKingInPlace || this._board[Ox88.a8]?.type !== ROOK || this._board[Ox88.a8]?.color !== BLACK) {
+        this._castling.b &= -65;
+      }
+      if (!blackKingInPlace || this._board[Ox88.h8]?.type !== ROOK || this._board[Ox88.h8]?.color !== BLACK) {
+        this._castling.b &= -33;
+      }
+      this._hash ^= this._castlingKey();
+    }
+    _updateEnPassantSquare() {
+      if (this._epSquare === EMPTY) {
+        return;
+      }
+      const startSquare = this._epSquare + (this._turn === WHITE ? -16 : 16);
+      const currentSquare = this._epSquare + (this._turn === WHITE ? 16 : -16);
+      const attackers = [currentSquare + 1, currentSquare - 1];
+      if (this._board[startSquare] !== null || this._board[this._epSquare] !== null || this._board[currentSquare]?.color !== swapColor(this._turn) || this._board[currentSquare]?.type !== PAWN) {
+        this._hash ^= this._epKey();
+        this._epSquare = EMPTY;
+        return;
+      }
+      const canCapture = (square) => !(square & 136) && this._board[square]?.color === this._turn && this._board[square]?.type === PAWN;
+      if (!attackers.some(canCapture)) {
+        this._hash ^= this._epKey();
+        this._epSquare = EMPTY;
+      }
+    }
+    _attacked(color, square, verbose) {
+      const attackers = [];
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+        if (i & 136) {
+          i += 7;
+          continue;
+        }
+        if (this._board[i] === void 0 || this._board[i].color !== color) {
+          continue;
+        }
+        const piece = this._board[i];
+        const difference = i - square;
+        if (difference === 0) {
+          continue;
+        }
+        const index = difference + 119;
+        if (ATTACKS[index] & PIECE_MASKS[piece.type]) {
+          if (piece.type === PAWN) {
+            if (difference > 0 && piece.color === WHITE || difference <= 0 && piece.color === BLACK) {
+              if (!verbose) {
+                return true;
+              } else {
+                attackers.push(algebraic(i));
+              }
+            }
+            continue;
+          }
+          if (piece.type === "n" || piece.type === "k") {
+            if (!verbose) {
+              return true;
+            } else {
+              attackers.push(algebraic(i));
+              continue;
+            }
+          }
+          const offset = RAYS[index];
+          let j = i + offset;
+          let blocked = false;
+          while (j !== square) {
+            if (this._board[j] != null) {
+              blocked = true;
               break;
             }
+            j += offset;
           }
-          var s = this.location.start;
-          var offset_s = this.location.source && typeof this.location.source.offset === "function" ? this.location.source.offset(s) : s;
-          var loc = this.location.source + ":" + offset_s.line + ":" + offset_s.column;
-          if (src) {
-            var e = this.location.end;
-            var filler = peg$padEnd("", offset_s.line.toString().length, " ");
-            var line = src[s.line - 1];
-            var last = s.line === e.line ? e.column : line.length + 1;
-            var hatLen = last - s.column || 1;
-            str += "\n --> " + loc + "\n" + filler + " |\n" + offset_s.line + " | " + line + "\n" + filler + " | " + peg$padEnd("", s.column - 1, " ") + peg$padEnd("", hatLen, "^");
-          } else {
-            str += "\n at " + loc;
-          }
-        }
-        return str;
-      };
-      peg$SyntaxError.buildMessage = function(expected, found) {
-        var DESCRIBE_EXPECTATION_FNS = {
-          literal: function(expectation) {
-            return '"' + literalEscape(expectation.text) + '"';
-          },
-          class: function(expectation) {
-            var escapedParts = expectation.parts.map(function(part) {
-              return Array.isArray(part) ? classEscape(part[0]) + "-" + classEscape(part[1]) : classEscape(part);
-            });
-            return "[" + (expectation.inverted ? "^" : "") + escapedParts.join("") + "]";
-          },
-          any: function() {
-            return "any character";
-          },
-          end: function() {
-            return "end of input";
-          },
-          other: function(expectation) {
-            return expectation.description;
-          }
-        };
-        function hex(ch) {
-          return ch.charCodeAt(0).toString(16).toUpperCase();
-        }
-        function literalEscape(s) {
-          return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\0/g, "\\0").replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/[\x00-\x0F]/g, function(ch) {
-            return "\\x0" + hex(ch);
-          }).replace(/[\x10-\x1F\x7F-\x9F]/g, function(ch) {
-            return "\\x" + hex(ch);
-          });
-        }
-        function classEscape(s) {
-          return s.replace(/\\/g, "\\\\").replace(/\]/g, "\\]").replace(/\^/g, "\\^").replace(/-/g, "\\-").replace(/\0/g, "\\0").replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/[\x00-\x0F]/g, function(ch) {
-            return "\\x0" + hex(ch);
-          }).replace(/[\x10-\x1F\x7F-\x9F]/g, function(ch) {
-            return "\\x" + hex(ch);
-          });
-        }
-        function describeExpectation(expectation) {
-          return DESCRIBE_EXPECTATION_FNS[expectation.type](expectation);
-        }
-        function describeExpected(expected2) {
-          var descriptions = expected2.map(describeExpectation);
-          var i, j;
-          descriptions.sort();
-          if (descriptions.length > 0) {
-            for (i = 1, j = 1; i < descriptions.length; i++) {
-              if (descriptions[i - 1] !== descriptions[i]) {
-                descriptions[j] = descriptions[i];
-                j++;
-              }
-            }
-            descriptions.length = j;
-          }
-          switch (descriptions.length) {
-            case 1:
-              return descriptions[0];
-            case 2:
-              return descriptions[0] + " or " + descriptions[1];
-            default:
-              return descriptions.slice(0, -1).join(", ") + ", or " + descriptions[descriptions.length - 1];
-          }
-        }
-        function describeFound(found2) {
-          return found2 ? '"' + literalEscape(found2) + '"' : "end of input";
-        }
-        return "Expected " + describeExpected(expected) + " but " + describeFound(found) + " found.";
-      };
-      MASK64 = 0xffffffffffffffffn;
-      rand = xoroshiro128(0xa187eb39cdcaed8f31c4b365b102e01en);
-      PIECE_KEYS = Array.from({ length: 2 }, () => Array.from({ length: 6 }, () => Array.from({ length: 128 }, () => rand())));
-      EP_KEYS = Array.from({ length: 8 }, () => rand());
-      CASTLING_KEYS = Array.from({ length: 16 }, () => rand());
-      SIDE_KEY = rand();
-      WHITE = "w";
-      BLACK = "b";
-      PAWN = "p";
-      KNIGHT = "n";
-      BISHOP = "b";
-      ROOK = "r";
-      QUEEN = "q";
-      KING = "k";
-      DEFAULT_POSITION = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-      Move = class {
-        color;
-        from;
-        to;
-        piece;
-        captured;
-        promotion;
-        /**
-         * @deprecated This field is deprecated and will be removed in version 2.0.0.
-         * Please use move descriptor functions instead: `isCapture`, `isPromotion`,
-         * `isEnPassant`, `isKingsideCastle`, `isQueensideCastle`, `isCastle`, and
-         * `isBigPawn`
-         */
-        flags;
-        san;
-        lan;
-        before;
-        after;
-        constructor(chess, internal) {
-          const { color, piece, from, to, flags, captured, promotion } = internal;
-          const fromAlgebraic = algebraic(from);
-          const toAlgebraic = algebraic(to);
-          this.color = color;
-          this.piece = piece;
-          this.from = fromAlgebraic;
-          this.to = toAlgebraic;
-          this.san = chess["_moveToSan"](internal, chess["_moves"]({ legal: true }));
-          this.lan = fromAlgebraic + toAlgebraic;
-          this.before = chess.fen();
-          chess["_makeMove"](internal);
-          this.after = chess.fen();
-          chess["_undoMove"]();
-          this.flags = "";
-          for (const flag in BITS) {
-            if (BITS[flag] & flags) {
-              this.flags += FLAGS[flag];
-            }
-          }
-          if (captured) {
-            this.captured = captured;
-          }
-          if (promotion) {
-            this.promotion = promotion;
-            this.lan += promotion;
-          }
-        }
-        isCapture() {
-          return this.flags.indexOf(FLAGS["CAPTURE"]) > -1;
-        }
-        isPromotion() {
-          return this.flags.indexOf(FLAGS["PROMOTION"]) > -1;
-        }
-        isEnPassant() {
-          return this.flags.indexOf(FLAGS["EP_CAPTURE"]) > -1;
-        }
-        isKingsideCastle() {
-          return this.flags.indexOf(FLAGS["KSIDE_CASTLE"]) > -1;
-        }
-        isQueensideCastle() {
-          return this.flags.indexOf(FLAGS["QSIDE_CASTLE"]) > -1;
-        }
-        isBigPawn() {
-          return this.flags.indexOf(FLAGS["BIG_PAWN"]) > -1;
-        }
-      };
-      EMPTY = -1;
-      FLAGS = {
-        NORMAL: "n",
-        CAPTURE: "c",
-        BIG_PAWN: "b",
-        EP_CAPTURE: "e",
-        PROMOTION: "p",
-        KSIDE_CASTLE: "k",
-        QSIDE_CASTLE: "q",
-        NULL_MOVE: "-"
-      };
-      BITS = {
-        NORMAL: 1,
-        CAPTURE: 2,
-        BIG_PAWN: 4,
-        EP_CAPTURE: 8,
-        PROMOTION: 16,
-        KSIDE_CASTLE: 32,
-        QSIDE_CASTLE: 64,
-        NULL_MOVE: 128
-      };
-      SEVEN_TAG_ROSTER = {
-        Event: "?",
-        Site: "?",
-        Date: "????.??.??",
-        Round: "?",
-        White: "?",
-        Black: "?",
-        Result: "*"
-      };
-      SUPLEMENTAL_TAGS = {
-        WhiteTitle: null,
-        BlackTitle: null,
-        WhiteElo: null,
-        BlackElo: null,
-        WhiteUSCF: null,
-        BlackUSCF: null,
-        WhiteNA: null,
-        BlackNA: null,
-        WhiteType: null,
-        BlackType: null,
-        EventDate: null,
-        EventSponsor: null,
-        Section: null,
-        Stage: null,
-        Board: null,
-        Opening: null,
-        Variation: null,
-        SubVariation: null,
-        ECO: null,
-        NIC: null,
-        Time: null,
-        UTCTime: null,
-        UTCDate: null,
-        TimeControl: null,
-        SetUp: null,
-        FEN: null,
-        Termination: null,
-        Annotator: null,
-        Mode: null,
-        PlyCount: null
-      };
-      HEADER_TEMPLATE = {
-        ...SEVEN_TAG_ROSTER,
-        ...SUPLEMENTAL_TAGS
-      };
-      Ox88 = {
-        a8: 0,
-        b8: 1,
-        c8: 2,
-        d8: 3,
-        e8: 4,
-        f8: 5,
-        g8: 6,
-        h8: 7,
-        a7: 16,
-        b7: 17,
-        c7: 18,
-        d7: 19,
-        e7: 20,
-        f7: 21,
-        g7: 22,
-        h7: 23,
-        a6: 32,
-        b6: 33,
-        c6: 34,
-        d6: 35,
-        e6: 36,
-        f6: 37,
-        g6: 38,
-        h6: 39,
-        a5: 48,
-        b5: 49,
-        c5: 50,
-        d5: 51,
-        e5: 52,
-        f5: 53,
-        g5: 54,
-        h5: 55,
-        a4: 64,
-        b4: 65,
-        c4: 66,
-        d4: 67,
-        e4: 68,
-        f4: 69,
-        g4: 70,
-        h4: 71,
-        a3: 80,
-        b3: 81,
-        c3: 82,
-        d3: 83,
-        e3: 84,
-        f3: 85,
-        g3: 86,
-        h3: 87,
-        a2: 96,
-        b2: 97,
-        c2: 98,
-        d2: 99,
-        e2: 100,
-        f2: 101,
-        g2: 102,
-        h2: 103,
-        a1: 112,
-        b1: 113,
-        c1: 114,
-        d1: 115,
-        e1: 116,
-        f1: 117,
-        g1: 118,
-        h1: 119
-      };
-      PAWN_OFFSETS = {
-        b: [16, 32, 17, 15],
-        w: [-16, -32, -17, -15]
-      };
-      PIECE_OFFSETS = {
-        n: [-18, -33, -31, -14, 18, 33, 31, 14],
-        b: [-17, -15, 17, 15],
-        r: [-16, 1, 16, -1],
-        q: [-17, -16, -15, 1, 17, 16, 15, -1],
-        k: [-17, -16, -15, 1, 17, 16, 15, -1]
-      };
-      ATTACKS = [
-        20,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        24,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        0,
-        24,
-        0,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        24,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        24,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        24,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        20,
-        2,
-        24,
-        2,
-        20,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        53,
-        56,
-        53,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        24,
-        24,
-        24,
-        24,
-        24,
-        24,
-        56,
-        0,
-        56,
-        24,
-        24,
-        24,
-        24,
-        24,
-        24,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        53,
-        56,
-        53,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        20,
-        2,
-        24,
-        2,
-        20,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        24,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        24,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        24,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        0,
-        24,
-        0,
-        0,
-        0,
-        0,
-        0,
-        20,
-        0,
-        0,
-        20,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        24,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        20
-      ];
-      RAYS = [
-        17,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        16,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        15,
-        0,
-        0,
-        17,
-        0,
-        0,
-        0,
-        0,
-        0,
-        16,
-        0,
-        0,
-        0,
-        0,
-        0,
-        15,
-        0,
-        0,
-        0,
-        0,
-        17,
-        0,
-        0,
-        0,
-        0,
-        16,
-        0,
-        0,
-        0,
-        0,
-        15,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        17,
-        0,
-        0,
-        0,
-        16,
-        0,
-        0,
-        0,
-        15,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        17,
-        0,
-        0,
-        16,
-        0,
-        0,
-        15,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        17,
-        0,
-        16,
-        0,
-        15,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        17,
-        16,
-        15,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        0,
-        -1,
-        -1,
-        -1,
-        -1,
-        -1,
-        -1,
-        -1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        -15,
-        -16,
-        -17,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        -15,
-        0,
-        -16,
-        0,
-        -17,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        -15,
-        0,
-        0,
-        -16,
-        0,
-        0,
-        -17,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        -15,
-        0,
-        0,
-        0,
-        -16,
-        0,
-        0,
-        0,
-        -17,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        -15,
-        0,
-        0,
-        0,
-        0,
-        -16,
-        0,
-        0,
-        0,
-        0,
-        -17,
-        0,
-        0,
-        0,
-        0,
-        -15,
-        0,
-        0,
-        0,
-        0,
-        0,
-        -16,
-        0,
-        0,
-        0,
-        0,
-        0,
-        -17,
-        0,
-        0,
-        -15,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        -16,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        -17
-      ];
-      PIECE_MASKS = { p: 1, n: 2, b: 4, r: 8, q: 16, k: 32 };
-      SYMBOLS = "pnbrqkPNBRQK";
-      PROMOTIONS = [KNIGHT, BISHOP, ROOK, QUEEN];
-      RANK_1 = 7;
-      RANK_2 = 6;
-      RANK_7 = 1;
-      RANK_8 = 0;
-      SIDES = {
-        [KING]: BITS.KSIDE_CASTLE,
-        [QUEEN]: BITS.QSIDE_CASTLE
-      };
-      ROOKS = {
-        w: [
-          { square: Ox88.a1, flag: BITS.QSIDE_CASTLE },
-          { square: Ox88.h1, flag: BITS.KSIDE_CASTLE }
-        ],
-        b: [
-          { square: Ox88.a8, flag: BITS.QSIDE_CASTLE },
-          { square: Ox88.h8, flag: BITS.KSIDE_CASTLE }
-        ]
-      };
-      SECOND_RANK = { b: RANK_7, w: RANK_2 };
-      SAN_NULLMOVE = "--";
-      Chess = class {
-        _board = new Array(128);
-        _turn = WHITE;
-        _header = {};
-        _kings = { w: EMPTY, b: EMPTY };
-        _epSquare = -1;
-        _halfMoves = 0;
-        _moveNumber = 0;
-        _history = [];
-        _comments = {};
-        _castling = { w: 0, b: 0 };
-        _hash = 0n;
-        // tracks number of times a position has been seen for repetition checking
-        _positionCount = /* @__PURE__ */ new Map();
-        constructor(fen = DEFAULT_POSITION, { skipValidation = false } = {}) {
-          this.load(fen, { skipValidation });
-        }
-        clear({ preserveHeaders = false } = {}) {
-          this._board = new Array(128);
-          this._kings = { w: EMPTY, b: EMPTY };
-          this._turn = WHITE;
-          this._castling = { w: 0, b: 0 };
-          this._epSquare = EMPTY;
-          this._halfMoves = 0;
-          this._moveNumber = 1;
-          this._history = [];
-          this._comments = {};
-          this._header = preserveHeaders ? this._header : { ...HEADER_TEMPLATE };
-          this._hash = this._computeHash();
-          this._positionCount = /* @__PURE__ */ new Map();
-          this._header["SetUp"] = null;
-          this._header["FEN"] = null;
-        }
-        load(fen, { skipValidation = false, preserveHeaders = false } = {}) {
-          let tokens = fen.split(/\s+/);
-          if (tokens.length >= 2 && tokens.length < 6) {
-            const adjustments = ["-", "-", "0", "1"];
-            fen = tokens.concat(adjustments.slice(-(6 - tokens.length))).join(" ");
-          }
-          tokens = fen.split(/\s+/);
-          if (!skipValidation) {
-            const { ok, error } = validateFen(fen);
-            if (!ok) {
-              throw new Error(error);
-            }
-          }
-          const position = tokens[0];
-          let square = 0;
-          this.clear({ preserveHeaders });
-          for (let i = 0; i < position.length; i++) {
-            const piece = position.charAt(i);
-            if (piece === "/") {
-              square += 8;
-            } else if (isDigit(piece)) {
-              square += parseInt(piece, 10);
+          if (!blocked) {
+            if (!verbose) {
+              return true;
             } else {
-              const color = piece < "a" ? WHITE : BLACK;
-              this._put({ type: piece.toLowerCase(), color }, algebraic(square));
-              square++;
-            }
-          }
-          this._turn = tokens[1];
-          if (tokens[2].indexOf("K") > -1) {
-            this._castling.w |= BITS.KSIDE_CASTLE;
-          }
-          if (tokens[2].indexOf("Q") > -1) {
-            this._castling.w |= BITS.QSIDE_CASTLE;
-          }
-          if (tokens[2].indexOf("k") > -1) {
-            this._castling.b |= BITS.KSIDE_CASTLE;
-          }
-          if (tokens[2].indexOf("q") > -1) {
-            this._castling.b |= BITS.QSIDE_CASTLE;
-          }
-          this._epSquare = tokens[3] === "-" ? EMPTY : Ox88[tokens[3]];
-          this._halfMoves = parseInt(tokens[4], 10);
-          this._moveNumber = parseInt(tokens[5], 10);
-          this._hash = this._computeHash();
-          this._updateSetup(fen);
-          this._incPositionCount();
-        }
-        fen({ forceEnpassantSquare = false } = {}) {
-          let empty = 0;
-          let fen = "";
-          for (let i = Ox88.a8; i <= Ox88.h1; i++) {
-            if (this._board[i]) {
-              if (empty > 0) {
-                fen += empty;
-                empty = 0;
-              }
-              const { color, type: piece } = this._board[i];
-              fen += color === WHITE ? piece.toUpperCase() : piece.toLowerCase();
-            } else {
-              empty++;
-            }
-            if (i + 1 & 136) {
-              if (empty > 0) {
-                fen += empty;
-              }
-              if (i !== Ox88.h1) {
-                fen += "/";
-              }
-              empty = 0;
-              i += 8;
-            }
-          }
-          let castling = "";
-          if (this._castling[WHITE] & BITS.KSIDE_CASTLE) {
-            castling += "K";
-          }
-          if (this._castling[WHITE] & BITS.QSIDE_CASTLE) {
-            castling += "Q";
-          }
-          if (this._castling[BLACK] & BITS.KSIDE_CASTLE) {
-            castling += "k";
-          }
-          if (this._castling[BLACK] & BITS.QSIDE_CASTLE) {
-            castling += "q";
-          }
-          castling = castling || "-";
-          let epSquare = "-";
-          if (this._epSquare !== EMPTY) {
-            if (forceEnpassantSquare) {
-              epSquare = algebraic(this._epSquare);
-            } else {
-              const bigPawnSquare = this._epSquare + (this._turn === WHITE ? 16 : -16);
-              const squares = [bigPawnSquare + 1, bigPawnSquare - 1];
-              for (const square of squares) {
-                if (square & 136) {
-                  continue;
-                }
-                const color = this._turn;
-                if (this._board[square]?.color === color && this._board[square]?.type === PAWN) {
-                  this._makeMove({
-                    color,
-                    from: square,
-                    to: this._epSquare,
-                    piece: PAWN,
-                    captured: PAWN,
-                    flags: BITS.EP_CAPTURE
-                  });
-                  const isLegal = !this._isKingAttacked(color);
-                  this._undoMove();
-                  if (isLegal) {
-                    epSquare = algebraic(this._epSquare);
-                    break;
-                  }
-                }
-              }
-            }
-          }
-          return [
-            fen,
-            this._turn,
-            castling,
-            epSquare,
-            this._halfMoves,
-            this._moveNumber
-          ].join(" ");
-        }
-        _pieceKey(i) {
-          if (!this._board[i]) {
-            return 0n;
-          }
-          const { color, type } = this._board[i];
-          const colorIndex = {
-            w: 0,
-            b: 1
-          }[color];
-          const typeIndex = {
-            p: 0,
-            n: 1,
-            b: 2,
-            r: 3,
-            q: 4,
-            k: 5
-          }[type];
-          return PIECE_KEYS[colorIndex][typeIndex][i];
-        }
-        _epKey() {
-          return this._epSquare === EMPTY ? 0n : EP_KEYS[this._epSquare & 7];
-        }
-        _castlingKey() {
-          const index = this._castling.w >> 5 | this._castling.b >> 3;
-          return CASTLING_KEYS[index];
-        }
-        _computeHash() {
-          let hash2 = 0n;
-          for (let i = Ox88.a8; i <= Ox88.h1; i++) {
-            if (i & 136) {
-              i += 7;
+              attackers.push(algebraic(i));
               continue;
             }
-            if (this._board[i]) {
-              hash2 ^= this._pieceKey(i);
-            }
-          }
-          hash2 ^= this._epKey();
-          hash2 ^= this._castlingKey();
-          if (this._turn === "b") {
-            hash2 ^= SIDE_KEY;
-          }
-          return hash2;
-        }
-        /*
-         * Called when the initial board setup is changed with put() or remove().
-         * modifies the SetUp and FEN properties of the header object. If the FEN
-         * is equal to the default position, the SetUp and FEN are deleted the setup
-         * is only updated if history.length is zero, ie moves haven't been made.
-         */
-        _updateSetup(fen) {
-          if (this._history.length > 0)
-            return;
-          if (fen !== DEFAULT_POSITION) {
-            this._header["SetUp"] = "1";
-            this._header["FEN"] = fen;
-          } else {
-            this._header["SetUp"] = null;
-            this._header["FEN"] = null;
           }
         }
-        reset() {
-          this.load(DEFAULT_POSITION);
+      }
+      if (verbose) {
+        return attackers;
+      } else {
+        return false;
+      }
+    }
+    attackers(square, attackedBy) {
+      if (!attackedBy) {
+        return this._attacked(this._turn, Ox88[square], true);
+      } else {
+        return this._attacked(attackedBy, Ox88[square], true);
+      }
+    }
+    _isKingAttacked(color) {
+      const square = this._kings[color];
+      return square === -1 ? false : this._attacked(swapColor(color), square);
+    }
+    hash() {
+      return this._hash.toString(16);
+    }
+    isAttacked(square, attackedBy) {
+      return this._attacked(attackedBy, Ox88[square]);
+    }
+    isCheck() {
+      return this._isKingAttacked(this._turn);
+    }
+    inCheck() {
+      return this.isCheck();
+    }
+    isCheckmate() {
+      return this.isCheck() && this._moves().length === 0;
+    }
+    isStalemate() {
+      return !this.isCheck() && this._moves().length === 0;
+    }
+    isInsufficientMaterial() {
+      const pieces = {
+        b: 0,
+        n: 0,
+        r: 0,
+        q: 0,
+        k: 0,
+        p: 0
+      };
+      const bishops = [];
+      let numPieces = 0;
+      let squareColor = 0;
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+        squareColor = (squareColor + 1) % 2;
+        if (i & 136) {
+          i += 7;
+          continue;
         }
-        get(square) {
-          return this._board[Ox88[square]];
+        const piece = this._board[i];
+        if (piece) {
+          pieces[piece.type] = piece.type in pieces ? pieces[piece.type] + 1 : 1;
+          if (piece.type === BISHOP) {
+            bishops.push(squareColor);
+          }
+          numPieces++;
         }
-        findPiece(piece) {
-          const squares = [];
-          for (let i = Ox88.a8; i <= Ox88.h1; i++) {
-            if (i & 136) {
-              i += 7;
-              continue;
-            }
-            if (!this._board[i] || this._board[i]?.color !== piece.color) {
-              continue;
-            }
-            if (this._board[i].color === piece.color && this._board[i].type === piece.type) {
-              squares.push(algebraic(i));
-            }
-          }
-          return squares;
+      }
+      if (numPieces === 2) {
+        return true;
+      } else if (
+        // k vs. kn .... or .... k vs. kb
+        numPieces === 3 && (pieces[BISHOP] === 1 || pieces[KNIGHT] === 1)
+      ) {
+        return true;
+      } else if (numPieces === pieces[BISHOP] + 2) {
+        let sum = 0;
+        const len = bishops.length;
+        for (let i = 0; i < len; i++) {
+          sum += bishops[i];
         }
-        put({ type, color }, square) {
-          if (this._put({ type, color }, square)) {
-            this._updateCastlingRights();
-            this._updateEnPassantSquare();
-            this._updateSetup(this.fen());
-            return true;
-          }
-          return false;
-        }
-        _set(sq, piece) {
-          this._hash ^= this._pieceKey(sq);
-          this._board[sq] = piece;
-          this._hash ^= this._pieceKey(sq);
-        }
-        _put({ type, color }, square) {
-          if (SYMBOLS.indexOf(type.toLowerCase()) === -1) {
-            return false;
-          }
-          if (!(square in Ox88)) {
-            return false;
-          }
-          const sq = Ox88[square];
-          if (type == KING && !(this._kings[color] == EMPTY || this._kings[color] == sq)) {
-            return false;
-          }
-          const currentPieceOnSquare = this._board[sq];
-          if (currentPieceOnSquare && currentPieceOnSquare.type === KING) {
-            this._kings[currentPieceOnSquare.color] = EMPTY;
-          }
-          this._set(sq, { type, color });
-          if (type === KING) {
-            this._kings[color] = sq;
-          }
+        if (sum === 0 || sum === len) {
           return true;
         }
-        _clear(sq) {
-          this._hash ^= this._pieceKey(sq);
-          delete this._board[sq];
+      }
+      return false;
+    }
+    isThreefoldRepetition() {
+      return this._getPositionCount(this._hash) >= 3;
+    }
+    isDrawByFiftyMoves() {
+      return this._halfMoves >= 100;
+    }
+    isDraw() {
+      return this.isDrawByFiftyMoves() || this.isStalemate() || this.isInsufficientMaterial() || this.isThreefoldRepetition();
+    }
+    isGameOver() {
+      return this.isCheckmate() || this.isDraw();
+    }
+    moves({ verbose = false, square = void 0, piece = void 0 } = {}) {
+      const moves = this._moves({ square, piece });
+      if (verbose) {
+        return moves.map((move3) => new Move(this, move3));
+      } else {
+        return moves.map((move3) => this._moveToSan(move3, moves));
+      }
+    }
+    _moves({ legal = true, piece = void 0, square = void 0 } = {}) {
+      const forSquare = square ? square.toLowerCase() : void 0;
+      const forPiece = piece?.toLowerCase();
+      const moves = [];
+      const us = this._turn;
+      const them = swapColor(us);
+      let firstSquare = Ox88.a8;
+      let lastSquare = Ox88.h1;
+      let singleSquare = false;
+      if (forSquare) {
+        if (!(forSquare in Ox88)) {
+          return [];
+        } else {
+          firstSquare = lastSquare = Ox88[forSquare];
+          singleSquare = true;
         }
-        remove(square) {
-          const piece = this.get(square);
-          this._clear(Ox88[square]);
-          if (piece && piece.type === KING) {
-            this._kings[piece.color] = EMPTY;
-          }
-          this._updateCastlingRights();
-          this._updateEnPassantSquare();
-          this._updateSetup(this.fen());
-          return piece;
+      }
+      for (let from = firstSquare; from <= lastSquare; from++) {
+        if (from & 136) {
+          from += 7;
+          continue;
         }
-        _updateCastlingRights() {
-          this._hash ^= this._castlingKey();
-          const whiteKingInPlace = this._board[Ox88.e1]?.type === KING && this._board[Ox88.e1]?.color === WHITE;
-          const blackKingInPlace = this._board[Ox88.e8]?.type === KING && this._board[Ox88.e8]?.color === BLACK;
-          if (!whiteKingInPlace || this._board[Ox88.a1]?.type !== ROOK || this._board[Ox88.a1]?.color !== WHITE) {
-            this._castling.w &= -65;
-          }
-          if (!whiteKingInPlace || this._board[Ox88.h1]?.type !== ROOK || this._board[Ox88.h1]?.color !== WHITE) {
-            this._castling.w &= -33;
-          }
-          if (!blackKingInPlace || this._board[Ox88.a8]?.type !== ROOK || this._board[Ox88.a8]?.color !== BLACK) {
-            this._castling.b &= -65;
-          }
-          if (!blackKingInPlace || this._board[Ox88.h8]?.type !== ROOK || this._board[Ox88.h8]?.color !== BLACK) {
-            this._castling.b &= -33;
-          }
-          this._hash ^= this._castlingKey();
+        if (!this._board[from] || this._board[from].color === them) {
+          continue;
         }
-        _updateEnPassantSquare() {
-          if (this._epSquare === EMPTY) {
-            return;
+        const { type } = this._board[from];
+        let to;
+        if (type === PAWN) {
+          if (forPiece && forPiece !== type)
+            continue;
+          to = from + PAWN_OFFSETS[us][0];
+          if (!this._board[to]) {
+            addMove(moves, us, from, to, PAWN);
+            to = from + PAWN_OFFSETS[us][1];
+            if (SECOND_RANK[us] === rank(from) && !this._board[to]) {
+              addMove(moves, us, from, to, PAWN, void 0, BITS.BIG_PAWN);
+            }
           }
-          const startSquare = this._epSquare + (this._turn === WHITE ? -16 : 16);
-          const currentSquare = this._epSquare + (this._turn === WHITE ? 16 : -16);
-          const attackers = [currentSquare + 1, currentSquare - 1];
-          if (this._board[startSquare] !== null || this._board[this._epSquare] !== null || this._board[currentSquare]?.color !== swapColor(this._turn) || this._board[currentSquare]?.type !== PAWN) {
-            this._hash ^= this._epKey();
-            this._epSquare = EMPTY;
-            return;
-          }
-          const canCapture = (square) => !(square & 136) && this._board[square]?.color === this._turn && this._board[square]?.type === PAWN;
-          if (!attackers.some(canCapture)) {
-            this._hash ^= this._epKey();
-            this._epSquare = EMPTY;
-          }
-        }
-        _attacked(color, square, verbose) {
-          const attackers = [];
-          for (let i = Ox88.a8; i <= Ox88.h1; i++) {
-            if (i & 136) {
-              i += 7;
+          for (let j = 2; j < 4; j++) {
+            to = from + PAWN_OFFSETS[us][j];
+            if (to & 136)
               continue;
-            }
-            if (this._board[i] === void 0 || this._board[i].color !== color) {
-              continue;
-            }
-            const piece = this._board[i];
-            const difference = i - square;
-            if (difference === 0) {
-              continue;
-            }
-            const index = difference + 119;
-            if (ATTACKS[index] & PIECE_MASKS[piece.type]) {
-              if (piece.type === PAWN) {
-                if (difference > 0 && piece.color === WHITE || difference <= 0 && piece.color === BLACK) {
-                  if (!verbose) {
-                    return true;
-                  } else {
-                    attackers.push(algebraic(i));
-                  }
-                }
-                continue;
-              }
-              if (piece.type === "n" || piece.type === "k") {
-                if (!verbose) {
-                  return true;
-                } else {
-                  attackers.push(algebraic(i));
-                  continue;
-                }
-              }
-              const offset = RAYS[index];
-              let j = i + offset;
-              let blocked = false;
-              while (j !== square) {
-                if (this._board[j] != null) {
-                  blocked = true;
-                  break;
-                }
-                j += offset;
-              }
-              if (!blocked) {
-                if (!verbose) {
-                  return true;
-                } else {
-                  attackers.push(algebraic(i));
-                  continue;
-                }
-              }
+            if (this._board[to]?.color === them) {
+              addMove(moves, us, from, to, PAWN, this._board[to].type, BITS.CAPTURE);
+            } else if (to === this._epSquare) {
+              addMove(moves, us, from, to, PAWN, PAWN, BITS.EP_CAPTURE);
             }
           }
-          if (verbose) {
-            return attackers;
-          } else {
-            return false;
-          }
-        }
-        attackers(square, attackedBy) {
-          if (!attackedBy) {
-            return this._attacked(this._turn, Ox88[square], true);
-          } else {
-            return this._attacked(attackedBy, Ox88[square], true);
-          }
-        }
-        _isKingAttacked(color) {
-          const square = this._kings[color];
-          return square === -1 ? false : this._attacked(swapColor(color), square);
-        }
-        hash() {
-          return this._hash.toString(16);
-        }
-        isAttacked(square, attackedBy) {
-          return this._attacked(attackedBy, Ox88[square]);
-        }
-        isCheck() {
-          return this._isKingAttacked(this._turn);
-        }
-        inCheck() {
-          return this.isCheck();
-        }
-        isCheckmate() {
-          return this.isCheck() && this._moves().length === 0;
-        }
-        isStalemate() {
-          return !this.isCheck() && this._moves().length === 0;
-        }
-        isInsufficientMaterial() {
-          const pieces = {
-            b: 0,
-            n: 0,
-            r: 0,
-            q: 0,
-            k: 0,
-            p: 0
-          };
-          const bishops = [];
-          let numPieces = 0;
-          let squareColor = 0;
-          for (let i = Ox88.a8; i <= Ox88.h1; i++) {
-            squareColor = (squareColor + 1) % 2;
-            if (i & 136) {
-              i += 7;
-              continue;
-            }
-            const piece = this._board[i];
-            if (piece) {
-              pieces[piece.type] = piece.type in pieces ? pieces[piece.type] + 1 : 1;
-              if (piece.type === BISHOP) {
-                bishops.push(squareColor);
-              }
-              numPieces++;
-            }
-          }
-          if (numPieces === 2) {
-            return true;
-          } else if (
-            // k vs. kn .... or .... k vs. kb
-            numPieces === 3 && (pieces[BISHOP] === 1 || pieces[KNIGHT] === 1)
-          ) {
-            return true;
-          } else if (numPieces === pieces[BISHOP] + 2) {
-            let sum = 0;
-            const len = bishops.length;
-            for (let i = 0; i < len; i++) {
-              sum += bishops[i];
-            }
-            if (sum === 0 || sum === len) {
-              return true;
-            }
-          }
-          return false;
-        }
-        isThreefoldRepetition() {
-          return this._getPositionCount(this._hash) >= 3;
-        }
-        isDrawByFiftyMoves() {
-          return this._halfMoves >= 100;
-        }
-        isDraw() {
-          return this.isDrawByFiftyMoves() || this.isStalemate() || this.isInsufficientMaterial() || this.isThreefoldRepetition();
-        }
-        isGameOver() {
-          return this.isCheckmate() || this.isDraw();
-        }
-        moves({ verbose = false, square = void 0, piece = void 0 } = {}) {
-          const moves = this._moves({ square, piece });
-          if (verbose) {
-            return moves.map((move3) => new Move(this, move3));
-          } else {
-            return moves.map((move3) => this._moveToSan(move3, moves));
-          }
-        }
-        _moves({ legal = true, piece = void 0, square = void 0 } = {}) {
-          const forSquare = square ? square.toLowerCase() : void 0;
-          const forPiece = piece?.toLowerCase();
-          const moves = [];
-          const us = this._turn;
-          const them = swapColor(us);
-          let firstSquare = Ox88.a8;
-          let lastSquare = Ox88.h1;
-          let singleSquare = false;
-          if (forSquare) {
-            if (!(forSquare in Ox88)) {
-              return [];
-            } else {
-              firstSquare = lastSquare = Ox88[forSquare];
-              singleSquare = true;
-            }
-          }
-          for (let from = firstSquare; from <= lastSquare; from++) {
-            if (from & 136) {
-              from += 7;
-              continue;
-            }
-            if (!this._board[from] || this._board[from].color === them) {
-              continue;
-            }
-            const { type } = this._board[from];
-            let to;
-            if (type === PAWN) {
-              if (forPiece && forPiece !== type)
-                continue;
-              to = from + PAWN_OFFSETS[us][0];
+        } else {
+          if (forPiece && forPiece !== type)
+            continue;
+          for (let j = 0, len = PIECE_OFFSETS[type].length; j < len; j++) {
+            const offset = PIECE_OFFSETS[type][j];
+            to = from;
+            while (true) {
+              to += offset;
+              if (to & 136)
+                break;
               if (!this._board[to]) {
-                addMove(moves, us, from, to, PAWN);
-                to = from + PAWN_OFFSETS[us][1];
-                if (SECOND_RANK[us] === rank(from) && !this._board[to]) {
-                  addMove(moves, us, from, to, PAWN, void 0, BITS.BIG_PAWN);
-                }
-              }
-              for (let j = 2; j < 4; j++) {
-                to = from + PAWN_OFFSETS[us][j];
-                if (to & 136)
-                  continue;
-                if (this._board[to]?.color === them) {
-                  addMove(moves, us, from, to, PAWN, this._board[to].type, BITS.CAPTURE);
-                } else if (to === this._epSquare) {
-                  addMove(moves, us, from, to, PAWN, PAWN, BITS.EP_CAPTURE);
-                }
-              }
-            } else {
-              if (forPiece && forPiece !== type)
-                continue;
-              for (let j = 0, len = PIECE_OFFSETS[type].length; j < len; j++) {
-                const offset = PIECE_OFFSETS[type][j];
-                to = from;
-                while (true) {
-                  to += offset;
-                  if (to & 136)
-                    break;
-                  if (!this._board[to]) {
-                    addMove(moves, us, from, to, type);
-                  } else {
-                    if (this._board[to].color === us)
-                      break;
-                    addMove(moves, us, from, to, type, this._board[to].type, BITS.CAPTURE);
-                    break;
-                  }
-                  if (type === KNIGHT || type === KING)
-                    break;
-                }
-              }
-            }
-          }
-          if (forPiece === void 0 || forPiece === KING) {
-            if (!singleSquare || lastSquare === this._kings[us]) {
-              if (this._castling[us] & BITS.KSIDE_CASTLE) {
-                const castlingFrom = this._kings[us];
-                const castlingTo = castlingFrom + 2;
-                if (!this._board[castlingFrom + 1] && !this._board[castlingTo] && !this._attacked(them, this._kings[us]) && !this._attacked(them, castlingFrom + 1) && !this._attacked(them, castlingTo)) {
-                  addMove(moves, us, this._kings[us], castlingTo, KING, void 0, BITS.KSIDE_CASTLE);
-                }
-              }
-              if (this._castling[us] & BITS.QSIDE_CASTLE) {
-                const castlingFrom = this._kings[us];
-                const castlingTo = castlingFrom - 2;
-                if (!this._board[castlingFrom - 1] && !this._board[castlingFrom - 2] && !this._board[castlingFrom - 3] && !this._attacked(them, this._kings[us]) && !this._attacked(them, castlingFrom - 1) && !this._attacked(them, castlingTo)) {
-                  addMove(moves, us, this._kings[us], castlingTo, KING, void 0, BITS.QSIDE_CASTLE);
-                }
-              }
-            }
-          }
-          if (!legal || this._kings[us] === -1) {
-            return moves;
-          }
-          const legalMoves = [];
-          for (let i = 0, len = moves.length; i < len; i++) {
-            this._makeMove(moves[i]);
-            if (!this._isKingAttacked(us)) {
-              legalMoves.push(moves[i]);
-            }
-            this._undoMove();
-          }
-          return legalMoves;
-        }
-        move(move3, { strict = false } = {}) {
-          let moveObj = null;
-          if (typeof move3 === "string") {
-            moveObj = this._moveFromSan(move3, strict);
-          } else if (move3 === null) {
-            moveObj = this._moveFromSan(SAN_NULLMOVE, strict);
-          } else if (typeof move3 === "object") {
-            const moves = this._moves();
-            for (let i = 0, len = moves.length; i < len; i++) {
-              if (move3.from === algebraic(moves[i].from) && move3.to === algebraic(moves[i].to) && (!("promotion" in moves[i]) || move3.promotion === moves[i].promotion)) {
-                moveObj = moves[i];
-                break;
-              }
-            }
-          }
-          if (!moveObj) {
-            if (typeof move3 === "string") {
-              throw new Error(`Invalid move: ${move3}`);
-            } else {
-              throw new Error(`Invalid move: ${JSON.stringify(move3)}`);
-            }
-          }
-          if (this.isCheck() && moveObj.flags & BITS.NULL_MOVE) {
-            throw new Error("Null move not allowed when in check");
-          }
-          const prettyMove = new Move(this, moveObj);
-          this._makeMove(moveObj);
-          this._incPositionCount();
-          return prettyMove;
-        }
-        _push(move3) {
-          this._history.push({
-            move: move3,
-            kings: { b: this._kings.b, w: this._kings.w },
-            turn: this._turn,
-            castling: { b: this._castling.b, w: this._castling.w },
-            epSquare: this._epSquare,
-            halfMoves: this._halfMoves,
-            moveNumber: this._moveNumber
-          });
-        }
-        _movePiece(from, to) {
-          this._hash ^= this._pieceKey(from);
-          this._board[to] = this._board[from];
-          delete this._board[from];
-          this._hash ^= this._pieceKey(to);
-        }
-        _makeMove(move3) {
-          const us = this._turn;
-          const them = swapColor(us);
-          this._push(move3);
-          if (move3.flags & BITS.NULL_MOVE) {
-            if (us === BLACK) {
-              this._moveNumber++;
-            }
-            this._halfMoves++;
-            this._turn = them;
-            this._epSquare = EMPTY;
-            return;
-          }
-          this._hash ^= this._epKey();
-          this._hash ^= this._castlingKey();
-          if (move3.captured) {
-            this._hash ^= this._pieceKey(move3.to);
-          }
-          this._movePiece(move3.from, move3.to);
-          if (move3.flags & BITS.EP_CAPTURE) {
-            if (this._turn === BLACK) {
-              this._clear(move3.to - 16);
-            } else {
-              this._clear(move3.to + 16);
-            }
-          }
-          if (move3.promotion) {
-            this._clear(move3.to);
-            this._set(move3.to, { type: move3.promotion, color: us });
-          }
-          if (this._board[move3.to].type === KING) {
-            this._kings[us] = move3.to;
-            if (move3.flags & BITS.KSIDE_CASTLE) {
-              const castlingTo = move3.to - 1;
-              const castlingFrom = move3.to + 1;
-              this._movePiece(castlingFrom, castlingTo);
-            } else if (move3.flags & BITS.QSIDE_CASTLE) {
-              const castlingTo = move3.to + 1;
-              const castlingFrom = move3.to - 2;
-              this._movePiece(castlingFrom, castlingTo);
-            }
-            this._castling[us] = 0;
-          }
-          if (this._castling[us]) {
-            for (let i = 0, len = ROOKS[us].length; i < len; i++) {
-              if (move3.from === ROOKS[us][i].square && this._castling[us] & ROOKS[us][i].flag) {
-                this._castling[us] ^= ROOKS[us][i].flag;
-                break;
-              }
-            }
-          }
-          if (this._castling[them]) {
-            for (let i = 0, len = ROOKS[them].length; i < len; i++) {
-              if (move3.to === ROOKS[them][i].square && this._castling[them] & ROOKS[them][i].flag) {
-                this._castling[them] ^= ROOKS[them][i].flag;
-                break;
-              }
-            }
-          }
-          this._hash ^= this._castlingKey();
-          if (move3.flags & BITS.BIG_PAWN) {
-            let epSquare;
-            if (us === BLACK) {
-              epSquare = move3.to - 16;
-            } else {
-              epSquare = move3.to + 16;
-            }
-            if (!(move3.to - 1 & 136) && this._board[move3.to - 1]?.type === PAWN && this._board[move3.to - 1]?.color === them || !(move3.to + 1 & 136) && this._board[move3.to + 1]?.type === PAWN && this._board[move3.to + 1]?.color === them) {
-              this._epSquare = epSquare;
-              this._hash ^= this._epKey();
-            } else {
-              this._epSquare = EMPTY;
-            }
-          } else {
-            this._epSquare = EMPTY;
-          }
-          if (move3.piece === PAWN) {
-            this._halfMoves = 0;
-          } else if (move3.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
-            this._halfMoves = 0;
-          } else {
-            this._halfMoves++;
-          }
-          if (us === BLACK) {
-            this._moveNumber++;
-          }
-          this._turn = them;
-          this._hash ^= SIDE_KEY;
-        }
-        undo() {
-          const hash2 = this._hash;
-          const move3 = this._undoMove();
-          if (move3) {
-            const prettyMove = new Move(this, move3);
-            this._decPositionCount(hash2);
-            return prettyMove;
-          }
-          return null;
-        }
-        _undoMove() {
-          const old = this._history.pop();
-          if (old === void 0) {
-            return null;
-          }
-          this._hash ^= this._epKey();
-          this._hash ^= this._castlingKey();
-          const move3 = old.move;
-          this._kings = old.kings;
-          this._turn = old.turn;
-          this._castling = old.castling;
-          this._epSquare = old.epSquare;
-          this._halfMoves = old.halfMoves;
-          this._moveNumber = old.moveNumber;
-          this._hash ^= this._epKey();
-          this._hash ^= this._castlingKey();
-          this._hash ^= SIDE_KEY;
-          const us = this._turn;
-          const them = swapColor(us);
-          if (move3.flags & BITS.NULL_MOVE) {
-            return move3;
-          }
-          this._movePiece(move3.to, move3.from);
-          if (move3.piece) {
-            this._clear(move3.from);
-            this._set(move3.from, { type: move3.piece, color: us });
-          }
-          if (move3.captured) {
-            if (move3.flags & BITS.EP_CAPTURE) {
-              let index;
-              if (us === BLACK) {
-                index = move3.to - 16;
+                addMove(moves, us, from, to, type);
               } else {
-                index = move3.to + 16;
+                if (this._board[to].color === us)
+                  break;
+                addMove(moves, us, from, to, type, this._board[to].type, BITS.CAPTURE);
+                break;
               }
-              this._set(index, { type: PAWN, color: them });
-            } else {
-              this._set(move3.to, { type: move3.captured, color: them });
+              if (type === KNIGHT || type === KING)
+                break;
             }
           }
-          if (move3.flags & (BITS.KSIDE_CASTLE | BITS.QSIDE_CASTLE)) {
-            let castlingTo, castlingFrom;
-            if (move3.flags & BITS.KSIDE_CASTLE) {
-              castlingTo = move3.to + 1;
-              castlingFrom = move3.to - 1;
-            } else {
-              castlingTo = move3.to - 2;
-              castlingFrom = move3.to + 1;
-            }
-            this._movePiece(castlingFrom, castlingTo);
-          }
-          return move3;
         }
-        pgn({ newline = "\n", maxWidth = 0 } = {}) {
-          const result = [];
-          let headerExists = false;
-          for (const i in this._header) {
-            const headerTag = this._header[i];
-            if (headerTag)
-              result.push(`[${i} "${this._header[i]}"]` + newline);
-            headerExists = true;
-          }
-          if (headerExists && this._history.length) {
-            result.push(newline);
-          }
-          const appendComment = (moveString2) => {
-            const comment = this._comments[this.fen()];
-            if (typeof comment !== "undefined") {
-              const delimiter = moveString2.length > 0 ? " " : "";
-              moveString2 = `${moveString2}${delimiter}{${comment}}`;
+      }
+      if (forPiece === void 0 || forPiece === KING) {
+        if (!singleSquare || lastSquare === this._kings[us]) {
+          if (this._castling[us] & BITS.KSIDE_CASTLE) {
+            const castlingFrom = this._kings[us];
+            const castlingTo = castlingFrom + 2;
+            if (!this._board[castlingFrom + 1] && !this._board[castlingTo] && !this._attacked(them, this._kings[us]) && !this._attacked(them, castlingFrom + 1) && !this._attacked(them, castlingTo)) {
+              addMove(moves, us, this._kings[us], castlingTo, KING, void 0, BITS.KSIDE_CASTLE);
             }
-            return moveString2;
-          };
-          const reversedHistory = [];
-          while (this._history.length > 0) {
-            reversedHistory.push(this._undoMove());
           }
-          const moves = [];
-          let moveString = "";
-          if (reversedHistory.length === 0) {
-            moves.push(appendComment(""));
-          }
-          while (reversedHistory.length > 0) {
-            moveString = appendComment(moveString);
-            const move3 = reversedHistory.pop();
-            if (!move3) {
-              break;
+          if (this._castling[us] & BITS.QSIDE_CASTLE) {
+            const castlingFrom = this._kings[us];
+            const castlingTo = castlingFrom - 2;
+            if (!this._board[castlingFrom - 1] && !this._board[castlingFrom - 2] && !this._board[castlingFrom - 3] && !this._attacked(them, this._kings[us]) && !this._attacked(them, castlingFrom - 1) && !this._attacked(them, castlingTo)) {
+              addMove(moves, us, this._kings[us], castlingTo, KING, void 0, BITS.QSIDE_CASTLE);
             }
-            if (!this._history.length && move3.color === "b") {
-              const prefix = `${this._moveNumber}. ...`;
-              moveString = moveString ? `${moveString} ${prefix}` : prefix;
-            } else if (move3.color === "w") {
-              if (moveString.length) {
-                moves.push(moveString);
-              }
-              moveString = this._moveNumber + ".";
-            }
-            moveString = moveString + " " + this._moveToSan(move3, this._moves({ legal: true }));
-            this._makeMove(move3);
           }
+        }
+      }
+      if (!legal || this._kings[us] === -1) {
+        return moves;
+      }
+      const legalMoves = [];
+      for (let i = 0, len = moves.length; i < len; i++) {
+        this._makeMove(moves[i]);
+        if (!this._isKingAttacked(us)) {
+          legalMoves.push(moves[i]);
+        }
+        this._undoMove();
+      }
+      return legalMoves;
+    }
+    move(move3, { strict = false } = {}) {
+      let moveObj = null;
+      if (typeof move3 === "string") {
+        moveObj = this._moveFromSan(move3, strict);
+      } else if (move3 === null) {
+        moveObj = this._moveFromSan(SAN_NULLMOVE, strict);
+      } else if (typeof move3 === "object") {
+        const moves = this._moves();
+        for (let i = 0, len = moves.length; i < len; i++) {
+          if (move3.from === algebraic(moves[i].from) && move3.to === algebraic(moves[i].to) && (!("promotion" in moves[i]) || move3.promotion === moves[i].promotion)) {
+            moveObj = moves[i];
+            break;
+          }
+        }
+      }
+      if (!moveObj) {
+        if (typeof move3 === "string") {
+          throw new Error(`Invalid move: ${move3}`);
+        } else {
+          throw new Error(`Invalid move: ${JSON.stringify(move3)}`);
+        }
+      }
+      if (this.isCheck() && moveObj.flags & BITS.NULL_MOVE) {
+        throw new Error("Null move not allowed when in check");
+      }
+      const prettyMove = new Move(this, moveObj);
+      this._makeMove(moveObj);
+      this._incPositionCount();
+      return prettyMove;
+    }
+    _push(move3) {
+      this._history.push({
+        move: move3,
+        kings: { b: this._kings.b, w: this._kings.w },
+        turn: this._turn,
+        castling: { b: this._castling.b, w: this._castling.w },
+        epSquare: this._epSquare,
+        halfMoves: this._halfMoves,
+        moveNumber: this._moveNumber
+      });
+    }
+    _movePiece(from, to) {
+      this._hash ^= this._pieceKey(from);
+      this._board[to] = this._board[from];
+      delete this._board[from];
+      this._hash ^= this._pieceKey(to);
+    }
+    _makeMove(move3) {
+      const us = this._turn;
+      const them = swapColor(us);
+      this._push(move3);
+      if (move3.flags & BITS.NULL_MOVE) {
+        if (us === BLACK) {
+          this._moveNumber++;
+        }
+        this._halfMoves++;
+        this._turn = them;
+        this._epSquare = EMPTY;
+        return;
+      }
+      this._hash ^= this._epKey();
+      this._hash ^= this._castlingKey();
+      if (move3.captured) {
+        this._hash ^= this._pieceKey(move3.to);
+      }
+      this._movePiece(move3.from, move3.to);
+      if (move3.flags & BITS.EP_CAPTURE) {
+        if (this._turn === BLACK) {
+          this._clear(move3.to - 16);
+        } else {
+          this._clear(move3.to + 16);
+        }
+      }
+      if (move3.promotion) {
+        this._clear(move3.to);
+        this._set(move3.to, { type: move3.promotion, color: us });
+      }
+      if (this._board[move3.to].type === KING) {
+        this._kings[us] = move3.to;
+        if (move3.flags & BITS.KSIDE_CASTLE) {
+          const castlingTo = move3.to - 1;
+          const castlingFrom = move3.to + 1;
+          this._movePiece(castlingFrom, castlingTo);
+        } else if (move3.flags & BITS.QSIDE_CASTLE) {
+          const castlingTo = move3.to + 1;
+          const castlingFrom = move3.to - 2;
+          this._movePiece(castlingFrom, castlingTo);
+        }
+        this._castling[us] = 0;
+      }
+      if (this._castling[us]) {
+        for (let i = 0, len = ROOKS[us].length; i < len; i++) {
+          if (move3.from === ROOKS[us][i].square && this._castling[us] & ROOKS[us][i].flag) {
+            this._castling[us] ^= ROOKS[us][i].flag;
+            break;
+          }
+        }
+      }
+      if (this._castling[them]) {
+        for (let i = 0, len = ROOKS[them].length; i < len; i++) {
+          if (move3.to === ROOKS[them][i].square && this._castling[them] & ROOKS[them][i].flag) {
+            this._castling[them] ^= ROOKS[them][i].flag;
+            break;
+          }
+        }
+      }
+      this._hash ^= this._castlingKey();
+      if (move3.flags & BITS.BIG_PAWN) {
+        let epSquare;
+        if (us === BLACK) {
+          epSquare = move3.to - 16;
+        } else {
+          epSquare = move3.to + 16;
+        }
+        if (!(move3.to - 1 & 136) && this._board[move3.to - 1]?.type === PAWN && this._board[move3.to - 1]?.color === them || !(move3.to + 1 & 136) && this._board[move3.to + 1]?.type === PAWN && this._board[move3.to + 1]?.color === them) {
+          this._epSquare = epSquare;
+          this._hash ^= this._epKey();
+        } else {
+          this._epSquare = EMPTY;
+        }
+      } else {
+        this._epSquare = EMPTY;
+      }
+      if (move3.piece === PAWN) {
+        this._halfMoves = 0;
+      } else if (move3.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
+        this._halfMoves = 0;
+      } else {
+        this._halfMoves++;
+      }
+      if (us === BLACK) {
+        this._moveNumber++;
+      }
+      this._turn = them;
+      this._hash ^= SIDE_KEY;
+    }
+    undo() {
+      const hash2 = this._hash;
+      const move3 = this._undoMove();
+      if (move3) {
+        const prettyMove = new Move(this, move3);
+        this._decPositionCount(hash2);
+        return prettyMove;
+      }
+      return null;
+    }
+    _undoMove() {
+      const old = this._history.pop();
+      if (old === void 0) {
+        return null;
+      }
+      this._hash ^= this._epKey();
+      this._hash ^= this._castlingKey();
+      const move3 = old.move;
+      this._kings = old.kings;
+      this._turn = old.turn;
+      this._castling = old.castling;
+      this._epSquare = old.epSquare;
+      this._halfMoves = old.halfMoves;
+      this._moveNumber = old.moveNumber;
+      this._hash ^= this._epKey();
+      this._hash ^= this._castlingKey();
+      this._hash ^= SIDE_KEY;
+      const us = this._turn;
+      const them = swapColor(us);
+      if (move3.flags & BITS.NULL_MOVE) {
+        return move3;
+      }
+      this._movePiece(move3.to, move3.from);
+      if (move3.piece) {
+        this._clear(move3.from);
+        this._set(move3.from, { type: move3.piece, color: us });
+      }
+      if (move3.captured) {
+        if (move3.flags & BITS.EP_CAPTURE) {
+          let index;
+          if (us === BLACK) {
+            index = move3.to - 16;
+          } else {
+            index = move3.to + 16;
+          }
+          this._set(index, { type: PAWN, color: them });
+        } else {
+          this._set(move3.to, { type: move3.captured, color: them });
+        }
+      }
+      if (move3.flags & (BITS.KSIDE_CASTLE | BITS.QSIDE_CASTLE)) {
+        let castlingTo, castlingFrom;
+        if (move3.flags & BITS.KSIDE_CASTLE) {
+          castlingTo = move3.to + 1;
+          castlingFrom = move3.to - 1;
+        } else {
+          castlingTo = move3.to - 2;
+          castlingFrom = move3.to + 1;
+        }
+        this._movePiece(castlingFrom, castlingTo);
+      }
+      return move3;
+    }
+    pgn({ newline = "\n", maxWidth = 0 } = {}) {
+      const result2 = [];
+      let headerExists = false;
+      for (const i in this._header) {
+        const headerTag = this._header[i];
+        if (headerTag)
+          result2.push(`[${i} "${this._header[i]}"]` + newline);
+        headerExists = true;
+      }
+      if (headerExists && this._history.length) {
+        result2.push(newline);
+      }
+      const appendComment = (moveString2) => {
+        const comment = this._comments[this.fen()];
+        if (typeof comment !== "undefined") {
+          const delimiter = moveString2.length > 0 ? " " : "";
+          moveString2 = `${moveString2}${delimiter}{${comment}}`;
+        }
+        return moveString2;
+      };
+      const reversedHistory = [];
+      while (this._history.length > 0) {
+        reversedHistory.push(this._undoMove());
+      }
+      const moves = [];
+      let moveString = "";
+      if (reversedHistory.length === 0) {
+        moves.push(appendComment(""));
+      }
+      while (reversedHistory.length > 0) {
+        moveString = appendComment(moveString);
+        const move3 = reversedHistory.pop();
+        if (!move3) {
+          break;
+        }
+        if (!this._history.length && move3.color === "b") {
+          const prefix = `${this._moveNumber}. ...`;
+          moveString = moveString ? `${moveString} ${prefix}` : prefix;
+        } else if (move3.color === "w") {
           if (moveString.length) {
-            moves.push(appendComment(moveString));
+            moves.push(moveString);
           }
-          moves.push(this._header.Result || "*");
-          if (maxWidth === 0) {
-            return result.join("") + moves.join(" ");
+          moveString = this._moveNumber + ".";
+        }
+        moveString = moveString + " " + this._moveToSan(move3, this._moves({ legal: true }));
+        this._makeMove(move3);
+      }
+      if (moveString.length) {
+        moves.push(appendComment(moveString));
+      }
+      moves.push(this._header.Result || "*");
+      if (maxWidth === 0) {
+        return result2.join("") + moves.join(" ");
+      }
+      const strip = function() {
+        if (result2.length > 0 && result2[result2.length - 1] === " ") {
+          result2.pop();
+          return true;
+        }
+        return false;
+      };
+      const wrapComment = function(width, move3) {
+        for (const token of move3.split(" ")) {
+          if (!token) {
+            continue;
           }
-          const strip = function() {
-            if (result.length > 0 && result[result.length - 1] === " ") {
-              result.pop();
-              return true;
-            }
-            return false;
-          };
-          const wrapComment = function(width, move3) {
-            for (const token of move3.split(" ")) {
-              if (!token) {
-                continue;
-              }
-              if (width + token.length > maxWidth) {
-                while (strip()) {
-                  width--;
-                }
-                result.push(newline);
-                width = 0;
-              }
-              result.push(token);
-              width += token.length;
-              result.push(" ");
-              width++;
-            }
-            if (strip()) {
+          if (width + token.length > maxWidth) {
+            while (strip()) {
               width--;
             }
-            return width;
-          };
-          let currentWidth = 0;
-          for (let i = 0; i < moves.length; i++) {
-            if (currentWidth + moves[i].length > maxWidth) {
-              if (moves[i].includes("{")) {
-                currentWidth = wrapComment(currentWidth, moves[i]);
-                continue;
-              }
-            }
-            if (currentWidth + moves[i].length > maxWidth && i !== 0) {
-              if (result[result.length - 1] === " ") {
-                result.pop();
-              }
-              result.push(newline);
-              currentWidth = 0;
-            } else if (i !== 0) {
-              result.push(" ");
-              currentWidth++;
-            }
-            result.push(moves[i]);
-            currentWidth += moves[i].length;
+            result2.push(newline);
+            width = 0;
           }
-          return result.join("");
+          result2.push(token);
+          width += token.length;
+          result2.push(" ");
+          width++;
         }
-        /**
-         * @deprecated Use `setHeader` and `getHeaders` instead. This method will return null header tags (which is not what you want)
-         */
-        header(...args) {
-          for (let i = 0; i < args.length; i += 2) {
-            if (typeof args[i] === "string" && typeof args[i + 1] === "string") {
-              this._header[args[i]] = args[i + 1];
-            }
-          }
-          return this._header;
+        if (strip()) {
+          width--;
         }
-        // TODO: value validation per spec
-        setHeader(key, value) {
-          this._header[key] = value ?? SEVEN_TAG_ROSTER[key] ?? null;
-          return this.getHeaders();
+        return width;
+      };
+      let currentWidth = 0;
+      for (let i = 0; i < moves.length; i++) {
+        if (currentWidth + moves[i].length > maxWidth) {
+          if (moves[i].includes("{")) {
+            currentWidth = wrapComment(currentWidth, moves[i]);
+            continue;
+          }
         }
-        removeHeader(key) {
-          if (key in this._header) {
-            this._header[key] = SEVEN_TAG_ROSTER[key] || null;
-            return true;
+        if (currentWidth + moves[i].length > maxWidth && i !== 0) {
+          if (result2[result2.length - 1] === " ") {
+            result2.pop();
           }
-          return false;
+          result2.push(newline);
+          currentWidth = 0;
+        } else if (i !== 0) {
+          result2.push(" ");
+          currentWidth++;
         }
-        // return only non-null headers (omit placemarker nulls)
-        getHeaders() {
-          const nonNullHeaders = {};
-          for (const [key, value] of Object.entries(this._header)) {
-            if (value !== null) {
-              nonNullHeaders[key] = value;
-            }
-          }
-          return nonNullHeaders;
+        result2.push(moves[i]);
+        currentWidth += moves[i].length;
+      }
+      return result2.join("");
+    }
+    /**
+     * @deprecated Use `setHeader` and `getHeaders` instead. This method will return null header tags (which is not what you want)
+     */
+    header(...args) {
+      for (let i = 0; i < args.length; i += 2) {
+        if (typeof args[i] === "string" && typeof args[i + 1] === "string") {
+          this._header[args[i]] = args[i + 1];
         }
-        loadPgn(pgn2, { strict = false, newlineChar = "\r?\n" } = {}) {
-          if (newlineChar !== "\r?\n") {
-            pgn2 = pgn2.replace(new RegExp(newlineChar, "g"), "\n");
+      }
+      return this._header;
+    }
+    // TODO: value validation per spec
+    setHeader(key, value) {
+      this._header[key] = value ?? SEVEN_TAG_ROSTER[key] ?? null;
+      return this.getHeaders();
+    }
+    removeHeader(key) {
+      if (key in this._header) {
+        this._header[key] = SEVEN_TAG_ROSTER[key] || null;
+        return true;
+      }
+      return false;
+    }
+    // return only non-null headers (omit placemarker nulls)
+    getHeaders() {
+      const nonNullHeaders = {};
+      for (const [key, value] of Object.entries(this._header)) {
+        if (value !== null) {
+          nonNullHeaders[key] = value;
+        }
+      }
+      return nonNullHeaders;
+    }
+    loadPgn(pgn2, { strict = false, newlineChar = "\r?\n" } = {}) {
+      if (newlineChar !== "\r?\n") {
+        pgn2 = pgn2.replace(new RegExp(newlineChar, "g"), "\n");
+      }
+      const parsedPgn = peg$parse(pgn2);
+      this.reset();
+      const headers = parsedPgn.headers;
+      let fen = "";
+      for (const key in headers) {
+        if (key.toLowerCase() === "fen") {
+          fen = headers[key];
+        }
+        this.header(key, headers[key]);
+      }
+      if (!strict) {
+        if (fen) {
+          this.load(fen, { preserveHeaders: true });
+        }
+      } else {
+        if (headers["SetUp"] === "1") {
+          if (!("FEN" in headers)) {
+            throw new Error("Invalid PGN: FEN tag must be supplied with SetUp tag");
           }
-          const parsedPgn = peg$parse(pgn2);
-          this.reset();
-          const headers = parsedPgn.headers;
-          let fen = "";
-          for (const key in headers) {
-            if (key.toLowerCase() === "fen") {
-              fen = headers[key];
-            }
-            this.header(key, headers[key]);
-          }
-          if (!strict) {
-            if (fen) {
-              this.load(fen, { preserveHeaders: true });
-            }
+          this.load(headers["FEN"], { preserveHeaders: true });
+        }
+      }
+      let node2 = parsedPgn.root;
+      while (node2) {
+        if (node2.move) {
+          const move3 = this._moveFromSan(node2.move, strict);
+          if (move3 == null) {
+            throw new Error(`Invalid move in PGN: ${node2.move}`);
           } else {
-            if (headers["SetUp"] === "1") {
-              if (!("FEN" in headers)) {
-                throw new Error("Invalid PGN: FEN tag must be supplied with SetUp tag");
-              }
-              this.load(headers["FEN"], { preserveHeaders: true });
-            }
-          }
-          let node2 = parsedPgn.root;
-          while (node2) {
-            if (node2.move) {
-              const move3 = this._moveFromSan(node2.move, strict);
-              if (move3 == null) {
-                throw new Error(`Invalid move in PGN: ${node2.move}`);
-              } else {
-                this._makeMove(move3);
-                this._incPositionCount();
-              }
-            }
-            if (node2.comment !== void 0) {
-              this._comments[this.fen()] = node2.comment;
-            }
-            node2 = node2.variations[0];
-          }
-          const result = parsedPgn.result;
-          if (result && Object.keys(this._header).length && this._header["Result"] !== result) {
-            this.setHeader("Result", result);
-          }
-        }
-        /*
-         * Convert a move from 0x88 coordinates to Standard Algebraic Notation
-         * (SAN)
-         *
-         * @param {boolean} strict Use the strict SAN parser. It will throw errors
-         * on overly disambiguated moves (see below):
-         *
-         * r1bqkbnr/ppp2ppp/2n5/1B1pP3/4P3/8/PPPP2PP/RNBQK1NR b KQkq - 2 4
-         * 4. ... Nge7 is overly disambiguated because the knight on c6 is pinned
-         * 4. ... Ne7 is technically the valid SAN
-         */
-        _moveToSan(move3, moves) {
-          let output = "";
-          if (move3.flags & BITS.KSIDE_CASTLE) {
-            output = "O-O";
-          } else if (move3.flags & BITS.QSIDE_CASTLE) {
-            output = "O-O-O";
-          } else if (move3.flags & BITS.NULL_MOVE) {
-            return SAN_NULLMOVE;
-          } else {
-            if (move3.piece !== PAWN) {
-              const disambiguator = getDisambiguator(move3, moves);
-              output += move3.piece.toUpperCase() + disambiguator;
-            }
-            if (move3.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
-              if (move3.piece === PAWN) {
-                output += algebraic(move3.from)[0];
-              }
-              output += "x";
-            }
-            output += algebraic(move3.to);
-            if (move3.promotion) {
-              output += "=" + move3.promotion.toUpperCase();
-            }
-          }
-          this._makeMove(move3);
-          if (this.isCheck()) {
-            if (this.isCheckmate()) {
-              output += "#";
-            } else {
-              output += "+";
-            }
-          }
-          this._undoMove();
-          return output;
-        }
-        // convert a move from Standard Algebraic Notation (SAN) to 0x88 coordinates
-        _moveFromSan(move3, strict = false) {
-          let cleanMove = strippedSan(move3);
-          if (!strict) {
-            if (cleanMove === "0-0") {
-              cleanMove = "O-O";
-            } else if (cleanMove === "0-0-0") {
-              cleanMove = "O-O-O";
-            }
-          }
-          if (cleanMove == SAN_NULLMOVE) {
-            const res = {
-              color: this._turn,
-              from: 0,
-              to: 0,
-              piece: "k",
-              flags: BITS.NULL_MOVE
-            };
-            return res;
-          }
-          let pieceType = inferPieceType(cleanMove);
-          let moves = this._moves({ legal: true, piece: pieceType });
-          for (let i = 0, len = moves.length; i < len; i++) {
-            if (cleanMove === strippedSan(this._moveToSan(moves[i], moves))) {
-              return moves[i];
-            }
-          }
-          if (strict) {
-            return null;
-          }
-          let piece = void 0;
-          let matches = void 0;
-          let from = void 0;
-          let to = void 0;
-          let promotion = void 0;
-          let overlyDisambiguated = false;
-          matches = cleanMove.match(/([pnbrqkPNBRQK])?([a-h][1-8])x?-?([a-h][1-8])([qrbnQRBN])?/);
-          if (matches) {
-            piece = matches[1];
-            from = matches[2];
-            to = matches[3];
-            promotion = matches[4];
-            if (from.length == 1) {
-              overlyDisambiguated = true;
-            }
-          } else {
-            matches = cleanMove.match(/([pnbrqkPNBRQK])?([a-h]?[1-8]?)x?-?([a-h][1-8])([qrbnQRBN])?/);
-            if (matches) {
-              piece = matches[1];
-              from = matches[2];
-              to = matches[3];
-              promotion = matches[4];
-              if (from.length == 1) {
-                overlyDisambiguated = true;
-              }
-            }
-          }
-          pieceType = inferPieceType(cleanMove);
-          moves = this._moves({
-            legal: true,
-            piece: piece ? piece : pieceType
-          });
-          if (!to) {
-            return null;
-          }
-          for (let i = 0, len = moves.length; i < len; i++) {
-            if (!from) {
-              if (cleanMove === strippedSan(this._moveToSan(moves[i], moves)).replace("x", "")) {
-                return moves[i];
-              }
-            } else if ((!piece || piece.toLowerCase() == moves[i].piece) && Ox88[from] == moves[i].from && Ox88[to] == moves[i].to && (!promotion || promotion.toLowerCase() == moves[i].promotion)) {
-              return moves[i];
-            } else if (overlyDisambiguated) {
-              const square = algebraic(moves[i].from);
-              if ((!piece || piece.toLowerCase() == moves[i].piece) && Ox88[to] == moves[i].to && (from == square[0] || from == square[1]) && (!promotion || promotion.toLowerCase() == moves[i].promotion)) {
-                return moves[i];
-              }
-            }
-          }
-          return null;
-        }
-        ascii() {
-          let s = "   +------------------------+\n";
-          for (let i = Ox88.a8; i <= Ox88.h1; i++) {
-            if (file(i) === 0) {
-              s += " " + "87654321"[rank(i)] + " |";
-            }
-            if (this._board[i]) {
-              const piece = this._board[i].type;
-              const color = this._board[i].color;
-              const symbol = color === WHITE ? piece.toUpperCase() : piece.toLowerCase();
-              s += " " + symbol + " ";
-            } else {
-              s += " . ";
-            }
-            if (i + 1 & 136) {
-              s += "|\n";
-              i += 8;
-            }
-          }
-          s += "   +------------------------+\n";
-          s += "     a  b  c  d  e  f  g  h";
-          return s;
-        }
-        perft(depth) {
-          const moves = this._moves({ legal: false });
-          let nodes = 0;
-          const color = this._turn;
-          for (let i = 0, len = moves.length; i < len; i++) {
-            this._makeMove(moves[i]);
-            if (!this._isKingAttacked(color)) {
-              if (depth - 1 > 0) {
-                nodes += this.perft(depth - 1);
-              } else {
-                nodes++;
-              }
-            }
-            this._undoMove();
-          }
-          return nodes;
-        }
-        setTurn(color) {
-          if (this._turn == color) {
-            return false;
-          }
-          this.move("--");
-          return true;
-        }
-        turn() {
-          return this._turn;
-        }
-        board() {
-          const output = [];
-          let row = [];
-          for (let i = Ox88.a8; i <= Ox88.h1; i++) {
-            if (this._board[i] == null) {
-              row.push(null);
-            } else {
-              row.push({
-                square: algebraic(i),
-                type: this._board[i].type,
-                color: this._board[i].color
-              });
-            }
-            if (i + 1 & 136) {
-              output.push(row);
-              row = [];
-              i += 8;
-            }
-          }
-          return output;
-        }
-        squareColor(square) {
-          if (square in Ox88) {
-            const sq = Ox88[square];
-            return (rank(sq) + file(sq)) % 2 === 0 ? "light" : "dark";
-          }
-          return null;
-        }
-        history({ verbose = false } = {}) {
-          const reversedHistory = [];
-          const moveHistory = [];
-          while (this._history.length > 0) {
-            reversedHistory.push(this._undoMove());
-          }
-          while (true) {
-            const move3 = reversedHistory.pop();
-            if (!move3) {
-              break;
-            }
-            if (verbose) {
-              moveHistory.push(new Move(this, move3));
-            } else {
-              moveHistory.push(this._moveToSan(move3, this._moves()));
-            }
             this._makeMove(move3);
+            this._incPositionCount();
           }
-          return moveHistory;
         }
-        /*
-         * Keeps track of position occurrence counts for the purpose of repetition
-         * checking. Old positions are removed from the map if their counts are reduced to 0.
-         */
-        _getPositionCount(hash2) {
-          return this._positionCount.get(hash2) ?? 0;
+        if (node2.comment !== void 0) {
+          this._comments[this.fen()] = node2.comment;
         }
-        _incPositionCount() {
-          this._positionCount.set(this._hash, (this._positionCount.get(this._hash) ?? 0) + 1);
+        node2 = node2.variations[0];
+      }
+      const result2 = parsedPgn.result;
+      if (result2 && Object.keys(this._header).length && this._header["Result"] !== result2) {
+        this.setHeader("Result", result2);
+      }
+    }
+    /*
+     * Convert a move from 0x88 coordinates to Standard Algebraic Notation
+     * (SAN)
+     *
+     * @param {boolean} strict Use the strict SAN parser. It will throw errors
+     * on overly disambiguated moves (see below):
+     *
+     * r1bqkbnr/ppp2ppp/2n5/1B1pP3/4P3/8/PPPP2PP/RNBQK1NR b KQkq - 2 4
+     * 4. ... Nge7 is overly disambiguated because the knight on c6 is pinned
+     * 4. ... Ne7 is technically the valid SAN
+     */
+    _moveToSan(move3, moves) {
+      let output = "";
+      if (move3.flags & BITS.KSIDE_CASTLE) {
+        output = "O-O";
+      } else if (move3.flags & BITS.QSIDE_CASTLE) {
+        output = "O-O-O";
+      } else if (move3.flags & BITS.NULL_MOVE) {
+        return SAN_NULLMOVE;
+      } else {
+        if (move3.piece !== PAWN) {
+          const disambiguator = getDisambiguator(move3, moves);
+          output += move3.piece.toUpperCase() + disambiguator;
         }
-        _decPositionCount(hash2) {
-          const currentCount = this._positionCount.get(hash2) ?? 0;
-          if (currentCount === 1) {
-            this._positionCount.delete(hash2);
+        if (move3.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
+          if (move3.piece === PAWN) {
+            output += algebraic(move3.from)[0];
+          }
+          output += "x";
+        }
+        output += algebraic(move3.to);
+        if (move3.promotion) {
+          output += "=" + move3.promotion.toUpperCase();
+        }
+      }
+      this._makeMove(move3);
+      if (this.isCheck()) {
+        if (this.isCheckmate()) {
+          output += "#";
+        } else {
+          output += "+";
+        }
+      }
+      this._undoMove();
+      return output;
+    }
+    // convert a move from Standard Algebraic Notation (SAN) to 0x88 coordinates
+    _moveFromSan(move3, strict = false) {
+      let cleanMove = strippedSan(move3);
+      if (!strict) {
+        if (cleanMove === "0-0") {
+          cleanMove = "O-O";
+        } else if (cleanMove === "0-0-0") {
+          cleanMove = "O-O-O";
+        }
+      }
+      if (cleanMove == SAN_NULLMOVE) {
+        const res = {
+          color: this._turn,
+          from: 0,
+          to: 0,
+          piece: "k",
+          flags: BITS.NULL_MOVE
+        };
+        return res;
+      }
+      let pieceType = inferPieceType(cleanMove);
+      let moves = this._moves({ legal: true, piece: pieceType });
+      for (let i = 0, len = moves.length; i < len; i++) {
+        if (cleanMove === strippedSan(this._moveToSan(moves[i], moves))) {
+          return moves[i];
+        }
+      }
+      if (strict) {
+        return null;
+      }
+      let piece = void 0;
+      let matches = void 0;
+      let from = void 0;
+      let to = void 0;
+      let promotion = void 0;
+      let overlyDisambiguated = false;
+      matches = cleanMove.match(/([pnbrqkPNBRQK])?([a-h][1-8])x?-?([a-h][1-8])([qrbnQRBN])?/);
+      if (matches) {
+        piece = matches[1];
+        from = matches[2];
+        to = matches[3];
+        promotion = matches[4];
+        if (from.length == 1) {
+          overlyDisambiguated = true;
+        }
+      } else {
+        matches = cleanMove.match(/([pnbrqkPNBRQK])?([a-h]?[1-8]?)x?-?([a-h][1-8])([qrbnQRBN])?/);
+        if (matches) {
+          piece = matches[1];
+          from = matches[2];
+          to = matches[3];
+          promotion = matches[4];
+          if (from.length == 1) {
+            overlyDisambiguated = true;
+          }
+        }
+      }
+      pieceType = inferPieceType(cleanMove);
+      moves = this._moves({
+        legal: true,
+        piece: piece ? piece : pieceType
+      });
+      if (!to) {
+        return null;
+      }
+      for (let i = 0, len = moves.length; i < len; i++) {
+        if (!from) {
+          if (cleanMove === strippedSan(this._moveToSan(moves[i], moves)).replace("x", "")) {
+            return moves[i];
+          }
+        } else if ((!piece || piece.toLowerCase() == moves[i].piece) && Ox88[from] == moves[i].from && Ox88[to] == moves[i].to && (!promotion || promotion.toLowerCase() == moves[i].promotion)) {
+          return moves[i];
+        } else if (overlyDisambiguated) {
+          const square = algebraic(moves[i].from);
+          if ((!piece || piece.toLowerCase() == moves[i].piece) && Ox88[to] == moves[i].to && (from == square[0] || from == square[1]) && (!promotion || promotion.toLowerCase() == moves[i].promotion)) {
+            return moves[i];
+          }
+        }
+      }
+      return null;
+    }
+    ascii() {
+      let s = "   +------------------------+\n";
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+        if (file(i) === 0) {
+          s += " " + "87654321"[rank(i)] + " |";
+        }
+        if (this._board[i]) {
+          const piece = this._board[i].type;
+          const color = this._board[i].color;
+          const symbol = color === WHITE ? piece.toUpperCase() : piece.toLowerCase();
+          s += " " + symbol + " ";
+        } else {
+          s += " . ";
+        }
+        if (i + 1 & 136) {
+          s += "|\n";
+          i += 8;
+        }
+      }
+      s += "   +------------------------+\n";
+      s += "     a  b  c  d  e  f  g  h";
+      return s;
+    }
+    perft(depth) {
+      const moves = this._moves({ legal: false });
+      let nodes = 0;
+      const color = this._turn;
+      for (let i = 0, len = moves.length; i < len; i++) {
+        this._makeMove(moves[i]);
+        if (!this._isKingAttacked(color)) {
+          if (depth - 1 > 0) {
+            nodes += this.perft(depth - 1);
           } else {
-            this._positionCount.set(hash2, currentCount - 1);
+            nodes++;
           }
         }
-        _pruneComments() {
-          const reversedHistory = [];
-          const currentComments = {};
-          const copyComment = (fen) => {
-            if (fen in this._comments) {
-              currentComments[fen] = this._comments[fen];
-            }
-          };
-          while (this._history.length > 0) {
-            reversedHistory.push(this._undoMove());
-          }
-          copyComment(this.fen());
-          while (true) {
-            const move3 = reversedHistory.pop();
-            if (!move3) {
-              break;
-            }
-            this._makeMove(move3);
-            copyComment(this.fen());
-          }
-          this._comments = currentComments;
-        }
-        getComment() {
-          return this._comments[this.fen()];
-        }
-        setComment(comment) {
-          this._comments[this.fen()] = comment.replace("{", "[").replace("}", "]");
-        }
-        /**
-         * @deprecated Renamed to `removeComment` for consistency
-         */
-        deleteComment() {
-          return this.removeComment();
-        }
-        removeComment() {
-          const comment = this._comments[this.fen()];
-          delete this._comments[this.fen()];
-          return comment;
-        }
-        getComments() {
-          this._pruneComments();
-          return Object.keys(this._comments).map((fen) => {
-            return { fen, comment: this._comments[fen] };
+        this._undoMove();
+      }
+      return nodes;
+    }
+    setTurn(color) {
+      if (this._turn == color) {
+        return false;
+      }
+      this.move("--");
+      return true;
+    }
+    turn() {
+      return this._turn;
+    }
+    board() {
+      const output = [];
+      let row = [];
+      for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+        if (this._board[i] == null) {
+          row.push(null);
+        } else {
+          row.push({
+            square: algebraic(i),
+            type: this._board[i].type,
+            color: this._board[i].color
           });
         }
-        /**
-         * @deprecated Renamed to `removeComments` for consistency
-         */
-        deleteComments() {
-          return this.removeComments();
+        if (i + 1 & 136) {
+          output.push(row);
+          row = [];
+          i += 8;
         }
-        removeComments() {
-          this._pruneComments();
-          return Object.keys(this._comments).map((fen) => {
-            const comment = this._comments[fen];
-            delete this._comments[fen];
-            return { fen, comment };
-          });
+      }
+      return output;
+    }
+    squareColor(square) {
+      if (square in Ox88) {
+        const sq = Ox88[square];
+        return (rank(sq) + file(sq)) % 2 === 0 ? "light" : "dark";
+      }
+      return null;
+    }
+    history({ verbose = false } = {}) {
+      const reversedHistory = [];
+      const moveHistory = [];
+      while (this._history.length > 0) {
+        reversedHistory.push(this._undoMove());
+      }
+      while (true) {
+        const move3 = reversedHistory.pop();
+        if (!move3) {
+          break;
         }
-        setCastlingRights(color, rights) {
-          for (const side of [KING, QUEEN]) {
-            if (rights[side] !== void 0) {
-              if (rights[side]) {
-                this._castling[color] |= SIDES[side];
-              } else {
-                this._castling[color] &= ~SIDES[side];
-              }
-            }
-          }
-          this._updateCastlingRights();
-          const result = this.getCastlingRights(color);
-          return (rights[KING] === void 0 || rights[KING] === result[KING]) && (rights[QUEEN] === void 0 || rights[QUEEN] === result[QUEEN]);
+        if (verbose) {
+          moveHistory.push(new Move(this, move3));
+        } else {
+          moveHistory.push(this._moveToSan(move3, this._moves()));
         }
-        getCastlingRights(color) {
-          return {
-            [KING]: (this._castling[color] & SIDES[KING]) !== 0,
-            [QUEEN]: (this._castling[color] & SIDES[QUEEN]) !== 0
-          };
-        }
-        moveNumber() {
-          return this._moveNumber;
+        this._makeMove(move3);
+      }
+      return moveHistory;
+    }
+    /*
+     * Keeps track of position occurrence counts for the purpose of repetition
+     * checking. Old positions are removed from the map if their counts are reduced to 0.
+     */
+    _getPositionCount(hash2) {
+      return this._positionCount.get(hash2) ?? 0;
+    }
+    _incPositionCount() {
+      this._positionCount.set(this._hash, (this._positionCount.get(this._hash) ?? 0) + 1);
+    }
+    _decPositionCount(hash2) {
+      const currentCount = this._positionCount.get(hash2) ?? 0;
+      if (currentCount === 1) {
+        this._positionCount.delete(hash2);
+      } else {
+        this._positionCount.set(hash2, currentCount - 1);
+      }
+    }
+    _pruneComments() {
+      const reversedHistory = [];
+      const currentComments = {};
+      const copyComment = (fen) => {
+        if (fen in this._comments) {
+          currentComments[fen] = this._comments[fen];
         }
       };
+      while (this._history.length > 0) {
+        reversedHistory.push(this._undoMove());
+      }
+      copyComment(this.fen());
+      while (true) {
+        const move3 = reversedHistory.pop();
+        if (!move3) {
+          break;
+        }
+        this._makeMove(move3);
+        copyComment(this.fen());
+      }
+      this._comments = currentComments;
     }
-  });
+    getComment() {
+      return this._comments[this.fen()];
+    }
+    setComment(comment) {
+      this._comments[this.fen()] = comment.replace("{", "[").replace("}", "]");
+    }
+    /**
+     * @deprecated Renamed to `removeComment` for consistency
+     */
+    deleteComment() {
+      return this.removeComment();
+    }
+    removeComment() {
+      const comment = this._comments[this.fen()];
+      delete this._comments[this.fen()];
+      return comment;
+    }
+    getComments() {
+      this._pruneComments();
+      return Object.keys(this._comments).map((fen) => {
+        return { fen, comment: this._comments[fen] };
+      });
+    }
+    /**
+     * @deprecated Renamed to `removeComments` for consistency
+     */
+    deleteComments() {
+      return this.removeComments();
+    }
+    removeComments() {
+      this._pruneComments();
+      return Object.keys(this._comments).map((fen) => {
+        const comment = this._comments[fen];
+        delete this._comments[fen];
+        return { fen, comment };
+      });
+    }
+    setCastlingRights(color, rights) {
+      for (const side2 of [KING, QUEEN]) {
+        if (rights[side2] !== void 0) {
+          if (rights[side2]) {
+            this._castling[color] |= SIDES[side2];
+          } else {
+            this._castling[color] &= ~SIDES[side2];
+          }
+        }
+      }
+      this._updateCastlingRights();
+      const result2 = this.getCastlingRights(color);
+      return (rights[KING] === void 0 || rights[KING] === result2[KING]) && (rights[QUEEN] === void 0 || rights[QUEEN] === result2[QUEEN]);
+    }
+    getCastlingRights(color) {
+      return {
+        [KING]: (this._castling[color] & SIDES[KING]) !== 0,
+        [QUEEN]: (this._castling[color] & SIDES[QUEEN]) !== 0
+      };
+    }
+    moveNumber() {
+      return this._moveNumber;
+    }
+  };
 
   // node_modules/@lichess-org/chessground/dist/types.js
-  var colors, files, ranks;
-  var init_types = __esm({
-    "node_modules/@lichess-org/chessground/dist/types.js"() {
-      colors = ["white", "black"];
-      files = ["a", "b", "c", "d", "e", "f", "g", "h"];
-      ranks = ["1", "2", "3", "4", "5", "6", "7", "8"];
-    }
-  });
+  var colors = ["white", "black"];
+  var files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  var ranks = ["1", "2", "3", "4", "5", "6", "7", "8"];
 
   // node_modules/@lichess-org/chessground/dist/util.js
+  var invRanks = [...ranks].reverse();
+  var allKeys = files.flatMap((f) => ranks.map((r) => f + r));
+  var pos2key = (pos) => pos.every((x) => x >= 0 && x <= 7) ? allKeys[8 * pos[0] + pos[1]] : void 0;
+  var pos2keyUnsafe = (pos) => pos2key(pos);
+  var key2pos = (k) => [k.charCodeAt(0) - 97, k.charCodeAt(1) - 49];
+  var allPos = allKeys.map(key2pos);
+  var allPosAndKey = allKeys.map((key, i) => ({ key, pos: allPos[i] }));
   function memo(f) {
     let v;
     const ret = () => {
@@ -3500,6 +3480,56 @@
     };
     return ret;
   }
+  var timer = () => {
+    let startAt;
+    return {
+      start() {
+        startAt = performance.now();
+      },
+      cancel() {
+        startAt = void 0;
+      },
+      stop() {
+        if (!startAt)
+          return 0;
+        const time = performance.now() - startAt;
+        startAt = void 0;
+        return time;
+      }
+    };
+  };
+  var opposite = (c) => c === "white" ? "black" : "white";
+  var distanceSq = (pos1, pos2) => (pos1[0] - pos2[0]) ** 2 + (pos1[1] - pos2[1]) ** 2;
+  var samePiece = (p1, p2) => p1.role === p2.role && p1.color === p2.color;
+  var samePos = (p1, p2) => p1[0] === p2[0] && p1[1] === p2[1];
+  var posToTranslate = (bounds) => (pos, asWhite) => [
+    (asWhite ? pos[0] : 7 - pos[0]) * bounds.width / 8,
+    (asWhite ? 7 - pos[1] : pos[1]) * bounds.height / 8
+  ];
+  var translate = (el, pos) => {
+    el.style.transform = `translate(${pos[0]}px,${pos[1]}px)`;
+  };
+  var translateAndScale = (el, pos, scale = 1) => {
+    el.style.transform = `translate(${pos[0]}px,${pos[1]}px) scale(${scale})`;
+  };
+  var setVisible = (el, v) => {
+    el.style.display = v ? "" : "none";
+  };
+  var eventPosition = (e) => {
+    if (e.clientX || e.clientX === 0)
+      return [e.clientX, e.clientY];
+    if (e.targetTouches?.[0])
+      return [e.targetTouches[0].clientX, e.targetTouches[0].clientY];
+    return void 0;
+  };
+  var isFireMac = memo(() => !("ontouchstart" in window) && ["macintosh", "firefox"].every((x) => navigator.userAgent.toLowerCase().includes(x)));
+  var isRightButton = (e) => e.button === 2 && !(e.ctrlKey && isFireMac());
+  var createEl = (tagName, className) => {
+    const el = document.createElement(tagName);
+    if (className)
+      el.className = className;
+    return el;
+  };
   function computeSquareCenter(key, asWhite, bounds) {
     const pos = key2pos(key);
     if (!asWhite) {
@@ -3511,102 +3541,46 @@
       bounds.top + bounds.height * (7 - pos[1]) / 8 + bounds.height / 16
     ];
   }
-  var invRanks, allKeys, pos2key, pos2keyUnsafe, key2pos, allPos, allPosAndKey, timer, opposite, distanceSq, samePiece, samePos, posToTranslate, translate, translateAndScale, setVisible, eventPosition, isFireMac, isRightButton, createEl, diff, knightDir, rookDir, bishopDir, queenDir, kingDirNonCastling, pawnDirAdvance, squaresBetween;
-  var init_util = __esm({
-    "node_modules/@lichess-org/chessground/dist/util.js"() {
-      init_types();
-      invRanks = [...ranks].reverse();
-      allKeys = files.flatMap((f) => ranks.map((r) => f + r));
-      pos2key = (pos) => pos.every((x) => x >= 0 && x <= 7) ? allKeys[8 * pos[0] + pos[1]] : void 0;
-      pos2keyUnsafe = (pos) => pos2key(pos);
-      key2pos = (k) => [k.charCodeAt(0) - 97, k.charCodeAt(1) - 49];
-      allPos = allKeys.map(key2pos);
-      allPosAndKey = allKeys.map((key, i) => ({ key, pos: allPos[i] }));
-      timer = () => {
-        let startAt;
-        return {
-          start() {
-            startAt = performance.now();
-          },
-          cancel() {
-            startAt = void 0;
-          },
-          stop() {
-            if (!startAt)
-              return 0;
-            const time = performance.now() - startAt;
-            startAt = void 0;
-            return time;
-          }
-        };
-      };
-      opposite = (c) => c === "white" ? "black" : "white";
-      distanceSq = (pos1, pos2) => (pos1[0] - pos2[0]) ** 2 + (pos1[1] - pos2[1]) ** 2;
-      samePiece = (p1, p2) => p1.role === p2.role && p1.color === p2.color;
-      samePos = (p1, p2) => p1[0] === p2[0] && p1[1] === p2[1];
-      posToTranslate = (bounds) => (pos, asWhite) => [
-        (asWhite ? pos[0] : 7 - pos[0]) * bounds.width / 8,
-        (asWhite ? 7 - pos[1] : pos[1]) * bounds.height / 8
-      ];
-      translate = (el, pos) => {
-        el.style.transform = `translate(${pos[0]}px,${pos[1]}px)`;
-      };
-      translateAndScale = (el, pos, scale = 1) => {
-        el.style.transform = `translate(${pos[0]}px,${pos[1]}px) scale(${scale})`;
-      };
-      setVisible = (el, v) => {
-        el.style.display = v ? "" : "none";
-      };
-      eventPosition = (e) => {
-        if (e.clientX || e.clientX === 0)
-          return [e.clientX, e.clientY];
-        if (e.targetTouches?.[0])
-          return [e.targetTouches[0].clientX, e.targetTouches[0].clientY];
-        return void 0;
-      };
-      isFireMac = memo(() => !("ontouchstart" in window) && ["macintosh", "firefox"].every((x) => navigator.userAgent.toLowerCase().includes(x)));
-      isRightButton = (e) => e.button === 2 && !(e.ctrlKey && isFireMac());
-      createEl = (tagName, className) => {
-        const el = document.createElement(tagName);
-        if (className)
-          el.className = className;
-        return el;
-      };
-      diff = (a, b) => Math.abs(a - b);
-      knightDir = (x1, y1, x2, y2) => diff(x1, x2) * diff(y1, y2) === 2;
-      rookDir = (x1, y1, x2, y2) => x1 === x2 !== (y1 === y2);
-      bishopDir = (x1, y1, x2, y2) => diff(x1, x2) === diff(y1, y2) && x1 !== x2;
-      queenDir = (x1, y1, x2, y2) => rookDir(x1, y1, x2, y2) || bishopDir(x1, y1, x2, y2);
-      kingDirNonCastling = (x1, y1, x2, y2) => Math.max(diff(x1, x2), diff(y1, y2)) === 1;
-      pawnDirAdvance = (x1, y1, x2, y2, isDirectionUp) => {
-        const step2 = isDirectionUp ? 1 : -1;
-        return x1 === x2 && (y2 === y1 + step2 || // allow 2 squares from first two ranks, for horde
-        y2 === y1 + 2 * step2 && (isDirectionUp ? y1 <= 1 : y1 >= 6));
-      };
-      squaresBetween = (x1, y1, x2, y2) => {
-        const dx = x2 - x1;
-        const dy = y2 - y1;
-        if (dx && dy && Math.abs(dx) !== Math.abs(dy))
-          return [];
-        const stepX = Math.sign(dx), stepY = Math.sign(dy);
-        const squares = [];
-        let x = x1 + stepX, y = y1 + stepY;
-        while (x !== x2 || y !== y2) {
-          squares.push([x, y]);
-          x += stepX;
-          y += stepY;
-        }
-        return squares.map(pos2key).filter((k) => k !== void 0);
-      };
+  var diff = (a, b) => Math.abs(a - b);
+  var knightDir = (x1, y1, x2, y2) => diff(x1, x2) * diff(y1, y2) === 2;
+  var rookDir = (x1, y1, x2, y2) => x1 === x2 !== (y1 === y2);
+  var bishopDir = (x1, y1, x2, y2) => diff(x1, x2) === diff(y1, y2) && x1 !== x2;
+  var queenDir = (x1, y1, x2, y2) => rookDir(x1, y1, x2, y2) || bishopDir(x1, y1, x2, y2);
+  var kingDirNonCastling = (x1, y1, x2, y2) => Math.max(diff(x1, x2), diff(y1, y2)) === 1;
+  var pawnDirAdvance = (x1, y1, x2, y2, isDirectionUp) => {
+    const step2 = isDirectionUp ? 1 : -1;
+    return x1 === x2 && (y2 === y1 + step2 || // allow 2 squares from first two ranks, for horde
+    y2 === y1 + 2 * step2 && (isDirectionUp ? y1 <= 1 : y1 >= 6));
+  };
+  var squaresBetween = (x1, y1, x2, y2) => {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    if (dx && dy && Math.abs(dx) !== Math.abs(dy))
+      return [];
+    const stepX = Math.sign(dx), stepY = Math.sign(dy);
+    const squares = [];
+    let x = x1 + stepX, y = y1 + stepY;
+    while (x !== x2 || y !== y2) {
+      squares.push([x, y]);
+      x += stepX;
+      y += stepY;
     }
-  });
+    return squares.map(pos2key).filter((k) => k !== void 0);
+  };
 
   // node_modules/@lichess-org/chessground/dist/anim.js
-  function render(mutation, state) {
-    const result = mutation(state);
-    state.dom.redraw();
-    return result;
+  var anim = (mutation, state2) => state2.animation.enabled ? animate(mutation, state2) : render(mutation, state2);
+  function render(mutation, state2) {
+    const result2 = mutation(state2);
+    state2.dom.redraw();
+    return result2;
   }
+  var makePiece = (key, piece) => ({
+    key,
+    pos: key2pos(key),
+    piece
+  });
+  var closer = (piece, pieces) => pieces.sort((p1, p2) => distanceSq(piece.pos, p1.pos) - distanceSq(piece.pos, p2.pos))[0];
   function computePlan(prevPieces, current) {
     const anims = /* @__PURE__ */ new Map(), animedOrigs = [], fadings = /* @__PURE__ */ new Map(), missings = [], news = [], prePieces = /* @__PURE__ */ new Map();
     let curP, preP, vector;
@@ -3644,67 +3618,61 @@
       fadings
     };
   }
-  function step(state, now) {
-    const cur = state.animation.current;
+  function step(state2, now) {
+    const cur = state2.animation.current;
     if (cur === void 0) {
-      if (!state.dom.destroyed)
-        state.dom.redrawNow();
+      if (!state2.dom.destroyed)
+        state2.dom.redrawNow();
       return;
     }
     const rest = 1 - (now - cur.start) * cur.frequency;
     if (rest <= 0) {
-      state.animation.current = void 0;
-      state.dom.redrawNow();
+      state2.animation.current = void 0;
+      state2.dom.redrawNow();
     } else {
       const ease = easing(rest);
       for (const cfg of cur.plan.anims.values()) {
         cfg[2] = cfg[0] * ease;
         cfg[3] = cfg[1] * ease;
       }
-      state.dom.redrawNow(true);
-      requestAnimationFrame((now2 = performance.now()) => step(state, now2));
+      state2.dom.redrawNow(true);
+      requestAnimationFrame((now2 = performance.now()) => step(state2, now2));
     }
   }
-  function animate(mutation, state) {
-    const prevPieces = new Map(state.pieces);
-    const result = mutation(state);
-    const plan = computePlan(prevPieces, state);
+  function animate(mutation, state2) {
+    const prevPieces = new Map(state2.pieces);
+    const result2 = mutation(state2);
+    const plan = computePlan(prevPieces, state2);
     if (plan.anims.size || plan.fadings.size) {
-      const alreadyRunning = state.animation.current && state.animation.current.start;
-      state.animation.current = {
+      const alreadyRunning = state2.animation.current && state2.animation.current.start;
+      state2.animation.current = {
         start: performance.now(),
-        frequency: 1 / state.animation.duration,
+        frequency: 1 / state2.animation.duration,
         plan
       };
       if (!alreadyRunning)
-        step(state, performance.now());
+        step(state2, performance.now());
     } else {
-      state.dom.redraw();
+      state2.dom.redraw();
     }
-    return result;
+    return result2;
   }
-  var anim, makePiece, closer, easing;
-  var init_anim = __esm({
-    "node_modules/@lichess-org/chessground/dist/anim.js"() {
-      init_util();
-      anim = (mutation, state) => state.animation.enabled ? animate(mutation, state) : render(mutation, state);
-      makePiece = (key, piece) => ({
-        key,
-        pos: key2pos(key),
-        piece
-      });
-      closer = (piece, pieces) => pieces.sort((p1, p2) => distanceSq(piece.pos, p1.pos) - distanceSq(piece.pos, p2.pos))[0];
-      easing = (t) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1;
-    }
-  });
+  var easing = (t) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1;
 
   // node_modules/@lichess-org/chessground/dist/premove.js
-  function premove(state, key) {
-    const pieces = state.pieces;
+  var pawn = (ctx) => diff(ctx.orig.pos[0], ctx.dest.pos[0]) <= 1 && (diff(ctx.orig.pos[0], ctx.dest.pos[0]) === 1 ? ctx.dest.pos[1] === ctx.orig.pos[1] + (ctx.color === "white" ? 1 : -1) : pawnDirAdvance(...ctx.orig.pos, ...ctx.dest.pos, ctx.color === "white"));
+  var knight = (ctx) => knightDir(...ctx.orig.pos, ...ctx.dest.pos);
+  var bishop = (ctx) => bishopDir(...ctx.orig.pos, ...ctx.dest.pos);
+  var rook = (ctx) => rookDir(...ctx.orig.pos, ...ctx.dest.pos);
+  var queen = (ctx) => bishop(ctx) || rook(ctx);
+  var king = (ctx) => kingDirNonCastling(...ctx.orig.pos, ...ctx.dest.pos) || ctx.orig.pos[1] === ctx.dest.pos[1] && ctx.orig.pos[1] === (ctx.color === "white" ? 0 : 7) && (ctx.orig.pos[0] === 4 && (ctx.dest.pos[0] === 2 && ctx.rookFilesFriendlies.includes(0) || ctx.dest.pos[0] === 6 && ctx.rookFilesFriendlies.includes(7)) || ctx.rookFilesFriendlies.includes(ctx.dest.pos[0]));
+  var mobilityByRole = { pawn, knight, bishop, rook, queen, king };
+  function premove(state2, key) {
+    const pieces = state2.pieces;
     const piece = pieces.get(key);
-    if (!piece || piece.color === state.turnColor)
+    if (!piece || piece.color === state2.turnColor)
       return [];
-    const color = piece.color, friendlies = new Map([...pieces].filter(([_, p]) => p.color === color)), enemies = new Map([...pieces].filter(([_, p]) => p.color === opposite(color))), orig = { key, pos: key2pos(key) }, mobility = (ctx) => mobilityByRole[piece.role](ctx) && state.premovable.additionalPremoveRequirements(ctx), partialCtx = {
+    const color = piece.color, friendlies = new Map([...pieces].filter(([_, p]) => p.color === color)), enemies = new Map([...pieces].filter(([_, p]) => p.color === opposite(color))), orig = { key, pos: key2pos(key) }, mobility = (ctx) => mobilityByRole[piece.role](ctx) && state2.premovable.additionalPremoveRequirements(ctx), partialCtx = {
       orig,
       role: piece.role,
       allPieces: pieces,
@@ -3712,310 +3680,299 @@
       enemies,
       color,
       rookFilesFriendlies: Array.from(pieces).filter(([k, p]) => k[1] === (color === "white" ? "1" : "8") && p.color === color && p.role === "rook").map(([k]) => key2pos(k)[0]),
-      lastMove: state.lastMove
+      lastMove: state2.lastMove
     };
     return allPosAndKey.filter((dest) => mobility({ ...partialCtx, dest })).map((pk) => pk.key);
   }
-  var pawn, knight, bishop, rook, queen, king, mobilityByRole;
-  var init_premove = __esm({
-    "node_modules/@lichess-org/chessground/dist/premove.js"() {
-      init_util();
-      pawn = (ctx) => diff(ctx.orig.pos[0], ctx.dest.pos[0]) <= 1 && (diff(ctx.orig.pos[0], ctx.dest.pos[0]) === 1 ? ctx.dest.pos[1] === ctx.orig.pos[1] + (ctx.color === "white" ? 1 : -1) : pawnDirAdvance(...ctx.orig.pos, ...ctx.dest.pos, ctx.color === "white"));
-      knight = (ctx) => knightDir(...ctx.orig.pos, ...ctx.dest.pos);
-      bishop = (ctx) => bishopDir(...ctx.orig.pos, ...ctx.dest.pos);
-      rook = (ctx) => rookDir(...ctx.orig.pos, ...ctx.dest.pos);
-      queen = (ctx) => bishop(ctx) || rook(ctx);
-      king = (ctx) => kingDirNonCastling(...ctx.orig.pos, ...ctx.dest.pos) || ctx.orig.pos[1] === ctx.dest.pos[1] && ctx.orig.pos[1] === (ctx.color === "white" ? 0 : 7) && (ctx.orig.pos[0] === 4 && (ctx.dest.pos[0] === 2 && ctx.rookFilesFriendlies.includes(0) || ctx.dest.pos[0] === 6 && ctx.rookFilesFriendlies.includes(7)) || ctx.rookFilesFriendlies.includes(ctx.dest.pos[0]));
-      mobilityByRole = { pawn, knight, bishop, rook, queen, king };
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/board.js
   function callUserFunction(f, ...args) {
     if (f)
       setTimeout(() => f(...args), 1);
   }
-  function toggleOrientation(state) {
-    state.orientation = opposite(state.orientation);
-    state.animation.current = state.draggable.current = state.selected = void 0;
+  function toggleOrientation(state2) {
+    state2.orientation = opposite(state2.orientation);
+    state2.animation.current = state2.draggable.current = state2.selected = void 0;
   }
-  function setPieces(state, pieces) {
+  function setPieces(state2, pieces) {
     for (const [key, piece] of pieces) {
       if (piece)
-        state.pieces.set(key, piece);
+        state2.pieces.set(key, piece);
       else
-        state.pieces.delete(key);
+        state2.pieces.delete(key);
     }
   }
-  function setCheck(state, color) {
-    state.check = void 0;
+  function setCheck(state2, color) {
+    state2.check = void 0;
     if (color === true)
-      color = state.turnColor;
+      color = state2.turnColor;
     if (color)
-      for (const [k, p] of state.pieces) {
+      for (const [k, p] of state2.pieces) {
         if (p.role === "king" && p.color === color) {
-          state.check = k;
+          state2.check = k;
         }
       }
   }
-  function setPremove(state, orig, dest, meta) {
-    unsetPredrop(state);
-    state.premovable.current = [orig, dest];
-    callUserFunction(state.premovable.events.set, orig, dest, meta);
+  function setPremove(state2, orig, dest, meta) {
+    unsetPredrop(state2);
+    state2.premovable.current = [orig, dest];
+    callUserFunction(state2.premovable.events.set, orig, dest, meta);
   }
-  function unsetPremove(state) {
-    if (state.premovable.current) {
-      state.premovable.current = void 0;
-      callUserFunction(state.premovable.events.unset);
+  function unsetPremove(state2) {
+    if (state2.premovable.current) {
+      state2.premovable.current = void 0;
+      callUserFunction(state2.premovable.events.unset);
     }
   }
-  function setPredrop(state, role, key) {
-    unsetPremove(state);
-    state.predroppable.current = { role, key };
-    callUserFunction(state.predroppable.events.set, role, key);
+  function setPredrop(state2, role, key) {
+    unsetPremove(state2);
+    state2.predroppable.current = { role, key };
+    callUserFunction(state2.predroppable.events.set, role, key);
   }
-  function unsetPredrop(state) {
-    const pd = state.predroppable;
+  function unsetPredrop(state2) {
+    const pd = state2.predroppable;
     if (pd.current) {
       pd.current = void 0;
       callUserFunction(pd.events.unset);
     }
   }
-  function tryAutoCastle(state, orig, dest) {
-    if (!state.autoCastle)
+  function tryAutoCastle(state2, orig, dest) {
+    if (!state2.autoCastle)
       return false;
-    const king2 = state.pieces.get(orig);
+    const king2 = state2.pieces.get(orig);
     if (!king2 || king2.role !== "king")
       return false;
     const origPos = key2pos(orig);
     const destPos = key2pos(dest);
     if (origPos[1] !== 0 && origPos[1] !== 7 || origPos[1] !== destPos[1])
       return false;
-    if (origPos[0] === 4 && !state.pieces.has(dest)) {
+    if (origPos[0] === 4 && !state2.pieces.has(dest)) {
       if (destPos[0] === 6)
         dest = pos2keyUnsafe([7, destPos[1]]);
       else if (destPos[0] === 2)
         dest = pos2keyUnsafe([0, destPos[1]]);
     }
-    const rook2 = state.pieces.get(dest);
+    const rook2 = state2.pieces.get(dest);
     if (!rook2 || rook2.color !== king2.color || rook2.role !== "rook")
       return false;
-    state.pieces.delete(orig);
-    state.pieces.delete(dest);
+    state2.pieces.delete(orig);
+    state2.pieces.delete(dest);
     if (origPos[0] < destPos[0]) {
-      state.pieces.set(pos2keyUnsafe([6, destPos[1]]), king2);
-      state.pieces.set(pos2keyUnsafe([5, destPos[1]]), rook2);
+      state2.pieces.set(pos2keyUnsafe([6, destPos[1]]), king2);
+      state2.pieces.set(pos2keyUnsafe([5, destPos[1]]), rook2);
     } else {
-      state.pieces.set(pos2keyUnsafe([2, destPos[1]]), king2);
-      state.pieces.set(pos2keyUnsafe([3, destPos[1]]), rook2);
+      state2.pieces.set(pos2keyUnsafe([2, destPos[1]]), king2);
+      state2.pieces.set(pos2keyUnsafe([3, destPos[1]]), rook2);
     }
     return true;
   }
-  function tryEnPassant(state, orig, dest) {
-    const origPiece = state.pieces.get(orig);
+  function tryEnPassant(state2, orig, dest) {
+    const origPiece = state2.pieces.get(orig);
     if (!origPiece || origPiece.role !== "pawn")
       return void 0;
     const origPos = key2pos(orig);
     const destPos = key2pos(dest);
     if (origPos[0] === destPos[0])
       return void 0;
-    if (state.pieces.has(dest))
+    if (state2.pieces.has(dest))
       return void 0;
     const captureKey = pos2key([destPos[0], origPos[1]]);
     if (!captureKey)
       return void 0;
-    const captured = state.pieces.get(captureKey);
+    const captured = state2.pieces.get(captureKey);
     if (!captured || captured.color === origPiece.color || captured.role !== "pawn")
       return void 0;
-    state.pieces.delete(captureKey);
+    state2.pieces.delete(captureKey);
     return captured;
   }
-  function baseMove(state, orig, dest) {
-    const origPiece = state.pieces.get(orig), destPiece = state.pieces.get(dest);
+  function baseMove(state2, orig, dest) {
+    const origPiece = state2.pieces.get(orig), destPiece = state2.pieces.get(dest);
     if (orig === dest || !origPiece)
       return false;
-    const captured = destPiece && destPiece.color !== origPiece.color ? destPiece : tryEnPassant(state, orig, dest);
-    if (dest === state.selected)
-      unselect(state);
-    callUserFunction(state.events.move, orig, dest, captured);
-    if (!tryAutoCastle(state, orig, dest)) {
-      state.pieces.set(dest, origPiece);
-      state.pieces.delete(orig);
+    const captured = destPiece && destPiece.color !== origPiece.color ? destPiece : tryEnPassant(state2, orig, dest);
+    if (dest === state2.selected)
+      unselect(state2);
+    callUserFunction(state2.events.move, orig, dest, captured);
+    if (!tryAutoCastle(state2, orig, dest)) {
+      state2.pieces.set(dest, origPiece);
+      state2.pieces.delete(orig);
     }
-    state.lastMove = [orig, dest];
-    state.check = void 0;
-    callUserFunction(state.events.change);
+    state2.lastMove = [orig, dest];
+    state2.check = void 0;
+    callUserFunction(state2.events.change);
     return captured || true;
   }
-  function baseNewPiece(state, piece, key, force) {
-    if (state.pieces.has(key)) {
+  function baseNewPiece(state2, piece, key, force) {
+    if (state2.pieces.has(key)) {
       if (force)
-        state.pieces.delete(key);
+        state2.pieces.delete(key);
       else
         return false;
     }
-    callUserFunction(state.events.dropNewPiece, piece, key);
-    state.pieces.set(key, piece);
-    state.lastMove = [key];
-    state.check = void 0;
-    callUserFunction(state.events.change);
-    state.movable.dests = void 0;
-    state.turnColor = opposite(state.turnColor);
+    callUserFunction(state2.events.dropNewPiece, piece, key);
+    state2.pieces.set(key, piece);
+    state2.lastMove = [key];
+    state2.check = void 0;
+    callUserFunction(state2.events.change);
+    state2.movable.dests = void 0;
+    state2.turnColor = opposite(state2.turnColor);
     return true;
   }
-  function baseUserMove(state, orig, dest) {
-    const result = baseMove(state, orig, dest);
-    if (result) {
-      state.movable.dests = void 0;
-      state.turnColor = opposite(state.turnColor);
-      state.animation.current = void 0;
+  function baseUserMove(state2, orig, dest) {
+    const result2 = baseMove(state2, orig, dest);
+    if (result2) {
+      state2.movable.dests = void 0;
+      state2.turnColor = opposite(state2.turnColor);
+      state2.animation.current = void 0;
     }
-    return result;
+    return result2;
   }
-  function userMove(state, orig, dest) {
-    if (canMove(state, orig, dest)) {
-      const result = baseUserMove(state, orig, dest);
-      if (result) {
-        const holdTime = state.hold.stop();
-        unselect(state);
+  function userMove(state2, orig, dest) {
+    if (canMove(state2, orig, dest)) {
+      const result2 = baseUserMove(state2, orig, dest);
+      if (result2) {
+        const holdTime = state2.hold.stop();
+        unselect(state2);
         const metadata = {
           premove: false,
-          ctrlKey: state.stats.ctrlKey,
+          ctrlKey: state2.stats.ctrlKey,
           holdTime
         };
-        if (result !== true)
-          metadata.captured = result;
-        callUserFunction(state.movable.events.after, orig, dest, metadata);
+        if (result2 !== true)
+          metadata.captured = result2;
+        callUserFunction(state2.movable.events.after, orig, dest, metadata);
         return true;
       }
-    } else if (canPremove(state, orig, dest)) {
-      setPremove(state, orig, dest, {
-        ctrlKey: state.stats.ctrlKey
+    } else if (canPremove(state2, orig, dest)) {
+      setPremove(state2, orig, dest, {
+        ctrlKey: state2.stats.ctrlKey
       });
-      unselect(state);
+      unselect(state2);
       return true;
     }
-    unselect(state);
+    unselect(state2);
     return false;
   }
-  function dropNewPiece(state, orig, dest, force) {
-    const piece = state.pieces.get(orig);
-    if (piece && (canDrop(state, orig, dest) || force)) {
-      state.pieces.delete(orig);
-      baseNewPiece(state, piece, dest, force);
-      callUserFunction(state.movable.events.afterNewPiece, piece.role, dest, {
+  function dropNewPiece(state2, orig, dest, force) {
+    const piece = state2.pieces.get(orig);
+    if (piece && (canDrop(state2, orig, dest) || force)) {
+      state2.pieces.delete(orig);
+      baseNewPiece(state2, piece, dest, force);
+      callUserFunction(state2.movable.events.afterNewPiece, piece.role, dest, {
         premove: false,
         predrop: false
       });
-    } else if (piece && canPredrop(state, orig, dest)) {
-      setPredrop(state, piece.role, dest);
+    } else if (piece && canPredrop(state2, orig, dest)) {
+      setPredrop(state2, piece.role, dest);
     } else {
-      unsetPremove(state);
-      unsetPredrop(state);
+      unsetPremove(state2);
+      unsetPredrop(state2);
     }
-    state.pieces.delete(orig);
-    unselect(state);
+    state2.pieces.delete(orig);
+    unselect(state2);
   }
-  function selectSquare(state, key, force) {
-    callUserFunction(state.events.select, key);
-    if (state.selected) {
-      if (state.selected === key && !state.draggable.enabled) {
-        unselect(state);
-        state.hold.cancel();
+  function selectSquare(state2, key, force) {
+    callUserFunction(state2.events.select, key);
+    if (state2.selected) {
+      if (state2.selected === key && !state2.draggable.enabled) {
+        unselect(state2);
+        state2.hold.cancel();
         return;
-      } else if ((state.selectable.enabled || force) && state.selected !== key) {
-        if (userMove(state, state.selected, key)) {
-          state.stats.dragged = false;
+      } else if ((state2.selectable.enabled || force) && state2.selected !== key) {
+        if (userMove(state2, state2.selected, key)) {
+          state2.stats.dragged = false;
           return;
         }
       }
     }
-    if ((state.selectable.enabled || state.draggable.enabled) && (isMovable(state, key) || isPremovable(state, key))) {
-      setSelected(state, key);
-      state.hold.start();
+    if ((state2.selectable.enabled || state2.draggable.enabled) && (isMovable(state2, key) || isPremovable(state2, key))) {
+      setSelected(state2, key);
+      state2.hold.start();
     }
   }
-  function setSelected(state, key) {
-    state.selected = key;
-    if (!isPremovable(state, key))
-      state.premovable.dests = void 0;
-    else if (!state.premovable.customDests)
-      state.premovable.dests = premove(state, key);
+  function setSelected(state2, key) {
+    state2.selected = key;
+    if (!isPremovable(state2, key))
+      state2.premovable.dests = void 0;
+    else if (!state2.premovable.customDests)
+      state2.premovable.dests = premove(state2, key);
   }
-  function unselect(state) {
-    state.selected = void 0;
-    state.premovable.dests = void 0;
-    state.hold.cancel();
+  function unselect(state2) {
+    state2.selected = void 0;
+    state2.premovable.dests = void 0;
+    state2.hold.cancel();
   }
-  function isMovable(state, orig) {
-    const piece = state.pieces.get(orig);
-    return !!piece && (state.movable.color === "both" || state.movable.color === piece.color && state.turnColor === piece.color);
+  function isMovable(state2, orig) {
+    const piece = state2.pieces.get(orig);
+    return !!piece && (state2.movable.color === "both" || state2.movable.color === piece.color && state2.turnColor === piece.color);
   }
-  function canDrop(state, orig, dest) {
-    const piece = state.pieces.get(orig);
-    return !!piece && (orig === dest || !state.pieces.has(dest)) && (state.movable.color === "both" || state.movable.color === piece.color && state.turnColor === piece.color);
+  var canMove = (state2, orig, dest) => orig !== dest && isMovable(state2, orig) && (state2.movable.free || !!state2.movable.dests?.get(orig)?.includes(dest));
+  function canDrop(state2, orig, dest) {
+    const piece = state2.pieces.get(orig);
+    return !!piece && (orig === dest || !state2.pieces.has(dest)) && (state2.movable.color === "both" || state2.movable.color === piece.color && state2.turnColor === piece.color);
   }
-  function isPremovable(state, orig) {
-    const piece = state.pieces.get(orig);
-    return !!piece && state.premovable.enabled && state.movable.color === piece.color && state.turnColor !== piece.color;
+  function isPremovable(state2, orig) {
+    const piece = state2.pieces.get(orig);
+    return !!piece && state2.premovable.enabled && state2.movable.color === piece.color && state2.turnColor !== piece.color;
   }
-  function canPredrop(state, orig, dest) {
-    const piece = state.pieces.get(orig);
-    const destPiece = state.pieces.get(dest);
-    return !!piece && (!destPiece || destPiece.color !== state.movable.color) && state.predroppable.enabled && (piece.role !== "pawn" || dest[1] !== "1" && dest[1] !== "8") && state.movable.color === piece.color && state.turnColor !== piece.color;
+  var canPremove = (state2, orig, dest) => orig !== dest && isPremovable(state2, orig) && (state2.premovable.customDests?.get(orig) ?? premove(state2, orig)).includes(dest);
+  function canPredrop(state2, orig, dest) {
+    const piece = state2.pieces.get(orig);
+    const destPiece = state2.pieces.get(dest);
+    return !!piece && (!destPiece || destPiece.color !== state2.movable.color) && state2.predroppable.enabled && (piece.role !== "pawn" || dest[1] !== "1" && dest[1] !== "8") && state2.movable.color === piece.color && state2.turnColor !== piece.color;
   }
-  function isDraggable(state, orig) {
-    const piece = state.pieces.get(orig);
-    return !!piece && state.draggable.enabled && (state.movable.color === "both" || state.movable.color === piece.color && (state.turnColor === piece.color || state.premovable.enabled));
+  function isDraggable(state2, orig) {
+    const piece = state2.pieces.get(orig);
+    return !!piece && state2.draggable.enabled && (state2.movable.color === "both" || state2.movable.color === piece.color && (state2.turnColor === piece.color || state2.premovable.enabled));
   }
-  function playPremove(state) {
-    const move3 = state.premovable.current;
+  function playPremove(state2) {
+    const move3 = state2.premovable.current;
     if (!move3)
       return false;
     const orig = move3[0], dest = move3[1];
     let success = false;
-    if (canMove(state, orig, dest)) {
-      const result = baseUserMove(state, orig, dest);
-      if (result) {
+    if (canMove(state2, orig, dest)) {
+      const result2 = baseUserMove(state2, orig, dest);
+      if (result2) {
         const metadata = { premove: true };
-        if (result !== true)
-          metadata.captured = result;
-        callUserFunction(state.movable.events.after, orig, dest, metadata);
+        if (result2 !== true)
+          metadata.captured = result2;
+        callUserFunction(state2.movable.events.after, orig, dest, metadata);
         success = true;
       }
     }
-    unsetPremove(state);
+    unsetPremove(state2);
     return success;
   }
-  function playPredrop(state, validate) {
-    const drop2 = state.predroppable.current;
+  function playPredrop(state2, validate) {
+    const drop2 = state2.predroppable.current;
     let success = false;
     if (!drop2)
       return false;
     if (validate(drop2)) {
       const piece = {
         role: drop2.role,
-        color: state.movable.color
+        color: state2.movable.color
       };
-      if (baseNewPiece(state, piece, drop2.key)) {
-        callUserFunction(state.movable.events.afterNewPiece, drop2.role, drop2.key, {
+      if (baseNewPiece(state2, piece, drop2.key)) {
+        callUserFunction(state2.movable.events.afterNewPiece, drop2.role, drop2.key, {
           premove: false,
           predrop: true
         });
         success = true;
       }
     }
-    unsetPredrop(state);
+    unsetPredrop(state2);
     return success;
   }
-  function cancelMove(state) {
-    unsetPremove(state);
-    unsetPredrop(state);
-    unselect(state);
+  function cancelMove(state2) {
+    unsetPremove(state2);
+    unsetPredrop(state2);
+    unselect(state2);
   }
-  function stop(state) {
-    state.movable.color = state.movable.dests = state.animation.current = void 0;
-    cancelMove(state);
+  function stop(state2) {
+    state2.movable.color = state2.movable.dests = state2.animation.current = void 0;
+    cancelMove(state2);
   }
   function getKeyAtDomPos(pos, asWhite, bounds) {
     let file2 = Math.floor(8 * (pos[0] - bounds.left) / bounds.width);
@@ -4034,18 +3991,26 @@
     const [, closestSnapIndex] = validSnapDistances.reduce((a, b, index) => a[0] < b ? a : [b, index], [validSnapDistances[0], 0]);
     return pos2key(validSnapPos[closestSnapIndex]);
   }
-  var canMove, canPremove, whitePov;
-  var init_board = __esm({
-    "node_modules/@lichess-org/chessground/dist/board.js"() {
-      init_premove();
-      init_util();
-      canMove = (state, orig, dest) => orig !== dest && isMovable(state, orig) && (state.movable.free || !!state.movable.dests?.get(orig)?.includes(dest));
-      canPremove = (state, orig, dest) => orig !== dest && isPremovable(state, orig) && (state.premovable.customDests?.get(orig) ?? premove(state, orig)).includes(dest);
-      whitePov = (s) => s.orientation === "white";
-    }
-  });
+  var whitePov = (s) => s.orientation === "white";
 
   // node_modules/@lichess-org/chessground/dist/fen.js
+  var initial = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+  var roles = {
+    p: "pawn",
+    r: "rook",
+    n: "knight",
+    b: "bishop",
+    q: "queen",
+    k: "king"
+  };
+  var letters = {
+    pawn: "p",
+    rook: "r",
+    knight: "n",
+    bishop: "b",
+    queen: "q",
+    king: "k"
+  };
   function read(fen) {
     if (fen === "start")
       fen = initial;
@@ -4102,63 +4067,39 @@
         return "1";
     }).join("")).join("/").replace(/1{2,}/g, (s) => s.length.toString());
   }
-  var initial, roles, letters;
-  var init_fen = __esm({
-    "node_modules/@lichess-org/chessground/dist/fen.js"() {
-      init_types();
-      init_util();
-      initial = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
-      roles = {
-        p: "pawn",
-        r: "rook",
-        n: "knight",
-        b: "bishop",
-        q: "queen",
-        k: "king"
-      };
-      letters = {
-        pawn: "p",
-        rook: "r",
-        knight: "n",
-        bishop: "b",
-        queen: "q",
-        king: "k"
-      };
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/config.js
-  function applyAnimation(state, config) {
+  function applyAnimation(state2, config) {
     if (config.animation) {
-      deepMerge(state.animation, config.animation);
-      if ((state.animation.duration || 0) < 70)
-        state.animation.enabled = false;
+      deepMerge(state2.animation, config.animation);
+      if ((state2.animation.duration || 0) < 70)
+        state2.animation.enabled = false;
     }
   }
-  function configure(state, config) {
+  function configure(state2, config) {
     if (config.movable?.dests)
-      state.movable.dests = void 0;
+      state2.movable.dests = void 0;
     if (config.drawable?.autoShapes)
-      state.drawable.autoShapes = [];
-    deepMerge(state, config);
+      state2.drawable.autoShapes = [];
+    deepMerge(state2, config);
     if (config.fen) {
-      state.pieces = read(config.fen);
-      state.drawable.shapes = config.drawable?.shapes || [];
+      state2.pieces = read(config.fen);
+      state2.drawable.shapes = config.drawable?.shapes || [];
     }
     if ("check" in config)
-      setCheck(state, config.check || false);
+      setCheck(state2, config.check || false);
     if ("lastMove" in config && !config.lastMove)
-      state.lastMove = void 0;
+      state2.lastMove = void 0;
     else if (config.lastMove)
-      state.lastMove = config.lastMove;
-    if (state.selected)
-      setSelected(state, state.selected);
-    applyAnimation(state, config);
-    if (!state.movable.rookCastle && state.movable.dests) {
-      const rank2 = state.movable.color === "white" ? "1" : "8", kingStartPos = "e" + rank2, dests = state.movable.dests.get(kingStartPos), king2 = state.pieces.get(kingStartPos);
+      state2.lastMove = config.lastMove;
+    if (state2.selected)
+      setSelected(state2, state2.selected);
+    applyAnimation(state2, config);
+    if (!state2.movable.rookCastle && state2.movable.dests) {
+      const rank2 = state2.movable.color === "white" ? "1" : "8", kingStartPos = "e" + rank2, dests = state2.movable.dests.get(kingStartPos), king2 = state2.pieces.get(kingStartPos);
       if (!dests || !king2 || king2.role !== "king")
         return;
-      state.movable.dests.set(kingStartPos, dests.filter((d) => !(d === "a" + rank2 && dests.includes("c" + rank2)) && !(d === "h" + rank2 && dests.includes("g" + rank2))));
+      state2.movable.dests.set(kingStartPos, dests.filter((d) => !(d === "a" + rank2 && dests.includes("c" + rank2)) && !(d === "h" + rank2 && dests.includes("g" + rank2))));
     }
   }
   function deepMerge(base, extend) {
@@ -4177,78 +4118,75 @@
     const proto = Object.getPrototypeOf(o);
     return proto === Object.prototype || proto === null;
   }
-  var init_config = __esm({
-    "node_modules/@lichess-org/chessground/dist/config.js"() {
-      init_board();
-      init_fen();
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/draw.js
-  function start(state, e) {
+  var brushes = ["green", "red", "blue", "yellow"];
+  function start(state2, e) {
     if (e.touches && e.touches.length > 1)
       return;
     e.stopPropagation();
     e.preventDefault();
     if (e.ctrlKey) {
-      unselect(state);
+      unselect(state2);
     } else {
-      cancelMove(state);
+      cancelMove(state2);
     }
-    const pos = eventPosition(e), orig = getKeyAtDomPos(pos, whitePov(state), state.dom.bounds());
+    const pos = eventPosition(e), orig = getKeyAtDomPos(pos, whitePov(state2), state2.dom.bounds());
     if (!orig)
       return;
-    state.drawable.current = {
+    state2.drawable.current = {
       orig,
       pos,
       brush: eventBrush(e),
-      snapToValidMove: state.drawable.defaultSnapToValidMove
+      snapToValidMove: state2.drawable.defaultSnapToValidMove
     };
-    processDraw(state);
+    processDraw(state2);
   }
-  function processDraw(state) {
+  function processDraw(state2) {
     requestAnimationFrame(() => {
-      const cur = state.drawable.current;
+      const cur = state2.drawable.current;
       if (cur) {
-        const keyAtDomPos = getKeyAtDomPos(cur.pos, whitePov(state), state.dom.bounds());
+        const keyAtDomPos = getKeyAtDomPos(cur.pos, whitePov(state2), state2.dom.bounds());
         if (!keyAtDomPos) {
           cur.snapToValidMove = false;
         }
-        const mouseSq = cur.snapToValidMove ? getSnappedKeyAtDomPos(cur.orig, cur.pos, whitePov(state), state.dom.bounds()) : keyAtDomPos;
+        const mouseSq = cur.snapToValidMove ? getSnappedKeyAtDomPos(cur.orig, cur.pos, whitePov(state2), state2.dom.bounds()) : keyAtDomPos;
         if (mouseSq !== cur.mouseSq) {
           cur.mouseSq = mouseSq;
           cur.dest = mouseSq !== cur.orig ? mouseSq : void 0;
-          state.dom.redrawNow();
+          state2.dom.redrawNow();
         }
-        processDraw(state);
+        processDraw(state2);
       }
     });
   }
-  function move(state, e) {
-    if (state.drawable.current)
-      state.drawable.current.pos = eventPosition(e);
+  function move(state2, e) {
+    if (state2.drawable.current)
+      state2.drawable.current.pos = eventPosition(e);
   }
-  function end(state) {
-    const cur = state.drawable.current;
+  function end(state2) {
+    const cur = state2.drawable.current;
     if (cur) {
       if (cur.mouseSq)
-        addShape(state.drawable, cur);
-      cancel(state);
+        addShape(state2.drawable, cur);
+      cancel(state2);
     }
   }
-  function cancel(state) {
-    if (state.drawable.current) {
-      state.drawable.current = void 0;
-      state.dom.redraw();
+  function cancel(state2) {
+    if (state2.drawable.current) {
+      state2.drawable.current = void 0;
+      state2.dom.redraw();
     }
   }
-  function clear(state) {
-    if (state.drawable.shapes.length) {
-      state.drawable.shapes = [];
-      state.dom.redraw();
-      onChange(state.drawable);
+  function clear(state2) {
+    if (state2.drawable.shapes.length) {
+      state2.drawable.shapes = [];
+      state2.dom.redraw();
+      onChange(state2.drawable);
     }
   }
+  var sameEndpoints = (s1, s2) => s1.orig === s2.orig && s1.dest === s2.dest;
+  var sameColor = (s1, s2) => s1.brush === s2.brush;
   function eventBrush(e) {
     const modA = (e.shiftKey || e.ctrlKey) && isRightButton(e);
     const modB = e.altKey || e.metaKey || e.getModifierState?.("AltGraph");
@@ -4270,16 +4208,6 @@
     if (drawable.onChange)
       drawable.onChange(drawable.shapes);
   }
-  var brushes, sameEndpoints, sameColor;
-  var init_draw = __esm({
-    "node_modules/@lichess-org/chessground/dist/draw.js"() {
-      init_board();
-      init_util();
-      brushes = ["green", "red", "blue", "yellow"];
-      sameEndpoints = (s1, s2) => s1.orig === s2.orig && s1.dest === s2.dest;
-      sameColor = (s1, s2) => s1.brush === s2.brush;
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/drag.js
   function start2(s, e) {
@@ -4304,7 +4232,7 @@
     const hadPredrop = !!s.predroppable.current;
     s.stats.ctrlKey = e.ctrlKey;
     if (s.selected && canMove(s, s.selected, orig)) {
-      anim((state) => selectSquare(state, orig), s);
+      anim((state2) => selectSquare(state2, orig), s);
     } else {
       selectSquare(s, orig);
     }
@@ -4495,138 +4423,116 @@
     }
     return void 0;
   }
-  var init_drag = __esm({
-    "node_modules/@lichess-org/chessground/dist/drag.js"() {
-      init_anim();
-      init_board();
-      init_draw();
-      init_util();
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/explosion.js
-  function explosion(state, keys) {
-    state.exploding = { stage: 1, keys };
-    state.dom.redraw();
+  function explosion(state2, keys) {
+    state2.exploding = { stage: 1, keys };
+    state2.dom.redraw();
     setTimeout(() => {
-      setStage(state, 2);
-      setTimeout(() => setStage(state, void 0), 120);
+      setStage(state2, 2);
+      setTimeout(() => setStage(state2, void 0), 120);
     }, 120);
   }
-  function setStage(state, stage) {
-    if (state.exploding) {
+  function setStage(state2, stage) {
+    if (state2.exploding) {
       if (stage)
-        state.exploding.stage = stage;
+        state2.exploding.stage = stage;
       else
-        state.exploding = void 0;
-      state.dom.redraw();
+        state2.exploding = void 0;
+      state2.dom.redraw();
     }
   }
-  var init_explosion = __esm({
-    "node_modules/@lichess-org/chessground/dist/explosion.js"() {
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/api.js
-  function start3(state, redrawAll) {
+  function start3(state2, redrawAll) {
     function toggleOrientation2() {
-      toggleOrientation(state);
+      toggleOrientation(state2);
       redrawAll();
     }
     return {
       set(config) {
-        if (config.orientation && config.orientation !== state.orientation)
+        if (config.orientation && config.orientation !== state2.orientation)
           toggleOrientation2();
-        applyAnimation(state, config);
-        (config.fen ? anim : render)((state2) => configure(state2, config), state);
+        applyAnimation(state2, config);
+        (config.fen ? anim : render)((state3) => configure(state3, config), state2);
       },
-      state,
-      getFen: () => write(state.pieces),
+      state: state2,
+      getFen: () => write(state2.pieces),
       toggleOrientation: toggleOrientation2,
       setPieces(pieces) {
-        anim((state2) => setPieces(state2, pieces), state);
+        anim((state3) => setPieces(state3, pieces), state2);
       },
       selectSquare(key, force) {
         if (key)
-          anim((state2) => selectSquare(state2, key, force), state);
-        else if (state.selected) {
-          unselect(state);
-          state.dom.redraw();
+          anim((state3) => selectSquare(state3, key, force), state2);
+        else if (state2.selected) {
+          unselect(state2);
+          state2.dom.redraw();
         }
       },
       move(orig, dest) {
-        anim((state2) => baseMove(state2, orig, dest), state);
+        anim((state3) => baseMove(state3, orig, dest), state2);
       },
       newPiece(piece, key) {
-        anim((state2) => baseNewPiece(state2, piece, key), state);
+        anim((state3) => baseNewPiece(state3, piece, key), state2);
       },
       playPremove() {
-        if (state.premovable.current) {
-          if (anim(playPremove, state))
+        if (state2.premovable.current) {
+          if (anim(playPremove, state2))
             return true;
-          state.dom.redraw();
+          state2.dom.redraw();
         }
         return false;
       },
       playPredrop(validate) {
-        if (state.predroppable.current) {
-          const result = playPredrop(state, validate);
-          state.dom.redraw();
-          return result;
+        if (state2.predroppable.current) {
+          const result2 = playPredrop(state2, validate);
+          state2.dom.redraw();
+          return result2;
         }
         return false;
       },
       cancelPremove() {
-        render(unsetPremove, state);
+        render(unsetPremove, state2);
       },
       cancelPredrop() {
-        render(unsetPredrop, state);
+        render(unsetPredrop, state2);
       },
       cancelMove() {
-        render((state2) => {
-          cancelMove(state2);
-          cancel2(state2);
-        }, state);
+        render((state3) => {
+          cancelMove(state3);
+          cancel2(state3);
+        }, state2);
       },
       stop() {
-        render((state2) => {
-          stop(state2);
-          cancel2(state2);
-        }, state);
+        render((state3) => {
+          stop(state3);
+          cancel2(state3);
+        }, state2);
       },
       explode(keys) {
-        explosion(state, keys);
+        explosion(state2, keys);
       },
       setAutoShapes(shapes) {
-        render((state2) => state2.drawable.autoShapes = shapes, state);
+        render((state3) => state3.drawable.autoShapes = shapes, state2);
       },
       setShapes(shapes) {
-        render((state2) => state2.drawable.shapes = shapes.slice(), state);
+        render((state3) => state3.drawable.shapes = shapes.slice(), state2);
       },
       getKeyAtDomPos(pos) {
-        return getKeyAtDomPos(pos, whitePov(state), state.dom.bounds());
+        return getKeyAtDomPos(pos, whitePov(state2), state2.dom.bounds());
       },
       redrawAll,
       dragNewPiece(piece, event, force) {
-        dragNewPiece(state, piece, event, force);
+        dragNewPiece(state2, piece, event, force);
       },
       destroy() {
-        stop(state);
-        state.dom.unbind?.();
-        state.dom.destroyed = true;
+        stop(state2);
+        state2.dom.unbind?.();
+        state2.dom.destroyed = true;
       }
     };
   }
-  var init_api = __esm({
-    "node_modules/@lichess-org/chessground/dist/api.js"() {
-      init_anim();
-      init_board();
-      init_config();
-      init_drag();
-      init_explosion();
-      init_fen();
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/sync.js
   function syncShapes(shapes, root, renderShape3) {
@@ -4649,14 +4555,10 @@
         root.appendChild(renderShape3(sc));
     }
   }
-  var init_sync = __esm({
-    "node_modules/@lichess-org/chessground/dist/sync.js"() {
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/autoPieces.js
-  function render2(state, autoPieceEl) {
-    const autoPieces = state.drawable.autoShapes.filter((autoShape) => autoShape.piece);
+  function render2(state2, autoPieceEl) {
+    const autoPieces = state2.drawable.autoShapes.filter((autoShape) => autoShape.piece);
     const autoPieceShapes = autoPieces.map((s) => {
       return {
         shape: s,
@@ -4665,17 +4567,17 @@
         pendingErase: false
       };
     });
-    syncShapes(autoPieceShapes, autoPieceEl, (shape) => renderShape(state, shape, state.dom.bounds()));
+    syncShapes(autoPieceShapes, autoPieceEl, (shape) => renderShape(state2, shape, state2.dom.bounds()));
   }
-  function renderResized(state) {
-    const asWhite = whitePov(state), posToTranslate2 = posToTranslate(state.dom.bounds());
-    let el = state.dom.elements.autoPieces?.firstChild;
+  function renderResized(state2) {
+    const asWhite = whitePov(state2), posToTranslate2 = posToTranslate(state2.dom.bounds());
+    let el = state2.dom.elements.autoPieces?.firstChild;
     while (el) {
       translateAndScale(el, posToTranslate2(key2pos(el.cgKey), asWhite), el.cgScale);
       el = el.nextSibling;
     }
   }
-  function renderShape(state, { shape, hash: hash2 }, bounds) {
+  function renderShape(state2, { shape, hash: hash2 }, bounds) {
     const orig = shape.orig;
     const role = shape.piece?.role;
     const color = shape.piece?.color;
@@ -4684,18 +4586,10 @@
     pieceEl.setAttribute("cgHash", hash2);
     pieceEl.cgKey = orig;
     pieceEl.cgScale = scale;
-    translateAndScale(pieceEl, posToTranslate(bounds)(key2pos(orig), whitePov(state)), scale);
+    translateAndScale(pieceEl, posToTranslate(bounds)(key2pos(orig), whitePov(state2)), scale);
     return pieceEl;
   }
-  var hash;
-  var init_autoPieces = __esm({
-    "node_modules/@lichess-org/chessground/dist/autoPieces.js"() {
-      init_board();
-      init_sync();
-      init_util();
-      hash = (autoPiece) => [autoPiece.orig, autoPiece.piece?.role, autoPiece.piece?.color, autoPiece.piece?.scale].join(",");
-    }
-  });
+  var hash = (autoPiece) => [autoPiece.orig, autoPiece.piece?.role, autoPiece.piece?.color, autoPiece.piece?.scale].join(",");
 
   // node_modules/@lichess-org/chessground/dist/drop.js
   function drop(s, e) {
@@ -4713,13 +4607,6 @@
     }
     s.dom.redraw();
   }
-  var init_drop = __esm({
-    "node_modules/@lichess-org/chessground/dist/drop.js"() {
-      init_board();
-      init_drag();
-      init_util();
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/events.js
   function bindBoard(s) {
@@ -4762,37 +4649,28 @@
     el.addEventListener(eventName, callback, options);
     return () => el.removeEventListener(eventName, callback, options);
   }
-  var startDragOrDraw, dragOrDraw;
-  var init_events = __esm({
-    "node_modules/@lichess-org/chessground/dist/events.js"() {
-      init_drag();
-      init_draw();
-      init_drop();
-      init_util();
-      startDragOrDraw = (s) => (e) => {
-        if (s.draggable.current)
-          cancel2(s);
-        else if (s.drawable.current)
-          cancel(s);
-        else if (e.shiftKey || isRightButton(e)) {
-          if (s.drawable.enabled)
-            start(s, e);
-        } else if (!s.viewOnly) {
-          if (s.dropmode.active)
-            drop(s, e);
-          else
-            start2(s, e);
-        }
-      };
-      dragOrDraw = (s, withDrag, withDraw) => (e) => {
-        if (s.drawable.current) {
-          if (s.drawable.enabled)
-            withDraw(s, e);
-        } else if (!s.viewOnly)
-          withDrag(s, e);
-      };
+  var startDragOrDraw = (s) => (e) => {
+    if (s.draggable.current)
+      cancel2(s);
+    else if (s.drawable.current)
+      cancel(s);
+    else if (e.shiftKey || isRightButton(e)) {
+      if (s.drawable.enabled)
+        start(s, e);
+    } else if (!s.viewOnly) {
+      if (s.dropmode.active)
+        drop(s, e);
+      else
+        start2(s, e);
     }
-  });
+  };
+  var dragOrDraw = (s, withDrag, withDraw) => (e) => {
+    if (s.drawable.current) {
+      if (s.drawable.enabled)
+        withDraw(s, e);
+    } else if (!s.viewOnly)
+      withDrag(s, e);
+  };
 
   // node_modules/@lichess-org/chessground/dist/render.js
   function render3(s) {
@@ -4932,6 +4810,8 @@
     s.addDimensionsCssVarsTo?.style.setProperty("---cg-width", width + "px");
     s.addDimensionsCssVarsTo?.style.setProperty("---cg-height", height + "px");
   }
+  var isPieceNode = (el) => el.tagName === "PIECE";
+  var isSquareNode = (el) => el.tagName === "SQUARE";
   function removeNodes(s, nodes) {
     for (const node2 of nodes)
       s.dom.elements.board.removeChild(node2);
@@ -4942,6 +4822,8 @@
     const z = asWhite ? minZ + 7 - rank2 : minZ + rank2;
     return `${z}`;
   }
+  var pieceNameOf = (piece) => `${piece.color} ${piece.role}`;
+  var normalizeLastMoveStandardRookCastle = (s, k) => !!s.lastMove?.[1] && !s.pieces.has(s.lastMove[1]) && s.lastMove[0][0] === "e" && ["h", "a"].includes(s.lastMove[1][0]) && s.lastMove[0][1] === s.lastMove[1][1] && squaresBetween(...key2pos(s.lastMove[0]), ...key2pos(s.lastMove[1])).some((sq) => s.pieces.has(sq)) ? (k > s.lastMove[0] ? "g" : "c") + k[1] : k;
   function computeSquareClasses(s) {
     const squares = /* @__PURE__ */ new Map();
     if (s.lastMove && s.highlight.lastMove)
@@ -4989,18 +4871,6 @@
     else
       map.set(key, [value]);
   }
-  var isPieceNode, isSquareNode, pieceNameOf, normalizeLastMoveStandardRookCastle;
-  var init_render = __esm({
-    "node_modules/@lichess-org/chessground/dist/render.js"() {
-      init_board();
-      init_util();
-      init_util();
-      isPieceNode = (el) => el.tagName === "PIECE";
-      isSquareNode = (el) => el.tagName === "SQUARE";
-      pieceNameOf = (piece) => `${piece.color} ${piece.role}`;
-      normalizeLastMoveStandardRookCastle = (s, k) => !!s.lastMove?.[1] && !s.pieces.has(s.lastMove[1]) && s.lastMove[0][0] === "e" && ["h", "a"].includes(s.lastMove[1][0]) && s.lastMove[0][1] === s.lastMove[1][1] && squaresBetween(...key2pos(s.lastMove[0]), ...key2pos(s.lastMove[1])).some((sq) => s.pieces.has(sq)) ? (k > s.lastMove[0] ? "g" : "c") + k[1] : k;
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/state.js
   function defaults() {
@@ -5099,12 +4969,6 @@
       hold: timer()
     };
   }
-  var init_state = __esm({
-    "node_modules/@lichess-org/chessground/dist/state.js"() {
-      init_fen();
-      init_util();
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/svg.js
   function createDefs() {
@@ -5114,12 +4978,12 @@
     defs.appendChild(filter);
     return defs;
   }
-  function renderSvg(state, els) {
-    const d = state.drawable, curD = d.current, cur = curD && curD.mouseSq ? curD : void 0, dests = /* @__PURE__ */ new Map(), bounds = state.dom.bounds(), nonPieceAutoShapes = d.autoShapes.filter((autoShape) => !autoShape.piece);
+  function renderSvg(state2, els) {
+    const d = state2.drawable, curD = d.current, cur = curD && curD.mouseSq ? curD : void 0, dests = /* @__PURE__ */ new Map(), bounds = state2.dom.bounds(), nonPieceAutoShapes = d.autoShapes.filter((autoShape) => !autoShape.piece);
     for (const s of d.shapes.concat(nonPieceAutoShapes).concat(cur ? [cur] : [])) {
       if (!s.dest)
         continue;
-      const sources = dests.get(s.dest) ?? /* @__PURE__ */ new Set(), from = pos2user(orient(key2pos(s.orig), state.orientation), bounds), to = pos2user(orient(key2pos(s.dest), state.orientation), bounds);
+      const sources = dests.get(s.dest) ?? /* @__PURE__ */ new Set(), from = pos2user(orient(key2pos(s.orig), state2.orientation), bounds), to = pos2user(orient(key2pos(s.dest), state2.orientation), bounds);
       sources.add(angleToSlot(moveAngle(from, to)));
       dests.set(s.dest, sources);
     }
@@ -5142,11 +5006,11 @@
         pendingErase: false
       });
     const fullHash = shapes.map((sc) => sc.hash).join(";");
-    if (fullHash === state.drawable.prevSvgHash)
+    if (fullHash === state2.drawable.prevSvgHash)
       return;
-    state.drawable.prevSvgHash = fullHash;
+    state2.drawable.prevSvgHash = fullHash;
     syncDefs(d, shapes, els);
-    syncShapes2(shapes, els, (s) => renderShape2(state, s, d.brushes, dests, bounds));
+    syncShapes2(shapes, els, (s) => renderShape2(state2, s, d.brushes, dests, bounds));
   }
   function syncDefs(d, shapes, els) {
     for (const shapesEl of [els.shapes, els.shapesBelow]) {
@@ -5224,6 +5088,8 @@
       below && "below"
     ].filter(Boolean).join(",");
   }
+  var pieceHash = (piece) => [piece.color, piece.role, piece.scale].filter(Boolean).join(",");
+  var modifiersHash = (m) => [m.lineWidth, m.hilite].filter(Boolean).join(",");
   function textHash(s) {
     let h = 0;
     for (let i = 0; i < s.length; i++) {
@@ -5231,8 +5097,8 @@
     }
     return h.toString();
   }
-  function renderShape2(state, { shape, current, pendingErase, hash: hash2 }, brushes2, dests, bounds) {
-    const from = pos2user(orient(key2pos(shape.orig), state.orientation), bounds), to = shape.dest ? pos2user(orient(key2pos(shape.dest), state.orientation), bounds) : from, brush = shape.brush && makeCustomBrush(brushes2[shape.brush], shape.modifiers), slots = dests.get(shape.dest), svgs = [];
+  function renderShape2(state2, { shape, current, pendingErase, hash: hash2 }, brushes2, dests, bounds) {
+    const from = pos2user(orient(key2pos(shape.orig), state2.orientation), bounds), to = shape.dest ? pos2user(orient(key2pos(shape.dest), state2.orientation), bounds) : from, brush = shape.brush && makeCustomBrush(brushes2[shape.brush], shape.modifiers), slots = dests.get(shape.dest), svgs = [];
     if (brush) {
       const el = setAttributes(createElement("g"), { cgHash: hash2 });
       svgs.push({ el });
@@ -5345,6 +5211,13 @@
     g.appendChild(labelEl);
     return g;
   }
+  var orient = (pos, color) => color === "white" ? pos : [7 - pos[0], 7 - pos[1]];
+  var mod = (n, m) => (n % m + m) % m;
+  var rotateAngleSlot = (slot, steps) => mod(slot + steps, 16);
+  var anyTwoCloserThan90Degrees = (slots) => [...slots].some((slot) => [-3, -2, -1, 1, 2, 3].some((i) => slots.has(rotateAngleSlot(slot, i))));
+  var isShort = (dest, dests) => !!dest && dests.has(dest) && anyTwoCloserThan90Degrees(dests.get(dest));
+  var createElement = (tagName) => document.createElementNS("http://www.w3.org/2000/svg", tagName);
+  var angleCount = (dest, dests) => dest && dests.has(dest) ? dests.get(dest).size : 0;
   function setAttributes(el, attrs) {
     for (const key in attrs) {
       if (Object.prototype.hasOwnProperty.call(attrs, key))
@@ -5352,10 +5225,20 @@
     }
     return el;
   }
+  var makeCustomBrush = (base, modifiers) => !modifiers ? base : {
+    color: base.color,
+    opacity: Math.round(base.opacity * 10) / 10,
+    lineWidth: Math.round(modifiers.lineWidth || base.lineWidth),
+    key: [base.key, modifiers.lineWidth].filter(Boolean).join("")
+  };
+  var circleWidth = () => [3 / 64, 4 / 64];
+  var lineWidth = (brush, current) => (brush.lineWidth || 10) * (current ? 0.85 : 1) / 64;
   function hiliteOf(shape) {
     const hilite = shape.modifiers?.hilite;
     return { key: hilite && `hilite-${hilite.replace("#", "")}`, color: hilite };
   }
+  var opacity = (brush, current, pendingErase) => (brush.opacity || 1) * (pendingErase ? 0.6 : current ? 0.9 : 1);
+  var arrowMargin = (shorten) => (shorten ? 20 : 10) / 64;
   function pos2user(pos, bounds) {
     const xScale = Math.min(1, bounds.width / bounds.height);
     const yScale = Math.min(1, bounds.height / bounds.width);
@@ -5375,6 +5258,9 @@
       stroke: "none"
     });
   }
+  var angleToSlot = (angle) => mod(Math.round(angle * 8 / Math.PI), 16);
+  var moveAngle = (from, to) => Math.atan2(to[1] - from[1], to[0] - from[0]) + Math.PI;
+  var dist = (from, to) => Math.sqrt([from[0] - to[0], from[1] - to[1]].reduce((acc, x) => acc + x * x, 0));
   function labelCoords(from, to, slots) {
     let mag = dist(from, to);
     const angle = moveAngle(from, to);
@@ -5389,35 +5275,6 @@
     }
     return [from[0] - Math.cos(angle) * mag, from[1] - Math.sin(angle) * mag].map((c) => c + 0.5);
   }
-  var pieceHash, modifiersHash, orient, mod, rotateAngleSlot, anyTwoCloserThan90Degrees, isShort, createElement, angleCount, makeCustomBrush, circleWidth, lineWidth, opacity, arrowMargin, angleToSlot, moveAngle, dist;
-  var init_svg = __esm({
-    "node_modules/@lichess-org/chessground/dist/svg.js"() {
-      init_draw();
-      init_util();
-      pieceHash = (piece) => [piece.color, piece.role, piece.scale].filter(Boolean).join(",");
-      modifiersHash = (m) => [m.lineWidth, m.hilite].filter(Boolean).join(",");
-      orient = (pos, color) => color === "white" ? pos : [7 - pos[0], 7 - pos[1]];
-      mod = (n, m) => (n % m + m) % m;
-      rotateAngleSlot = (slot, steps) => mod(slot + steps, 16);
-      anyTwoCloserThan90Degrees = (slots) => [...slots].some((slot) => [-3, -2, -1, 1, 2, 3].some((i) => slots.has(rotateAngleSlot(slot, i))));
-      isShort = (dest, dests) => !!dest && dests.has(dest) && anyTwoCloserThan90Degrees(dests.get(dest));
-      createElement = (tagName) => document.createElementNS("http://www.w3.org/2000/svg", tagName);
-      angleCount = (dest, dests) => dest && dests.has(dest) ? dests.get(dest).size : 0;
-      makeCustomBrush = (base, modifiers) => !modifiers ? base : {
-        color: base.color,
-        opacity: Math.round(base.opacity * 10) / 10,
-        lineWidth: Math.round(modifiers.lineWidth || base.lineWidth),
-        key: [base.key, modifiers.lineWidth].filter(Boolean).join("")
-      };
-      circleWidth = () => [3 / 64, 4 / 64];
-      lineWidth = (brush, current) => (brush.lineWidth || 10) * (current ? 0.85 : 1) / 64;
-      opacity = (brush, current, pendingErase) => (brush.opacity || 1) * (pendingErase ? 0.6 : current ? 0.9 : 1);
-      arrowMargin = (shorten) => (shorten ? 20 : 10) / 64;
-      angleToSlot = (angle) => mod(Math.round(angle * 8 / Math.PI), 16);
-      moveAngle = (from, to) => Math.atan2(to[1] - from[1], to[0] - from[0]) + Math.PI;
-      dist = (from, to) => Math.sqrt([from[0] - to[0], from[1] - to[1]].reduce((acc, x) => acc + x * x, 0));
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/wrap.js
   function renderWrap(element, s) {
@@ -5487,13 +5344,6 @@
     });
     return el;
   }
-  var init_wrap = __esm({
-    "node_modules/@lichess-org/chessground/dist/wrap.js"() {
-      init_svg();
-      init_types();
-      init_util();
-    }
-  });
 
   // node_modules/@lichess-org/chessground/dist/chessground.js
   function Chessground(element, config) {
@@ -5502,33 +5352,33 @@
     function redrawAll() {
       const prevUnbind = "dom" in maybeState ? maybeState.dom.unbind : void 0;
       const elements = renderWrap(element, maybeState), bounds = memo(() => elements.board.getBoundingClientRect()), redrawNow = (skipSvg) => {
-        render3(state);
+        render3(state2);
         if (elements.autoPieces)
-          render2(state, elements.autoPieces);
+          render2(state2, elements.autoPieces);
         if (!skipSvg && elements.shapes)
-          renderSvg(state, elements);
+          renderSvg(state2, elements);
       }, onResize = () => {
-        updateBounds(state);
-        renderResized2(state);
+        updateBounds(state2);
+        renderResized2(state2);
         if (elements.autoPieces)
-          renderResized(state);
+          renderResized(state2);
       };
-      const state = maybeState;
-      state.dom = {
+      const state2 = maybeState;
+      state2.dom = {
         elements,
         bounds,
         redraw: debounceRedraw(redrawNow),
         redrawNow,
         unbind: prevUnbind
       };
-      state.drawable.prevSvgHash = "";
-      updateBounds(state);
+      state2.drawable.prevSvgHash = "";
+      updateBounds(state2);
       redrawNow(false);
-      bindBoard(state);
+      bindBoard(state2);
       if (!prevUnbind)
-        state.dom.unbind = bindDocument(state, onResize);
-      state.events.insert?.(elements);
-      return state;
+        state2.dom.unbind = bindDocument(state2, onResize);
+      state2.events.insert?.(elements);
+      return state2;
     }
     return start3(redrawAll(), redrawAll);
   }
@@ -5544,21 +5394,17 @@
       });
     };
   }
-  var init_chessground = __esm({
-    "node_modules/@lichess-org/chessground/dist/chessground.js"() {
-      init_api();
-      init_autoPieces();
-      init_config();
-      init_events();
-      init_render();
-      init_state();
-      init_svg();
-      init_util();
-      init_wrap();
-    }
-  });
 
   // material.ts
+  var roles2 = {
+    p: "pawn",
+    n: "knight",
+    b: "bishop",
+    r: "rook",
+    q: "queen",
+    k: "king"
+  };
+  var charToRole = (c) => roles2[c.toLowerCase()];
   function getMaterialDiff(chess) {
     const diff2 = {
       white: { king: 0, queen: 0, rook: 0, bishop: 0, knight: 0, pawn: 0 },
@@ -5584,1851 +5430,1836 @@
   function getScore(diff2) {
     return (diff2.white.queen - diff2.black.queen) * 9 + (diff2.white.rook - diff2.black.rook) * 5 + (diff2.white.bishop - diff2.black.bishop) * 3 + (diff2.white.knight - diff2.black.knight) * 3 + (diff2.white.pawn - diff2.black.pawn);
   }
-  var roles2, charToRole;
-  var init_material = __esm({
-    "material.ts"() {
-      init_util();
-      roles2 = {
-        p: "pawn",
-        n: "knight",
-        b: "bishop",
-        r: "rook",
-        q: "queen",
-        k: "king"
-      };
-      charToRole = (c) => roles2[c.toLowerCase()];
-    }
-  });
 
   // engine.js
-  function cancel3() {
-    if (!pending) return;
-    clearTimeout(pending.alarm);
-    pending.worker?.terminate();
-    pending = void 0;
+  var worker;
+  var state = "stopped";
+  var active;
+  var queued;
+  var pending;
+  function clearJob(job) {
+    if (!job) return;
+    clearTimeout(job.alarm);
+    clearTimeout(job.delivery);
   }
-  function search(moves, legal, level, cb, limit = 2e3) {
-    cancel3();
-    const job = pending = {};
-    const start4 = performance.now();
-    const sample = () => legal[Math.floor(Math.random() * legal.length)];
-    const finish = (uci, failed = false) => {
-      if (pending !== job) return;
-      clearTimeout(job.alarm);
-      job.worker?.terminate();
-      const wait = Math.max(
-        0,
-        Math.min(limit / 2, 440) - performance.now() + start4
-      );
-      job.alarm = setTimeout(() => {
-        if (pending === job) {
-          pending = null;
-          cb(uci, failed);
-        }
-      }, wait);
-    };
-    if (Math.random() < [0, 0.88, 0.58, 0.34, 0.16, 0.055, 0, 0, 0, 0, 0][level])
-      return finish(sample());
-    const skill = [0, 0, 0, 0, 1, 3, 6, 9, 13, 17, 20][level];
-    const depth = [0, 1, 1, 2, 3, 4, 6, 8, 11, 15, 24][level];
-    const ms = Math.max(
-      30,
-      Math.min(
-        limit,
-        [0, 80, 90, 100, 125, 170, 220, 330, 450, 680, 1200][level]
-      )
+  function sample(job) {
+    return job.legal[Math.floor(Math.random() * job.legal.length)];
+  }
+  function deliver(job, move3, failed) {
+    if (pending !== job) return;
+    clearTimeout(job.alarm);
+    const wait = Math.max(
+      0,
+      Math.min(job.limit / 2, 440) - performance.now() + job.start
     );
+    job.delivery = setTimeout(() => {
+      if (pending !== job) return;
+      pending = void 0;
+      job.cb(move3, failed);
+    }, wait);
+  }
+  function stopWorker() {
+    worker?.terminate();
+    worker = void 0;
+    active = void 0;
+    queued = void 0;
+    state = "stopped";
+  }
+  function failWorker(w) {
+    if (w && worker !== w) return;
+    const job = pending;
+    stopWorker();
+    if (job && !job.delivery) deliver(job, sample(job), true);
+  }
+  function begin(job) {
+    if (pending !== job || !worker || state !== "ready") return;
+    queued = void 0;
+    active = job;
+    state = "searching";
     try {
-      const w = job.worker = new Worker(
-        "stockfish-17.1-lite-single-03e3232.js"
+      worker.postMessage("setoption name Skill Level value " + job.skill);
+      worker.postMessage(
+        "position startpos" + (job.moves.length ? " moves " + job.moves.join(" ") : "")
       );
-      job.alarm = setTimeout(
-        () => finish(sample(), true),
-        Math.max(6e3, ms + 4e3)
-      );
-      w.onerror = () => finish(sample(), true);
+      worker.postMessage("go depth " + job.depth + " movetime " + job.ms);
+    } catch {
+      failWorker(worker);
+    }
+  }
+  function ready() {
+    state = "ready";
+    if (queued && pending === queued) begin(queued);
+    else queued = void 0;
+  }
+  function startWorker() {
+    if (worker) return;
+    try {
+      const w = worker = new Worker("stockfish-17.1-lite-single-03e3232.js");
+      state = "starting";
+      w.onerror = () => failWorker(w);
       w.onmessage = ({ data }) => {
-        if (pending !== job) return;
+        if (worker !== w || typeof data !== "string") return;
         if (data === "uciok") {
-          w.postMessage("setoption name Hash value 16");
-          w.postMessage("setoption name Skill Level value " + skill);
-          w.postMessage("isready");
+          try {
+            w.postMessage("setoption name Hash value 16");
+            w.postMessage("isready");
+            state = "syncing";
+          } catch {
+            failWorker(w);
+          }
         } else if (data === "readyok") {
-          w.postMessage(
-            "position startpos" + (moves.length ? " moves " + moves.join(" ") : "")
-          );
-          w.postMessage("go depth " + depth + " movetime " + ms);
+          ready();
         } else if (data.startsWith("bestmove ")) {
-          const uci = data.split(" ")[1];
-          if (legal.includes(uci)) finish(uci);
-          else finish(sample(), true);
+          const job = active;
+          active = void 0;
+          if (!job) return;
+          if (!job.cancelled && pending === job) {
+            const move3 = data.split(" ")[1];
+            const valid = job.legal.includes(move3);
+            deliver(job, valid ? move3 : sample(job), !valid);
+          }
+          state = "syncing";
+          try {
+            w.postMessage("isready");
+          } catch {
+            failWorker(w);
+          }
         }
       };
       w.postMessage("uci");
     } catch {
-      finish(sample(), true);
+      failWorker();
     }
   }
-  var pending;
-  var init_engine = __esm({
-    "engine.js"() {
+  function cancel3() {
+    const job = pending;
+    pending = void 0;
+    queued = void 0;
+    clearJob(job);
+    if (!active) return;
+    active.cancelled = true;
+    if (state === "searching") {
+      state = "stopping";
+      try {
+        worker.postMessage("stop");
+      } catch {
+        failWorker(worker);
+      }
     }
+  }
+  function search(moves, legal, level, cb, limit = 2e3) {
+    cancel3();
+    const normalizedLevel = Math.max(1, Math.min(10, Math.trunc(level) || 1));
+    const normalizedLimit = Number.isFinite(limit) ? Math.max(0, limit) : 2e3;
+    const job = pending = {
+      moves: [...moves],
+      legal: [...legal],
+      cb,
+      limit: normalizedLimit,
+      start: performance.now(),
+      cancelled: false
+    };
+    const randomChance = [0, 0.88, 0.58, 0.34, 0.16, 0.055, 0, 0, 0, 0, 0][normalizedLevel];
+    if (!job.legal.length) return deliver(job, void 0, true);
+    if (Math.random() < randomChance)
+      return deliver(job, sample(job), false);
+    job.skill = [0, 0, 0, 0, 1, 3, 6, 9, 13, 17, 20][normalizedLevel];
+    job.depth = [0, 1, 1, 2, 3, 4, 6, 8, 11, 15, 24][normalizedLevel];
+    job.ms = Math.max(
+      30,
+      Math.min(
+        job.limit,
+        [0, 80, 90, 100, 125, 170, 220, 330, 450, 680, 1200][normalizedLevel]
+      )
+    );
+    job.alarm = setTimeout(() => {
+      if (pending === job) failWorker(worker);
+    }, Math.max(6e3, job.ms + 4e3));
+    startWorker();
+    if (state === "ready") begin(job);
+    else queued = job;
+  }
+
+  // lan-sync.js
+  var validMove = (move3) => typeof move3 === "string" && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move3);
+  var decode = (move3) => ({
+    from: move3.slice(0, 2),
+    to: move3.slice(2, 4),
+    promotion: move3[4]
   });
+  function applyReplay(game2, line2, message) {
+    if (!message || !Number.isInteger(message.base) || message.base < 0 || typeof message.full !== "boolean" || typeof message.ready !== "boolean" || !["w", "b"].includes(message.side) || typeof message.result !== "string" || !Array.isArray(message.moves) || message.moves.length > 1e4 || !message.moves.every(validMove))
+      return { status: "invalid" };
+    if (message.full && message.base !== 0) return { status: "invalid" };
+    if (!message.full && message.base !== line2.length)
+      return { status: "mismatch" };
+    const nextGame = message.full ? new Chess() : game2, nextLine = message.full ? [] : line2;
+    let applied = 0;
+    try {
+      for (const move3 of message.moves) {
+        nextLine.push(nextGame.move(decode(move3)));
+        applied++;
+      }
+    } catch {
+      if (!message.full)
+        for (let i = 0; i < applied; i++) {
+          nextGame.undo();
+          nextLine.pop();
+        }
+      return { status: "invalid" };
+    }
+    return { status: "ok", game: nextGame, line: nextLine };
+  }
+
+  // storage.js
+  var paces = /* @__PURE__ */ new Set(["0", "1+0", "3+2", "5+0", "10+0", "15+10", "30+0"]);
+  var themes = /* @__PURE__ */ new Set([
+    "Walnut",
+    "Maple",
+    "Rosewood",
+    "Olive",
+    "Ebony",
+    "Midnight",
+    "Forest",
+    "Glacier",
+    "Lilac"
+  ]);
+  var booleanPreferences = [
+    "arrow",
+    "grain",
+    "sound",
+    "coords",
+    "dots",
+    "rotate"
+  ];
+  var clockValue = (value) => Number.isFinite(value) && value >= 0 && value <= 24 * 60 * 60 * 1e3;
+  var object = (value) => value !== null && typeof value === "object" && !Array.isArray(value) && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+  var lanResults = /* @__PURE__ */ new Set([
+    "White wins \xB7 Checkmate",
+    "Black wins \xB7 Checkmate",
+    "White wins \xB7 Resignation",
+    "Black wins \xB7 Resignation",
+    "Draw \xB7 ThreefoldRepetition",
+    "Draw \xB7 FivefoldRepetition",
+    "Draw \xB7 FiftyMoveRule",
+    "Draw \xB7 SeventyFiveMoveRule",
+    "Draw \xB7 Stalemate",
+    "Draw \xB7 Insufficient material"
+  ]);
+  function sanitizePreferences(value, defaults2) {
+    const prefs2 = { ...defaults2 };
+    if (!object(value)) return prefs2;
+    for (const key of booleanPreferences)
+      if (typeof value[key] === "boolean") prefs2[key] = value[key];
+    if (Number.isInteger(value.level) && value.level >= 1 && value.level <= 10)
+      prefs2.level = value.level;
+    if (Number.isInteger(value.volume) && value.volume >= 0 && value.volume <= 100)
+      prefs2.volume = value.volume;
+    if (Number.isInteger(value.design) && value.design >= 0 && value.design <= 2)
+      prefs2.design = value.design;
+    if (themes.has(value.theme)) prefs2.theme = value.theme;
+    if (value.pieces === "Carved" || value.pieces === "Classic")
+      prefs2.pieces = value.pieces;
+    if (prefs2.design !== 2 && prefs2.theme === "Midnight") prefs2.theme = "Walnut";
+    prefs2.design = 2;
+    return prefs2;
+  }
+  function sanitizeRecord(value) {
+    if (!object(value) || !["cpu", "local", "lan"].includes(value.mode) || !["w", "b"].includes(value.side) || !paces.has(value.pace) || !Number.isInteger(value.level) || value.level < 1 || value.level > 10 || !Array.isArray(value.moves) || value.moves.length > 1e4 || !value.moves.every(
+      (move3) => typeof move3 === "string" && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move3)
+    ) || !Array.isArray(value.clock) || value.clock.length !== 2 || !value.clock.every(clockValue) || !Array.isArray(value.stamps) || value.stamps.length !== value.moves.length || !value.stamps.every(
+      (stamp) => Array.isArray(stamp) && stamp.length === 2 && stamp.every(clockValue)
+    ) || !Number.isFinite(value.date) || value.date < 0 || typeof value.id !== "string" || value.id.length < 1 || value.id.length > 64 || value.result !== void 0 && value.result !== null && (typeof value.result !== "string" || value.result.length > 120))
+      return null;
+    return {
+      mode: value.mode,
+      side: value.side,
+      pace: value.pace,
+      level: value.level,
+      clock: [...value.clock],
+      stamps: value.stamps.map((stamp) => [...stamp]),
+      moves: [...value.moves],
+      result: value.result || "",
+      date: value.date,
+      id: value.id
+    };
+  }
+  function sanitizeLibrary(value) {
+    if (!Array.isArray(value)) return [];
+    return value.map(sanitizeRecord).filter(Boolean).slice(0, 50);
+  }
+  function safeLANResult(value) {
+    return lanResults.has(value) ? value : "Game ended \xB7 Result unavailable";
+  }
 
   // node_modules/lucide/dist/esm/defaultAttributes.mjs
-  var defaultAttributes;
-  var init_defaultAttributes = __esm({
-    "node_modules/lucide/dist/esm/defaultAttributes.mjs"() {
-      defaultAttributes = {
-        xmlns: "http://www.w3.org/2000/svg",
-        width: 24,
-        height: 24,
-        viewBox: "0 0 24 24",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": 2,
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round"
-      };
-    }
-  });
+  var defaultAttributes = {
+    xmlns: "http://www.w3.org/2000/svg",
+    width: 24,
+    height: 24,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": 2,
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+  };
 
   // node_modules/lucide/dist/esm/createElement.mjs
-  var createSVGElement, createElement2;
-  var init_createElement = __esm({
-    "node_modules/lucide/dist/esm/createElement.mjs"() {
-      init_defaultAttributes();
-      createSVGElement = ([tag, attrs, children]) => {
-        const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
-        Object.keys(attrs).forEach((name) => {
-          if (attrs[name] != null) {
-            element.setAttribute(name, String(attrs[name]));
-          }
-        });
-        if (children?.length) {
-          children.forEach((child) => {
-            const childElement = createSVGElement(child);
-            element.appendChild(childElement);
-          });
-        }
-        return element;
-      };
-      createElement2 = (iconNode, customAttrs = {}) => {
-        const tag = "svg";
-        const attrs = {
-          ...defaultAttributes,
-          ...customAttrs
-        };
-        return createSVGElement([tag, attrs, iconNode]);
-      };
+  var createSVGElement = ([tag, attrs, children]) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs).forEach((name2) => {
+      if (attrs[name2] != null) {
+        element.setAttribute(name2, String(attrs[name2]));
+      }
+    });
+    if (children?.length) {
+      children.forEach((child) => {
+        const childElement = createSVGElement(child);
+        element.appendChild(childElement);
+      });
     }
-  });
+    return element;
+  };
+  var createElement2 = (iconNode, customAttrs = {}) => {
+    const tag = "svg";
+    const attrs = {
+      ...defaultAttributes,
+      ...customAttrs
+    };
+    return createSVGElement([tag, attrs, iconNode]);
+  };
 
   // node_modules/lucide/dist/esm/shared/src/utils/mergeClasses.mjs
-  var mergeClasses;
-  var init_mergeClasses = __esm({
-    "node_modules/lucide/dist/esm/shared/src/utils/mergeClasses.mjs"() {
-      mergeClasses = (...classes) => {
-        const tokens = /* @__PURE__ */ new Set();
-        for (const cls of classes) {
-          if (typeof cls !== "string") continue;
-          for (const token of cls.split(/\s+/)) {
-            if (token) tokens.add(token);
-          }
-        }
-        return [...tokens].join(" ");
-      };
+  var mergeClasses = (...classes) => {
+    const tokens = /* @__PURE__ */ new Set();
+    for (const cls of classes) {
+      if (typeof cls !== "string") continue;
+      for (const token of cls.split(/\s+/)) {
+        if (token) tokens.add(token);
+      }
     }
-  });
+    return [...tokens].join(" ");
+  };
 
   // node_modules/lucide/dist/esm/shared/src/utils/hasA11yProp.mjs
-  var hasA11yProp;
-  var init_hasA11yProp = __esm({
-    "node_modules/lucide/dist/esm/shared/src/utils/hasA11yProp.mjs"() {
-      hasA11yProp = (props) => {
-        if (props == null || typeof props !== "object") {
-          return false;
-        }
-        for (const prop in props) {
-          if (Object.prototype.hasOwnProperty.call(props, prop) && (prop.startsWith("aria-") || prop === "role" || prop === "title") && props[prop] != null) {
-            return true;
-          }
-        }
-        return false;
-      };
+  var hasA11yProp = (props) => {
+    if (props == null || typeof props !== "object") {
+      return false;
     }
-  });
+    for (const prop in props) {
+      if (Object.prototype.hasOwnProperty.call(props, prop) && (prop.startsWith("aria-") || prop === "role" || prop === "title") && props[prop] != null) {
+        return true;
+      }
+    }
+    return false;
+  };
 
   // node_modules/lucide/dist/esm/shared/src/utils/toCamelCase.mjs
-  var toCamelCase;
-  var init_toCamelCase = __esm({
-    "node_modules/lucide/dist/esm/shared/src/utils/toCamelCase.mjs"() {
-      toCamelCase = (string) => {
-        let out = "";
-        let upperNext = false;
-        for (const ch of string) {
-          if (ch === "-" || ch === "_" || ch <= " ") {
-            upperNext = out.length > 0;
-            continue;
-          }
-          if (out.length === 0) {
-            out += ch.toLowerCase();
-          } else {
-            out += upperNext ? ch.toUpperCase() : ch;
-          }
-          upperNext = false;
-        }
-        return out;
-      };
+  var toCamelCase = (string) => {
+    let out = "";
+    let upperNext = false;
+    for (const ch of string) {
+      if (ch === "-" || ch === "_" || ch <= " ") {
+        upperNext = out.length > 0;
+        continue;
+      }
+      if (out.length === 0) {
+        out += ch.toLowerCase();
+      } else {
+        out += upperNext ? ch.toUpperCase() : ch;
+      }
+      upperNext = false;
     }
-  });
+    return out;
+  };
 
   // node_modules/lucide/dist/esm/shared/src/utils/toPascalCase.mjs
-  var toPascalCase;
-  var init_toPascalCase = __esm({
-    "node_modules/lucide/dist/esm/shared/src/utils/toPascalCase.mjs"() {
-      init_toCamelCase();
-      toPascalCase = (string) => {
-        const camelCase = toCamelCase(string);
-        return camelCase.charAt(0).toUpperCase() + camelCase.slice(1);
-      };
-    }
-  });
+  var toPascalCase = (string) => {
+    const camelCase = toCamelCase(string);
+    return camelCase.charAt(0).toUpperCase() + camelCase.slice(1);
+  };
 
   // node_modules/lucide/dist/esm/replaceElement.mjs
-  var getAttrs, getClassNames, replaceElement;
-  var init_replaceElement = __esm({
-    "node_modules/lucide/dist/esm/replaceElement.mjs"() {
-      init_createElement();
-      init_defaultAttributes();
-      init_mergeClasses();
-      init_hasA11yProp();
-      init_toPascalCase();
-      getAttrs = (element) => Array.from(element.attributes).reduce((attrs, attr) => {
-        attrs[attr.name] = attr.value;
-        return attrs;
-      }, {});
-      getClassNames = (attrs) => {
-        if (typeof attrs === "string") return attrs.split(" ").filter(Boolean);
-        if (!attrs || !attrs.class) return [];
-        if (attrs.class && typeof attrs.class === "string") {
-          return attrs.class.split(" ").filter(Boolean);
-        }
-        if (attrs.class && Array.isArray(attrs.class)) {
-          return attrs.class.filter(Boolean);
-        }
-        return [];
-      };
-      replaceElement = (element, { nameAttr, icons, attrs }) => {
-        const iconName = element.getAttribute(nameAttr);
-        if (iconName == null) return;
-        const ComponentName = toPascalCase(iconName);
-        const iconNode = icons[ComponentName];
-        if (!iconNode) {
-          return console.warn(
-            `${element.outerHTML} icon name was not found in the provided icons object.`
-          );
-        }
-        const elementAttrs = getAttrs(element);
-        const ariaProps = hasA11yProp(elementAttrs) || hasA11yProp(attrs) ? {} : { "aria-hidden": "true" };
-        const iconAttrs = {
-          ...defaultAttributes,
-          "data-lucide": iconName,
-          ...ariaProps,
-          ...attrs,
-          ...elementAttrs
-        };
-        const elementClassNames = getClassNames(elementAttrs);
-        const className = getClassNames(attrs);
-        const classNames = mergeClasses(
-          "lucide",
-          `lucide-${iconName}`,
-          ...elementClassNames,
-          ...className
-        );
-        if (classNames) {
-          Object.assign(iconAttrs, {
-            class: classNames
-          });
-        }
-        const svgElement = createElement2(iconNode, iconAttrs);
-        return element.parentNode?.replaceChild(svgElement, element);
-      };
+  var getAttrs = (element) => Array.from(element.attributes).reduce((attrs, attr) => {
+    attrs[attr.name] = attr.value;
+    return attrs;
+  }, {});
+  var getClassNames = (attrs) => {
+    if (typeof attrs === "string") return attrs.split(" ").filter(Boolean);
+    if (!attrs || !attrs.class) return [];
+    if (attrs.class && typeof attrs.class === "string") {
+      return attrs.class.split(" ").filter(Boolean);
     }
-  });
+    if (attrs.class && Array.isArray(attrs.class)) {
+      return attrs.class.filter(Boolean);
+    }
+    return [];
+  };
+  var replaceElement = (element, { nameAttr, icons: icons2, attrs }) => {
+    const iconName = element.getAttribute(nameAttr);
+    if (iconName == null) return;
+    const ComponentName = toPascalCase(iconName);
+    const iconNode = icons2[ComponentName];
+    if (!iconNode) {
+      return console.warn(
+        `${element.outerHTML} icon name was not found in the provided icons object.`
+      );
+    }
+    const elementAttrs = getAttrs(element);
+    const ariaProps = hasA11yProp(elementAttrs) || hasA11yProp(attrs) ? {} : { "aria-hidden": "true" };
+    const iconAttrs = {
+      ...defaultAttributes,
+      "data-lucide": iconName,
+      ...ariaProps,
+      ...attrs,
+      ...elementAttrs
+    };
+    const elementClassNames = getClassNames(elementAttrs);
+    const className = getClassNames(attrs);
+    const classNames = mergeClasses(
+      "lucide",
+      `lucide-${iconName}`,
+      ...elementClassNames,
+      ...className
+    );
+    if (classNames) {
+      Object.assign(iconAttrs, {
+        class: classNames
+      });
+    }
+    const svgElement = createElement2(iconNode, iconAttrs);
+    return element.parentNode?.replaceChild(svgElement, element);
+  };
 
   // node_modules/lucide/dist/esm/icons/arrow-down-up.mjs
-  var ArrowDownUp;
-  var init_arrow_down_up = __esm({
-    "node_modules/lucide/dist/esm/icons/arrow-down-up.mjs"() {
-      ArrowDownUp = [
-        ["path", { d: "m3 16 4 4 4-4" }],
-        ["path", { d: "M7 20V4" }],
-        ["path", { d: "m21 8-4-4-4 4" }],
-        ["path", { d: "M17 4v16" }]
-      ];
-    }
-  });
+  var ArrowDownUp = [
+    ["path", { d: "m3 16 4 4 4-4" }],
+    ["path", { d: "M7 20V4" }],
+    ["path", { d: "m21 8-4-4-4 4" }],
+    ["path", { d: "M17 4v16" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/book-open.mjs
-  var BookOpen;
-  var init_book_open = __esm({
-    "node_modules/lucide/dist/esm/icons/book-open.mjs"() {
-      BookOpen = [
-        ["path", { d: "M12 5v16" }],
-        [
-          "path",
-          {
-            d: "M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
-          }
-        ]
-      ];
-    }
-  });
+  var BookOpen = [
+    ["path", { d: "M12 5v16" }],
+    [
+      "path",
+      {
+        d: "M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
+      }
+    ]
+  ];
 
   // node_modules/lucide/dist/esm/icons/bot.mjs
-  var Bot;
-  var init_bot = __esm({
-    "node_modules/lucide/dist/esm/icons/bot.mjs"() {
-      Bot = [
-        ["path", { d: "M12 8V4H8" }],
-        ["rect", { width: "16", height: "12", x: "4", y: "8", rx: "2" }],
-        ["path", { d: "M2 14h2" }],
-        ["path", { d: "M20 14h2" }],
-        ["path", { d: "M15 13v2" }],
-        ["path", { d: "M9 13v2" }]
-      ];
-    }
-  });
+  var Bot = [
+    ["path", { d: "M12 8V4H8" }],
+    ["rect", { width: "16", height: "12", x: "4", y: "8", rx: "2" }],
+    ["path", { d: "M2 14h2" }],
+    ["path", { d: "M20 14h2" }],
+    ["path", { d: "M15 13v2" }],
+    ["path", { d: "M9 13v2" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/check.mjs
-  var Check;
-  var init_check = __esm({
-    "node_modules/lucide/dist/esm/icons/check.mjs"() {
-      Check = [["path", { d: "M20 6 9 17l-5-5" }]];
-    }
-  });
+  var Check = [["path", { d: "M20 6 9 17l-5-5" }]];
 
   // node_modules/lucide/dist/esm/icons/chess-knight.mjs
-  var ChessKnight;
-  var init_chess_knight = __esm({
-    "node_modules/lucide/dist/esm/icons/chess-knight.mjs"() {
-      ChessKnight = [
-        ["path", { d: "M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" }],
-        [
-          "path",
-          {
-            d: "M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"
-          }
-        ],
-        ["path", { d: "m15 5 1.425-1.425" }],
-        ["path", { d: "m17 8 1.53-1.53" }],
-        ["path", { d: "M9.713 12.185 7 18" }]
-      ];
-    }
-  });
+  var ChessKnight = [
+    ["path", { d: "M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" }],
+    [
+      "path",
+      {
+        d: "M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"
+      }
+    ],
+    ["path", { d: "m15 5 1.425-1.425" }],
+    ["path", { d: "m17 8 1.53-1.53" }],
+    ["path", { d: "M9.713 12.185 7 18" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/chevron-down.mjs
-  var ChevronDown;
-  var init_chevron_down = __esm({
-    "node_modules/lucide/dist/esm/icons/chevron-down.mjs"() {
-      ChevronDown = [["path", { d: "m6 9 6 6 6-6" }]];
-    }
-  });
+  var ChevronDown = [["path", { d: "m6 9 6 6 6-6" }]];
 
   // node_modules/lucide/dist/esm/icons/chevron-left.mjs
-  var ChevronLeft;
-  var init_chevron_left = __esm({
-    "node_modules/lucide/dist/esm/icons/chevron-left.mjs"() {
-      ChevronLeft = [["path", { d: "m15 18-6-6 6-6" }]];
-    }
-  });
+  var ChevronLeft = [["path", { d: "m15 18-6-6 6-6" }]];
 
   // node_modules/lucide/dist/esm/icons/chevron-right.mjs
-  var ChevronRight;
-  var init_chevron_right = __esm({
-    "node_modules/lucide/dist/esm/icons/chevron-right.mjs"() {
-      ChevronRight = [["path", { d: "m9 18 6-6-6-6" }]];
-    }
-  });
+  var ChevronRight = [["path", { d: "m9 18 6-6-6-6" }]];
 
   // node_modules/lucide/dist/esm/icons/chevrons-left.mjs
-  var ChevronsLeft;
-  var init_chevrons_left = __esm({
-    "node_modules/lucide/dist/esm/icons/chevrons-left.mjs"() {
-      ChevronsLeft = [
-        ["path", { d: "m11 17-5-5 5-5" }],
-        ["path", { d: "m18 17-5-5 5-5" }]
-      ];
-    }
-  });
+  var ChevronsLeft = [
+    ["path", { d: "m11 17-5-5 5-5" }],
+    ["path", { d: "m18 17-5-5 5-5" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/chevrons-right.mjs
-  var ChevronsRight;
-  var init_chevrons_right = __esm({
-    "node_modules/lucide/dist/esm/icons/chevrons-right.mjs"() {
-      ChevronsRight = [
-        ["path", { d: "m6 17 5-5-5-5" }],
-        ["path", { d: "m13 17 5-5-5-5" }]
-      ];
-    }
-  });
+  var ChevronsRight = [
+    ["path", { d: "m6 17 5-5-5-5" }],
+    ["path", { d: "m13 17 5-5-5-5" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/circle-question-mark.mjs
-  var CircleQuestionMark;
-  var init_circle_question_mark = __esm({
-    "node_modules/lucide/dist/esm/icons/circle-question-mark.mjs"() {
-      CircleQuestionMark = [
-        ["circle", { cx: "12", cy: "12", r: "10" }],
-        ["path", { d: "M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" }],
-        ["path", { d: "M12 17h.01" }]
-      ];
-    }
-  });
+  var CircleQuestionMark = [
+    ["circle", { cx: "12", cy: "12", r: "10" }],
+    ["path", { d: "M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" }],
+    ["path", { d: "M12 17h.01" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/clock-3.mjs
-  var Clock3;
-  var init_clock_3 = __esm({
-    "node_modules/lucide/dist/esm/icons/clock-3.mjs"() {
-      Clock3 = [
-        ["circle", { cx: "12", cy: "12", r: "10" }],
-        ["path", { d: "M12 6v6h4" }]
-      ];
-    }
-  });
+  var Clock3 = [
+    ["circle", { cx: "12", cy: "12", r: "10" }],
+    ["path", { d: "M12 6v6h4" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/copy.mjs
-  var Copy;
-  var init_copy = __esm({
-    "node_modules/lucide/dist/esm/icons/copy.mjs"() {
-      Copy = [
-        ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2" }],
-        ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" }]
-      ];
-    }
-  });
+  var Copy = [
+    ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2" }],
+    ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/download.mjs
-  var Download;
-  var init_download = __esm({
-    "node_modules/lucide/dist/esm/icons/download.mjs"() {
-      Download = [
-        ["path", { d: "M12 15V3" }],
-        ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }],
-        ["path", { d: "m7 10 5 5 5-5" }]
-      ];
-    }
-  });
+  var Download = [
+    ["path", { d: "M12 15V3" }],
+    ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }],
+    ["path", { d: "m7 10 5 5 5-5" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/flag.mjs
-  var Flag;
-  var init_flag = __esm({
-    "node_modules/lucide/dist/esm/icons/flag.mjs"() {
-      Flag = [
-        [
-          "path",
-          {
-            d: "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"
-          }
-        ]
-      ];
-    }
-  });
+  var Flag = [
+    [
+      "path",
+      {
+        d: "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"
+      }
+    ]
+  ];
 
   // node_modules/lucide/dist/esm/icons/infinity.mjs
-  var Infinity;
-  var init_infinity = __esm({
-    "node_modules/lucide/dist/esm/icons/infinity.mjs"() {
-      Infinity = [
-        ["path", { d: "M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8" }]
-      ];
-    }
-  });
+  var Infinity = [
+    ["path", { d: "M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/lightbulb.mjs
-  var Lightbulb;
-  var init_lightbulb = __esm({
-    "node_modules/lucide/dist/esm/icons/lightbulb.mjs"() {
-      Lightbulb = [
-        [
-          "path",
-          {
-            d: "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"
-          }
-        ],
-        ["path", { d: "M9 18h6" }],
-        ["path", { d: "M10 22h4" }]
-      ];
-    }
-  });
+  var Lightbulb = [
+    [
+      "path",
+      {
+        d: "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"
+      }
+    ],
+    ["path", { d: "M9 18h6" }],
+    ["path", { d: "M10 22h4" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/list-ordered.mjs
-  var ListOrdered;
-  var init_list_ordered = __esm({
-    "node_modules/lucide/dist/esm/icons/list-ordered.mjs"() {
-      ListOrdered = [
-        ["path", { d: "M11 5h10" }],
-        ["path", { d: "M11 12h10" }],
-        ["path", { d: "M11 19h10" }],
-        ["path", { d: "M4 4h1v5" }],
-        ["path", { d: "M4 9h2" }],
-        ["path", { d: "M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" }]
-      ];
-    }
-  });
+  var ListOrdered = [
+    ["path", { d: "M11 5h10" }],
+    ["path", { d: "M11 12h10" }],
+    ["path", { d: "M11 19h10" }],
+    ["path", { d: "M4 4h1v5" }],
+    ["path", { d: "M4 9h2" }],
+    ["path", { d: "M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/maximize-2.mjs
-  var Maximize2;
-  var init_maximize_2 = __esm({
-    "node_modules/lucide/dist/esm/icons/maximize-2.mjs"() {
-      Maximize2 = [
-        ["path", { d: "M15 3h6v6" }],
-        ["path", { d: "m21 3-7 7" }],
-        ["path", { d: "m3 21 7-7" }],
-        ["path", { d: "M9 21H3v-6" }]
-      ];
-    }
-  });
+  var Maximize2 = [
+    ["path", { d: "M15 3h6v6" }],
+    ["path", { d: "m21 3-7 7" }],
+    ["path", { d: "m3 21 7-7" }],
+    ["path", { d: "M9 21H3v-6" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/minimize-2.mjs
-  var Minimize2;
-  var init_minimize_2 = __esm({
-    "node_modules/lucide/dist/esm/icons/minimize-2.mjs"() {
-      Minimize2 = [
-        ["path", { d: "m14 10 7-7" }],
-        ["path", { d: "M20 10h-6V4" }],
-        ["path", { d: "m3 21 7-7" }],
-        ["path", { d: "M4 14h6v6" }]
-      ];
-    }
-  });
+  var Minimize2 = [
+    ["path", { d: "m14 10 7-7" }],
+    ["path", { d: "M20 10h-6V4" }],
+    ["path", { d: "m3 21 7-7" }],
+    ["path", { d: "M4 14h6v6" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/plus.mjs
-  var Plus;
-  var init_plus = __esm({
-    "node_modules/lucide/dist/esm/icons/plus.mjs"() {
-      Plus = [
-        ["path", { d: "M5 12h14" }],
-        ["path", { d: "M12 5v14" }]
-      ];
-    }
-  });
+  var Plus = [
+    ["path", { d: "M5 12h14" }],
+    ["path", { d: "M12 5v14" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/rotate-ccw-clock.mjs
-  var RotateCcwClock;
-  var init_rotate_ccw_clock = __esm({
-    "node_modules/lucide/dist/esm/icons/rotate-ccw-clock.mjs"() {
-      RotateCcwClock = [
-        ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }],
-        ["path", { d: "M3 3v5h5" }],
-        ["path", { d: "M12 7v5l4 2" }]
-      ];
-    }
-  });
+  var RotateCcwClock = [
+    ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }],
+    ["path", { d: "M3 3v5h5" }],
+    ["path", { d: "M12 7v5l4 2" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/scale.mjs
-  var Scale;
-  var init_scale = __esm({
-    "node_modules/lucide/dist/esm/icons/scale.mjs"() {
-      Scale = [
-        ["path", { d: "M12 3v18" }],
-        ["path", { d: "m19 8 3 8a5 5 0 0 1-6 0zV7" }],
-        ["path", { d: "M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" }],
-        ["path", { d: "m5 8 3 8a5 5 0 0 1-6 0zV7" }],
-        ["path", { d: "M7 21h10" }]
-      ];
-    }
-  });
+  var Scale = [
+    ["path", { d: "M12 3v18" }],
+    ["path", { d: "m19 8 3 8a5 5 0 0 1-6 0zV7" }],
+    ["path", { d: "M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" }],
+    ["path", { d: "m5 8 3 8a5 5 0 0 1-6 0zV7" }],
+    ["path", { d: "M7 21h10" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/settings.mjs
-  var Settings;
-  var init_settings = __esm({
-    "node_modules/lucide/dist/esm/icons/settings.mjs"() {
-      Settings = [
-        [
-          "path",
-          {
-            d: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
-          }
-        ],
-        ["circle", { cx: "12", cy: "12", r: "3" }]
-      ];
-    }
-  });
+  var Settings = [
+    [
+      "path",
+      {
+        d: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+      }
+    ],
+    ["circle", { cx: "12", cy: "12", r: "3" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/undo-2.mjs
-  var Undo2;
-  var init_undo_2 = __esm({
-    "node_modules/lucide/dist/esm/icons/undo-2.mjs"() {
-      Undo2 = [
-        ["path", { d: "M9 14 4 9l5-5" }],
-        ["path", { d: "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" }]
-      ];
-    }
-  });
+  var Undo2 = [
+    ["path", { d: "M9 14 4 9l5-5" }],
+    ["path", { d: "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/user-round.mjs
-  var UserRound;
-  var init_user_round = __esm({
-    "node_modules/lucide/dist/esm/icons/user-round.mjs"() {
-      UserRound = [
-        ["circle", { cx: "12", cy: "8", r: "5" }],
-        ["path", { d: "M20 21a8 8 0 0 0-16 0" }]
-      ];
-    }
-  });
+  var UserRound = [
+    ["circle", { cx: "12", cy: "8", r: "5" }],
+    ["path", { d: "M20 21a8 8 0 0 0-16 0" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/users.mjs
-  var Users;
-  var init_users = __esm({
-    "node_modules/lucide/dist/esm/icons/users.mjs"() {
-      Users = [
-        ["path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" }],
-        ["path", { d: "M16 3.128a4 4 0 0 1 0 7.744" }],
-        ["path", { d: "M22 21v-2a4 4 0 0 0-3-3.87" }],
-        ["circle", { cx: "9", cy: "7", r: "4" }]
-      ];
-    }
-  });
+  var Users = [
+    ["path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" }],
+    ["path", { d: "M16 3.128a4 4 0 0 1 0 7.744" }],
+    ["path", { d: "M22 21v-2a4 4 0 0 0-3-3.87" }],
+    ["circle", { cx: "9", cy: "7", r: "4" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/volume-2.mjs
-  var Volume2;
-  var init_volume_2 = __esm({
-    "node_modules/lucide/dist/esm/icons/volume-2.mjs"() {
-      Volume2 = [
-        [
-          "path",
-          {
-            d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"
-          }
-        ],
-        ["path", { d: "M16 9a5 5 0 0 1 0 6" }],
-        ["path", { d: "M19.364 18.364a9 9 0 0 0 0-12.728" }]
-      ];
-    }
-  });
+  var Volume2 = [
+    [
+      "path",
+      {
+        d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"
+      }
+    ],
+    ["path", { d: "M16 9a5 5 0 0 1 0 6" }],
+    ["path", { d: "M19.364 18.364a9 9 0 0 0 0-12.728" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/volume-x.mjs
-  var VolumeX;
-  var init_volume_x = __esm({
-    "node_modules/lucide/dist/esm/icons/volume-x.mjs"() {
-      VolumeX = [
-        [
-          "path",
-          {
-            d: "M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"
-          }
-        ],
-        ["path", { d: "m16.5 14.5 5-5" }],
-        ["path", { d: "m16.5 9.5 5 5" }]
-      ];
-    }
-  });
+  var VolumeX = [
+    [
+      "path",
+      {
+        d: "M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"
+      }
+    ],
+    ["path", { d: "m16.5 14.5 5-5" }],
+    ["path", { d: "m16.5 9.5 5 5" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/wifi.mjs
-  var Wifi;
-  var init_wifi = __esm({
-    "node_modules/lucide/dist/esm/icons/wifi.mjs"() {
-      Wifi = [
-        ["path", { d: "M12 20h.01" }],
-        ["path", { d: "M2 8.82a15 15 0 0 1 20 0" }],
-        ["path", { d: "M5 12.859a10 10 0 0 1 14 0" }],
-        ["path", { d: "M8.5 16.429a5 5 0 0 1 7 0" }]
-      ];
-    }
-  });
+  var Wifi = [
+    ["path", { d: "M12 20h.01" }],
+    ["path", { d: "M2 8.82a15 15 0 0 1 20 0" }],
+    ["path", { d: "M5 12.859a10 10 0 0 1 14 0" }],
+    ["path", { d: "M8.5 16.429a5 5 0 0 1 7 0" }]
+  ];
 
   // node_modules/lucide/dist/esm/icons/x.mjs
-  var X;
-  var init_x = __esm({
-    "node_modules/lucide/dist/esm/icons/x.mjs"() {
-      X = [
-        ["path", { d: "M18 6 6 18" }],
-        ["path", { d: "m6 6 12 12" }]
-      ];
-    }
-  });
+  var X = [
+    ["path", { d: "M18 6 6 18" }],
+    ["path", { d: "m6 6 12 12" }]
+  ];
 
   // node_modules/lucide/dist/esm/lucide.mjs
-  var createIcons;
-  var init_lucide = __esm({
-    "node_modules/lucide/dist/esm/lucide.mjs"() {
-      init_replaceElement();
-      init_arrow_down_up();
-      init_book_open();
-      init_bot();
-      init_check();
-      init_chess_knight();
-      init_chevron_down();
-      init_chevron_left();
-      init_chevron_right();
-      init_chevrons_left();
-      init_chevrons_right();
-      init_circle_question_mark();
-      init_clock_3();
-      init_copy();
-      init_download();
-      init_flag();
-      init_infinity();
-      init_lightbulb();
-      init_list_ordered();
-      init_maximize_2();
-      init_minimize_2();
-      init_plus();
-      init_rotate_ccw_clock();
-      init_scale();
-      init_settings();
-      init_undo_2();
-      init_user_round();
-      init_users();
-      init_volume_2();
-      init_volume_x();
-      init_wifi();
-      init_x();
-      createIcons = ({
-        icons = {},
-        nameAttr = "data-lucide",
-        attrs = {},
-        root = document,
-        inTemplates
-      } = {}) => {
-        if (!Object.values(icons).length) {
-          throw new Error(
-            "Please provide an icons object.\nIf you want to use all the icons you can import it like:\n `import { createIcons, icons } from 'lucide';\nlucide.createIcons({icons});`"
-          );
-        }
-        if (typeof root === "undefined") {
-          throw new Error("`createIcons()` only works in a browser environment.");
-        }
-        const elementsToReplace = Array.from(root.querySelectorAll(`[${nameAttr}]`));
-        elementsToReplace.forEach((element) => replaceElement(element, { nameAttr, icons, attrs }));
-        if (inTemplates) {
-          const templates = Array.from(root.querySelectorAll("template"));
-          templates.forEach(
-            (template) => createIcons({
-              icons,
-              nameAttr,
-              attrs,
-              root: template.content,
-              inTemplates
-            })
-          );
-        }
-        if (nameAttr === "data-lucide") {
-          const deprecatedElements = root.querySelectorAll("[icon-name]");
-          if (deprecatedElements.length > 0) {
-            console.warn(
-              "[Lucide] Some icons were found with the now deprecated icon-name attribute. These will still be replaced for backwards compatibility, but will no longer be supported in v1.0 and you should switch to data-lucide"
-            );
-            Array.from(deprecatedElements).forEach(
-              (element) => replaceElement(element, { nameAttr: "icon-name", icons, attrs })
-            );
-          }
-        }
-      };
+  var createIcons = ({
+    icons: icons2 = {},
+    nameAttr = "data-lucide",
+    attrs = {},
+    root = document,
+    inTemplates
+  } = {}) => {
+    if (!Object.values(icons2).length) {
+      throw new Error(
+        "Please provide an icons object.\nIf you want to use all the icons you can import it like:\n `import { createIcons, icons } from 'lucide';\nlucide.createIcons({icons});`"
+      );
     }
-  });
+    if (typeof root === "undefined") {
+      throw new Error("`createIcons()` only works in a browser environment.");
+    }
+    const elementsToReplace = Array.from(root.querySelectorAll(`[${nameAttr}]`));
+    elementsToReplace.forEach((element) => replaceElement(element, { nameAttr, icons: icons2, attrs }));
+    if (inTemplates) {
+      const templates = Array.from(root.querySelectorAll("template"));
+      templates.forEach(
+        (template) => createIcons({
+          icons: icons2,
+          nameAttr,
+          attrs,
+          root: template.content,
+          inTemplates
+        })
+      );
+    }
+    if (nameAttr === "data-lucide") {
+      const deprecatedElements = root.querySelectorAll("[icon-name]");
+      if (deprecatedElements.length > 0) {
+        console.warn(
+          "[Lucide] Some icons were found with the now deprecated icon-name attribute. These will still be replaced for backwards compatibility, but will no longer be supported in v1.0 and you should switch to data-lucide"
+        );
+        Array.from(deprecatedElements).forEach(
+          (element) => replaceElement(element, { nameAttr: "icon-name", icons: icons2, attrs })
+        );
+      }
+    }
+  };
 
   // game.js
-  var require_game = __commonJS({
-    "game.js"() {
-      init_chess();
-      init_chessground();
-      init_material();
-      init_engine();
-      init_lucide();
-      var icons = {
-        History: RotateCcwClock,
-        Clock3,
-        Scale,
-        Maximize2,
-        Minimize2,
-        Check,
-        Settings,
-        CircleHelp: CircleQuestionMark,
-        Plus,
-        ListOrdered,
-        Download,
-        ChevronsLeft,
-        ChevronLeft,
-        ChevronRight,
-        ChevronsRight,
-        Undo2,
-        Lightbulb,
-        ArrowDownUp,
-        Flag,
-        Bot,
-        UserRound,
-        Volume2,
-        VolumeX,
-        Infinite: Infinity,
-        ChevronDown,
-        X,
-        Users,
-        Wifi,
-        Copy,
-        ChessKnight,
-        BookOpen
-      };
-      var $ = (id) => document.getElementById(id);
-      var click = (id, f) => $(id).onclick = f;
-      var icon = (name2) => '<i data-i="' + name2 + '"></i>';
-      function drawIcons() {
-        createIcons({ icons, nameAttr: "data-i", attrs: { "stroke-width": 1.8 } });
-        document.querySelectorAll("button[title]").forEach((b) => b.setAttribute("aria-label", b.title));
+  var icons = {
+    History: RotateCcwClock,
+    Clock3,
+    Scale,
+    Maximize2,
+    Minimize2,
+    Check,
+    Settings,
+    CircleHelp: CircleQuestionMark,
+    Plus,
+    ListOrdered,
+    Download,
+    ChevronsLeft,
+    ChevronLeft,
+    ChevronRight,
+    ChevronsRight,
+    Undo2,
+    Lightbulb,
+    ArrowDownUp,
+    Flag,
+    Bot,
+    UserRound,
+    Volume2,
+    VolumeX,
+    Infinite: Infinity,
+    ChevronDown,
+    X,
+    Users,
+    Wifi,
+    Copy,
+    ChessKnight,
+    BookOpen
+  };
+  var $ = (id) => document.getElementById(id);
+  var click = (id, f) => $(id).onclick = f;
+  var icon = (name2) => '<i data-i="' + name2 + '"></i>';
+  function drawIcons() {
+    createIcons({ icons, nameAttr: "data-i", attrs: { "stroke-width": 1.8 } });
+    document.querySelectorAll("button[title]").forEach((b) => b.setAttribute("aria-label", b.title));
+  }
+  var dialog = $("dialog");
+  var params = new URLSearchParams(location.hash.slice(1));
+  var desk = params.get("desktop");
+  var join = params.get("join");
+  var full = (c) => c === "w" ? "white" : "black";
+  var name = (c) => c === "w" ? "White" : "Black";
+  var other = (c) => c === "w" ? "b" : "w";
+  var labels = {
+    cpu: "vs Computer",
+    local: "Pass & play",
+    lan: "LAN match",
+    review: "Game review"
+  };
+  var strengths = [
+    "",
+    "Rookie",
+    "Novice",
+    "Casual",
+    "Club",
+    "Skilled",
+    "Advanced",
+    "Expert",
+    "Master",
+    "Elite",
+    "Maximum"
+  ];
+  var presets = {
+    0: "Unlimited",
+    "1+0": "1 min",
+    "3+2": "3 min + 2 sec",
+    "5+0": "5 min",
+    "10+0": "10 min",
+    "15+10": "15 min + 10 sec",
+    "30+0": "30 min"
+  };
+  var themes2 = {
+    Walnut: ["#efd0ac", "#b88866", "#472618", "#653c26", "#936042"],
+    Maple: ["#fae5bc", "#c69558", "#633e22", "#8e5e30", "#bd874f"],
+    Rosewood: ["#f1ceaf", "#9c5945", "#381713", "#5d2821", "#894738"],
+    Olive: ["#e4dfbc", "#8a906d", "#2a3223", "#424b35", "#686f50"],
+    Ebony: ["#e1d9c9", "#767371", "#201f1d", "#353332", "#55514e"],
+    Midnight: ["#e2e5f1", "#7986ab", "#212533", "#323951", "#515876"],
+    Forest: ["#e7ebd4", "#749686", "#273c33", "#304b3d", "#516b5d"],
+    Glacier: ["#d8e9ee", "#6190a5", "#263d4d", "#354e60", "#53758c"],
+    Lilac: ["#ece3f0", "#9982ad", "#32243b", "#523f60", "#795881"]
+  };
+  var finishes = Object.keys(themes2).slice(0, 5);
+  var pieceDir = () => prefs.pieces === "Classic" ? "pieces" : "turned";
+  function chooseTheme(theme) {
+    prefs.theme = theme;
+    style();
+    save();
+  }
+  function swatches() {
+    for (const key of finishes) {
+      const btn = document.createElement("button");
+      btn.title = key;
+      btn.dataset.wood = key;
+      const [light, dark, , frame2] = themes2[key];
+      btn.style.setProperty("--sw1", light);
+      btn.style.setProperty("--sw2", dark);
+      btn.style.setProperty("--sw3", frame2);
+      btn.innerHTML = "<span>" + icon("Check") + "</span>";
+      btn.onclick = () => chooseTheme(key);
+      $("swatches").append(btn);
+    }
+  }
+  function focusBoard() {
+    const on = document.body.classList.toggle("focus");
+    $("focus").title = on ? "Exit focus mode (B)" : "Focus mode (B)";
+    $("focus").innerHTML = icon(on ? "Minimize2" : "Maximize2");
+    $("focus").setAttribute("aria-pressed", String(on));
+    window.scrollTo(0, 0);
+    fitBoard();
+    drawIcons();
+    requestAnimationFrame(() => cg.redrawAll());
+  }
+  function paintLastMove(m) {
+    const layer = $("lastArrow");
+    layer.style.display = !m || !prefs.arrow ? "none" : "block";
+    if (!m || !prefs.arrow) return;
+    const xy = (square) => {
+      const file2 = square.charCodeAt(0) - 97, rank2 = Number(square[1]) - 1;
+      return face === "w" ? [50 + 100 * file2, 750 - 100 * rank2] : [750 - 100 * file2, 50 + 100 * rank2];
+    };
+    const [x, y] = xy(m.from), [tx, ty] = xy(m.to);
+    const dx = tx - x, dy = ty - y, angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    const distance = Math.hypot(dx, dy), end4 = distance - (dy > 0 ? 40 : 36);
+    const base = end4 - 24;
+    $("shaft").setAttribute(
+      "d",
+      "M0 -4.5 H" + base + " V-15 L" + end4 + " 0 L" + base + " 15 V4.5 H0 A4.5 4.5 0 0 1 0 -4.5Z"
+    );
+    $("shaft").setAttribute(
+      "transform",
+      "translate(" + x + " " + y + ") rotate(" + angle + ")"
+    );
+  }
+  var audio = {};
+  var prefs = {
+    level: 3,
+    theme: "Walnut",
+    pieces: "Carved",
+    arrow: true,
+    grain: true,
+    design: 2,
+    sound: true,
+    volume: 65,
+    coords: true,
+    dots: true,
+    rotate: false
+  };
+  var library = [];
+  var saved = null;
+  var book = {};
+  var game = new Chess();
+  var mode = "cpu";
+  var side = "w";
+  var face = "w";
+  var result = "";
+  var cursor = 0;
+  var line = [];
+  var pace = "0";
+  var clock = [0, 0];
+  var mark = 0;
+  var stamps = [];
+  var busy = false;
+  var recordId = "";
+  var room = "";
+  var ready2 = false;
+  var socket;
+  var network = "";
+  var retry = 0;
+  var tipTimer;
+  var archived = null;
+  var saveQueue = Promise.resolve();
+  var lastSavedData = "";
+  var frame = document.querySelector(".frame");
+  function fitBoard() {
+    const rect = frame.getBoundingClientRect(), ratio = window.devicePixelRatio || 1;
+    const extent = rect.width * ratio;
+    const size = 8 * Math.round(extent * 0.95 / 8);
+    const offset = (extent - size) / 2;
+    const shift = prefs.coords ? extent * 0.0113 : 0;
+    const px = (n) => n / ratio + "px";
+    const s = $("surface").style;
+    s.width = px(size);
+    s.left = px(
+      Math.round(rect.left * ratio + offset + shift) - rect.left * ratio
+    );
+    s.top = px(Math.round(rect.top * ratio + offset - shift) - rect.top * ratio);
+  }
+  fitBoard();
+  new ResizeObserver(fitBoard).observe(frame);
+  window.addEventListener("resize", fitBoard);
+  var cg = Chessground($("board"), {
+    movable: { free: false, rookCastle: false, events: { after: userMove2 } },
+    premovable: { enabled: false },
+    disableContextMenu: true,
+    animation: { duration: 190 },
+    draggable: { showGhost: true }
+  });
+  var turn = () => game.turn();
+  var atEnd = () => cursor === line.length;
+  var human = () => mode === "local" || mode === "cpu" && turn() === side || mode === "lan" && turn() === side && ready2;
+  var uci = (m) => m.from + m.to + (m.promotion || "");
+  var decode2 = (s) => ({
+    from: s.slice(0, 2),
+    to: s.slice(2, 4),
+    promotion: s[4]
+  });
+  function tip(t) {
+    clearTimeout(tipTimer);
+    $("toast").textContent = t;
+    $("toast").classList.add("show");
+    tipTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
+  }
+  function sound(id) {
+    if (!prefs.sound) return;
+    try {
+      let a = audio[id] ??= new Audio("sounds/" + id + ".ogg");
+      a.currentTime = 0;
+      a.volume = prefs.volume / 100;
+      a.play().catch(() => {
+      });
+    } catch {
+    }
+  }
+  async function api(op, body) {
+    const r = await fetch("/api?action=" + op, {
+      method: "POST",
+      headers: { "X-Desk": desk },
+      body
+    });
+    if (!r.ok) throw Error("Could not " + op.split("&")[0]);
+    return r.json();
+  }
+  function snapshot() {
+    return {
+      mode,
+      side,
+      pace,
+      level: prefs.level,
+      clock: [...clock],
+      stamps: [...stamps],
+      moves: line.map(uci),
+      result,
+      date: Date.now(),
+      id: recordId
+    };
+  }
+  function save() {
+    if (!desk) return;
+    if (mode === "cpu" || mode === "local")
+      if (line.length && !result) {
+        const next = { ...snapshot(), clock: times() };
+        if (saved?.id === recordId) next.date = saved.date;
+        saved = next;
+      } else saved = null;
+    const data = JSON.stringify({ prefs, library, saved });
+    if (data === lastSavedData) return;
+    lastSavedData = data;
+    saveQueue = saveQueue.then(() => api("save", data)).catch(() => {
+      if (lastSavedData === data) lastSavedData = "";
+      tip("Could not save to this PC");
+    });
+  }
+  setInterval(() => {
+    if (desk && mark && !result) save();
+  }, 15e3);
+  function modal(title, html, after, locked = false) {
+    if (dialog.open) dialog.close();
+    dialog.innerHTML = '<div class="row heading"><h2>' + title + "</h2>" + (locked ? "" : '<button class="flat" id="dismiss" title="Close">' + icon("X") + "</button>") + "</div>" + html;
+    if (!locked) click("dismiss", () => dialog.close());
+    dialog.oncancel = (e) => {
+      if (locked) e.preventDefault();
+    };
+    dialog.onclick = (e) => {
+      if (!locked && e.target === dialog) {
+        const r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+          dialog.close();
       }
-      var dialog = $("dialog");
-      var params = new URLSearchParams(location.hash.slice(1));
-      var desk = params.get("desktop");
-      var join = params.get("join");
-      var full = (c) => c === "w" ? "white" : "black";
-      var name = (c) => c === "w" ? "White" : "Black";
-      var other = (c) => c === "w" ? "b" : "w";
-      var labels = {
-        cpu: "vs Computer",
-        local: "Pass & play",
-        lan: "LAN match",
-        review: "Game review"
-      };
-      var strengths = [
-        "",
-        "Rookie",
-        "Novice",
-        "Casual",
-        "Club",
-        "Skilled",
-        "Advanced",
-        "Expert",
-        "Master",
-        "Elite",
-        "Maximum"
-      ];
-      var presets = {
-        0: "Unlimited",
-        "1+0": "1 min",
-        "3+2": "3 min + 2 sec",
-        "5+0": "5 min",
-        "10+0": "10 min",
-        "15+10": "15 min + 10 sec",
-        "30+0": "30 min"
-      };
-      var themes = {
-        Walnut: ["#efd0ac", "#b88866", "#472618", "#653c26", "#936042"],
-        Maple: ["#fae5bc", "#c69558", "#633e22", "#8e5e30", "#bd874f"],
-        Rosewood: ["#f1ceaf", "#9c5945", "#381713", "#5d2821", "#894738"],
-        Olive: ["#e4dfbc", "#8a906d", "#2a3223", "#424b35", "#686f50"],
-        Ebony: ["#e1d9c9", "#767371", "#201f1d", "#353332", "#55514e"],
-        Midnight: ["#e2e5f1", "#7986ab", "#212533", "#323951", "#515876"],
-        Forest: ["#e7ebd4", "#749686", "#273c33", "#304b3d", "#516b5d"],
-        Glacier: ["#d8e9ee", "#6190a5", "#263d4d", "#354e60", "#53758c"],
-        Lilac: ["#ece3f0", "#9982ad", "#32243b", "#523f60", "#795881"]
-      };
-      var finishes = Object.keys(themes).slice(0, 5);
-      var pieceDir = () => prefs.pieces === "Classic" ? "pieces" : "turned";
-      function chooseTheme(theme) {
-        prefs.theme = theme;
-        style();
-        save();
+    };
+    drawIcons();
+    dialog.showModal();
+    after?.();
+  }
+  function range(id, n) {
+    const v = $(id);
+    v.value = n;
+    v.style.setProperty("--fill", 100 * (n - v.min) / (v.max - v.min) + "%");
+  }
+  function language(n) {
+    return strengths[n] + " \xB7 " + n + "/10";
+  }
+  function style() {
+    const css = document.documentElement.style, colors2 = themes2[prefs.theme];
+    css.setProperty("--light", colors2[0]);
+    css.setProperty("--dark", colors2[1]);
+    ["--rimDark", "--rimMid", "--rimLight"].forEach(
+      (k, i) => css.setProperty(k, colors2[i + 2])
+    );
+    document.body.classList.toggle(
+      "plain",
+      !prefs.grain || !finishes.includes(prefs.theme)
+    );
+    document.body.classList.toggle("classic", prefs.pieces === "Classic");
+    document.body.classList.toggle("noCoords", !prefs.coords);
+    fitBoard();
+    $("finishLabel").textContent = prefs.theme;
+    for (const b of $("swatches").children)
+      b.setAttribute("aria-pressed", String(b.dataset.wood === prefs.theme));
+    $("badge").textContent = "Lv " + prefs.level;
+    $("audio").innerHTML = icon(prefs.sound ? "Volume2" : "VolumeX");
+    $("audio").title = prefs.sound ? "Mute sound" : "Enable sound";
+    $("archive").hidden = !desk;
+    drawIcons();
+  }
+  function updateLevel() {
+    $("badge").textContent = "Lv " + prefs.level;
+    range("level", prefs.level);
+    $("value").textContent = language(prefs.level);
+    document.querySelectorAll(".botLevel").forEach((el) => el.textContent = "Level " + prefs.level);
+  }
+  function showPlayer(id, c, fen) {
+    const bot2 = mode === "cpu" && c !== side;
+    const who = bot2 ? "Stockfish" : mode === "local" || mode === "review" ? name(c) : c === side ? "You" : "Opponent";
+    const pic = '<img alt="" src="' + pieceDir() + "/" + c + 'K.svg">';
+    const diff2 = getMaterialDiff(fen), delta = getScore(diff2) * (c === "w" ? 1 : -1);
+    let pieces = "";
+    for (const [r, p] of Object.entries({
+      pawn: "P",
+      knight: "N",
+      bishop: "B",
+      rook: "R",
+      queen: "Q"
+    }))
+      pieces += ('<img src="' + pieceDir() + "/" + other(c) + p + '.svg" alt="">').repeat(diff2[full(c)][r]);
+    if (delta > 0) pieces += "<span>+" + delta + "</span>";
+    $(id).classList.toggle(
+      "active",
+      !result && turn() === c && atEnd() && (mode !== "lan" || ready2)
+    );
+    $(id).innerHTML = '<div class="avatar ' + c + '">' + pic + '</div><div><div class="playerName">' + who + (bot2 ? '<span class="tag botLevel"></span>' : "") + '</div><div class="captures">' + pieces + '</div></div><div class="span"></div><div class="clock" id="clock' + c + '">' + (pace === "0" ? icon("Infinite") : "") + "</div>";
+  }
+  function times() {
+    const v = [...clock];
+    if (mark && !result && pace !== "0")
+      v[turn() === "w" ? 0 : 1] -= performance.now() - mark;
+    return v;
+  }
+  function clocks() {
+    if (pace === "0") {
+      if ($("activeTime").textContent !== "\u221E") $("activeTime").textContent = "\u221E";
+      if ($("activeTime").className !== "infinite")
+        $("activeTime").className = "infinite";
+      return;
+    }
+    if ($("activeTime").classList.contains("infinite"))
+      $("activeTime").classList.remove("infinite");
+    const v = times();
+    for (const [i, c] of ["w", "b"].entries()) {
+      let sec = Math.ceil(Math.max(0, v[i]) / 1e3);
+      const el = $("clock" + c);
+      if (!el) continue;
+      const text = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+      if (el.textContent !== text) el.textContent = text;
+      if (sec === 10 && !el.classList.contains("low") && turn() === c)
+        sound("LowTime");
+      if (el.classList.contains("low") !== sec <= 10)
+        el.classList.toggle("low", sec <= 10);
+      if (c === turn()) {
+        if ($("activeTime").textContent !== text) $("activeTime").textContent = text;
+        if ($("activeTime").classList.contains("low") !== sec <= 10)
+          $("activeTime").classList.toggle("low", sec <= 10);
       }
-      function swatches() {
-        for (const key of finishes) {
-          const btn = document.createElement("button");
-          btn.title = key;
-          btn.dataset.wood = key;
-          const [light, dark, , frame2] = themes[key];
-          btn.style.setProperty("--sw1", light);
-          btn.style.setProperty("--sw2", dark);
-          btn.style.setProperty("--sw3", frame2);
-          btn.innerHTML = "<span>" + icon("Check") + "</span>";
-          btn.onclick = () => chooseTheme(key);
-          $("swatches").append(btn);
+    }
+    if (!result && Math.min(...v) <= 0) {
+      mark = 0;
+      clock = v.map((time) => Math.max(0, time));
+      const winner = other(turn());
+      const pieces = game.board().flat().filter((p) => p?.color === winner && p.type !== "k");
+      end3(
+        pieces.length ? name(winner) + " wins \xB7 Time expired" : "Draw \xB7 Time expired against a lone king"
+      );
+    }
+  }
+  setInterval(clocks, 100);
+  function showMoves() {
+    const list = $("moves");
+    let str = "", opening = "", key = "";
+    for (let i = 0; i < line.length; i++) {
+      if (i < cursor && i < 60) {
+        key += (i ? " " : "") + line[i].san;
+        if (book[key]) opening = book[key].join(" \xB7 ");
+      }
+      if (i % 2 === 0)
+        str += '<div class="moveRow"><span>' + (i / 2 + 1) + ".</span>";
+      str += '<button data-ply="' + (i + 1) + '" class="' + (i + 1 === cursor ? "on" : "") + '">' + line[i].san + "</button>";
+      if (i % 2 === 1 || i === line.length - 1) str += "</div>";
+    }
+    $("opening").textContent = opening;
+    $("opening").title = opening;
+    list.innerHTML = str || '<div class="empty">' + icon("ChessKnight") + (mode === "lan" && !ready2 ? "Waiting for players" : "Make your first move") + "</div>";
+    $("first").disabled = $("prev").disabled = cursor === 0;
+    $("last").disabled = $("next").disabled = atEnd();
+    $("export").disabled = !line.length;
+    requestAnimationFrame(() => {
+      const el = list.querySelector(".on");
+      if (!el) list.scrollTop = 0;
+      else {
+        const y = el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+        if (y < 0) list.scrollTop += y - 4;
+        else if (y + 32 > list.clientHeight)
+          list.scrollTop += y + 32 - list.clientHeight;
+      }
+    });
+  }
+  function render4() {
+    let pos = game;
+    if (!atEnd()) pos = new Chess(cursor ? line[cursor - 1].after : void 0);
+    const m = line[cursor - 1], fen = pos.fen();
+    const playable = atEnd() && !result && human() && !busy;
+    const dests = /* @__PURE__ */ new Map();
+    if (playable)
+      for (const x of pos.moves({ verbose: true })) {
+        if (!dests.has(x.from)) dests.set(x.from, []);
+        dests.get(x.from).push(x.to);
+      }
+    cg.set({
+      fen,
+      orientation: full(face),
+      turnColor: full(pos.turn()),
+      lastMove: m && [m.from, m.to],
+      check: pos.inCheck(),
+      selected: void 0,
+      movable: {
+        color: playable ? full(turn()) : void 0,
+        dests,
+        showDests: prefs.dots
+      },
+      drawable: { autoShapes: [] }
+    });
+    paintLastMove(m);
+    showPlayer("top", other(face), fen);
+    showPlayer("bottom", face, fen);
+    $("lastText").textContent = m ? "Last move  " + Math.ceil(cursor / 2) + (m.color === "b" ? "..." : ". ") + m.san : "Starting position";
+    const advantage = getScore(getMaterialDiff(fen));
+    $("score").textContent = advantage ? (advantage > 0 ? "White" : "Black") + " +" + Math.abs(advantage) : "Even";
+    $("badge").hidden = mode !== "cpu";
+    $("preset").textContent = presets[pace];
+    $("statusBar").classList.toggle("waiting", !human() || !!result || !atEnd());
+    $("matchTitle").innerHTML = labels[mode] + (desk ? icon("ChevronDown") : "");
+    $("status").textContent = !atEnd() ? "Review \xB7 " + cursor + " / " + line.length : result ? result.split(" \xB7 ")[0] : mode === "lan" && !ready2 ? network : (mode === "local" ? name(turn()) + " to move" : human() ? "Your move" : mode === "cpu" ? "Thinking\u2026" : "Opponent\u2019s turn") + (game.inCheck() ? " \xB7 Check" : "");
+    $("mode").disabled = !desk;
+    $("difficulty").hidden = mode !== "cpu";
+    $("info").replaceChildren();
+    if (mode === "review") $("info").textContent = result;
+    if (mode === "lan") {
+      $("info").textContent = room && !ready2 ? "Send the invitation to a friend on the same Wi-Fi." : "You play " + name(side) + " \xB7 Unlimited";
+      if (room) {
+        const b = document.createElement("button");
+        b.innerHTML = icon("Copy") + "Invite link";
+        b.onclick = invite;
+        $("info").append(b);
+      }
+    }
+    $("new").hidden = !desk;
+    $("undo").disabled = mode === "lan" || mode === "review" || !line.length || mode === "cpu" && side === "b" && line.length === 1 || !!result;
+    $("hint").disabled = !playable || mode === "lan";
+    $("resign").disabled = !!result || !atEnd() || mode === "lan" && socket?.readyState !== 1;
+    updateLevel();
+    showMoves();
+    drawIcons();
+    clocks();
+  }
+  function review(n) {
+    cursor = Math.min(line.length, Math.max(0, n));
+    render4();
+  }
+  function outcome() {
+    if (game.isCheckmate()) return name(other(turn())) + " wins \xB7 Checkmate";
+    if (game.isStalemate()) return "Draw \xB7 Stalemate";
+    if (game.isThreefoldRepetition()) return "Draw \xB7 Threefold repetition";
+    if (game.isInsufficientMaterial()) return "Draw \xB7 Insufficient material";
+    if (game.isDrawByFiftyMoves()) return "Draw \xB7 Fifty-move rule";
+    return "";
+  }
+  function storeRecord() {
+    if (!desk || !line.length || mode === "review") return;
+    const item = snapshot();
+    library = [item, ...library.filter((v) => v.id !== item.id)].slice(0, 50);
+  }
+  function end3(reason) {
+    if (result) return;
+    cancel3();
+    busy = false;
+    clock = times();
+    mark = 0;
+    result = reason;
+    cursor = line.length;
+    storeRecord();
+    save();
+    render4();
+    sound("Checkmate");
+    const [a, b] = reason.split(" \xB7 ");
+    modal(
+      a,
+      "<p>" + b + " \xB7 " + Math.ceil(line.length / 2) + (line.length <= 2 ? " move" : " moves") + '</p><div class="actions"><button id="look">Review board</button>' + (desk ? '<button class="primary" id="again">New game</button>' : "") + "</div>",
+      () => {
+        click("look", () => dialog.close());
+        if (desk) click("again", setup);
+      }
+    );
+  }
+  function moveAudio(m) {
+    sound(game.inCheck() ? "Check" : m.captured ? "Capture" : "Move");
+  }
+  function play(input) {
+    if (result) return;
+    const vals = times(), i = turn() === "w" ? 0 : 1;
+    if (pace !== "0" && vals[i] <= 0) {
+      clocks();
+      return;
+    }
+    const m = game.move(input);
+    stamps.push([...clock]);
+    clock = vals;
+    if (pace !== "0") {
+      clock[i] += 1e3 * Number(pace.split("+")[1]);
+      mark = performance.now();
+    }
+    line.push(m);
+    cursor = line.length;
+    if (mode === "local" && prefs.rotate) face = turn();
+    if (outcome()) {
+      end3(outcome());
+      return;
+    }
+    moveAudio(m);
+    render4();
+    save();
+    bot();
+  }
+  function userMove2(from, to) {
+    if (!atEnd() || result || !human() || busy) {
+      render4();
+      return;
+    }
+    const choices = game.moves({ square: from, verbose: true }).filter((x) => x.to === to);
+    if (!choices.length) {
+      render4();
+      return;
+    }
+    function commit(m) {
+      cancel3();
+      if (mode === "lan") {
+        if (!ready2) {
+          render4();
+          return;
         }
+        busy = true;
+        send({ move: uci(m) });
+        return;
       }
-      function focusBoard() {
-        const on = document.body.classList.toggle("focus");
-        $("focus").title = on ? "Exit focus mode (B)" : "Focus mode (B)";
-        $("focus").innerHTML = icon(on ? "Minimize2" : "Maximize2");
-        $("focus").setAttribute("aria-pressed", String(on));
-        window.scrollTo(0, 0);
-        fitBoard();
-        drawIcons();
-        requestAnimationFrame(() => cg.redrawAll());
-      }
-      function paintLastMove(m) {
-        const layer = $("lastArrow");
-        layer.style.display = !m || !prefs.arrow ? "none" : "block";
-        if (!m || !prefs.arrow) return;
-        const xy = (square) => {
-          const file2 = square.charCodeAt(0) - 97, rank2 = Number(square[1]) - 1;
-          return face === "w" ? [50 + 100 * file2, 750 - 100 * rank2] : [750 - 100 * file2, 50 + 100 * rank2];
-        };
-        const [x, y] = xy(m.from), [tx, ty] = xy(m.to);
-        const dx = tx - x, dy = ty - y, angle = Math.atan2(dy, dx) * 180 / Math.PI;
-        const distance = Math.hypot(dx, dy), end4 = distance - (dy > 0 ? 40 : 36);
-        const base = end4 - 24;
-        $("shaft").setAttribute(
-          "d",
-          "M0 -4.5 H" + base + " V-15 L" + end4 + " 0 L" + base + " 15 V4.5 H0 A4.5 4.5 0 0 1 0 -4.5Z"
-        );
-        $("shaft").setAttribute(
-          "transform",
-          "translate(" + x + " " + y + ") rotate(" + angle + ")"
-        );
-      }
-      var audio = {};
-      var prefs = {
-        level: 3,
-        theme: "Walnut",
-        pieces: "Carved",
-        arrow: true,
-        grain: true,
-        design: 2,
-        sound: true,
-        volume: 65,
-        coords: true,
-        dots: true,
-        rotate: false
-      };
-      var library = [];
-      var saved = null;
-      var book = {};
-      var game = new Chess();
-      var mode = "cpu";
-      var side = "w";
-      var face = "w";
-      var result = "";
-      var cursor = 0;
-      var line = [];
-      var pace = "0";
-      var clock = [0, 0];
-      var mark = 0;
-      var stamps = [];
-      var busy = false;
-      var recordId = "";
-      var room = "";
-      var ready = false;
-      var socket;
-      var network = "";
-      var retry = 0;
-      var tipTimer;
-      var archived = null;
-      var saveQueue = Promise.resolve();
-      var frame = document.querySelector(".frame");
-      function fitBoard() {
-        const rect = frame.getBoundingClientRect(), ratio = window.devicePixelRatio || 1;
-        const extent = rect.width * ratio;
-        const size = 8 * Math.round(extent * 0.95 / 8);
-        const offset = (extent - size) / 2;
-        const shift = prefs.coords ? extent * 0.0113 : 0;
-        const px = (n) => n / ratio + "px";
-        const s = $("surface").style;
-        s.width = px(size);
-        s.left = px(
-          Math.round(rect.left * ratio + offset + shift) - rect.left * ratio
-        );
-        s.top = px(Math.round(rect.top * ratio + offset - shift) - rect.top * ratio);
-      }
-      fitBoard();
-      new ResizeObserver(fitBoard).observe(frame);
-      window.addEventListener("resize", fitBoard);
-      var cg = Chessground($("board"), {
-        movable: { free: false, rookCastle: false, events: { after: userMove2 } },
-        premovable: { enabled: false },
-        disableContextMenu: true,
-        animation: { duration: 190 },
-        draggable: { showGhost: true }
-      });
-      var turn = () => game.turn();
-      var atEnd = () => cursor === line.length;
-      var human = () => mode === "local" || mode === "cpu" && turn() === side || mode === "lan" && turn() === side && ready;
-      var uci = (m) => m.from + m.to + (m.promotion || "");
-      var decode = (s) => ({
-        from: s.slice(0, 2),
-        to: s.slice(2, 4),
-        promotion: s[4]
-      });
-      function tip(t) {
-        clearTimeout(tipTimer);
-        $("toast").textContent = t;
-        $("toast").classList.add("show");
-        tipTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
-      }
-      function sound(id) {
-        if (!prefs.sound) return;
-        try {
-          let a = audio[id] ??= new Audio("sounds/" + id + ".ogg");
-          a.currentTime = 0;
-          a.volume = prefs.volume / 100;
-          a.play().catch(() => {
+      play(decode2(uci(m)));
+    }
+    if (choices.length === 1) return commit(choices[0]);
+    modal(
+      "Promote pawn",
+      '<div class="pick" id="promote">' + ["q", "r", "b", "n"].map(
+        (p, i) => '<button title="' + ["Queen", "Rook", "Bishop", "Knight"][i] + '" id="pick' + p + '"><img alt="' + p + '" src="' + pieceDir() + "/" + turn() + p.toUpperCase() + '.svg"></button>'
+      ).join("") + "</div>",
+      () => {
+        for (const m of choices)
+          click("pick" + m.promotion, () => {
+            dialog.close();
+            commit(m);
           });
-        } catch {
-        }
-      }
-      async function api(op, body) {
-        const r = await fetch("/api?action=" + op, {
-          method: "POST",
-          headers: { "X-Desk": desk },
-          body
-        });
-        if (!r.ok) throw Error("Could not " + op.split("&")[0]);
-        return r.json();
-      }
-      function snapshot() {
-        return {
-          mode,
-          side,
-          pace,
-          level: prefs.level,
-          clock: [...clock],
-          stamps: [...stamps],
-          moves: line.map(uci),
-          result,
-          date: Date.now(),
-          id: recordId
-        };
-      }
-      function save() {
-        if (!desk) return;
-        if (mode === "cpu" || mode === "local")
-          saved = line.length && !result ? { ...snapshot(), clock: times() } : null;
-        const data = JSON.stringify({ prefs, library, saved });
-        saveQueue = saveQueue.then(() => api("save", data)).catch(() => tip("Could not save to this PC"));
-      }
-      setInterval(() => {
-        if (desk && mark && !result) save();
-      }, 5e3);
-      function modal(title, html, after, locked = false) {
-        if (dialog.open) dialog.close();
-        dialog.innerHTML = '<div class="row heading"><h2>' + title + "</h2>" + (locked ? "" : '<button class="flat" id="dismiss" title="Close">' + icon("X") + "</button>") + "</div>" + html;
-        if (!locked) click("dismiss", () => dialog.close());
-        dialog.oncancel = (e) => {
-          if (locked) e.preventDefault();
-        };
-        dialog.onclick = (e) => {
-          if (!locked && e.target === dialog) {
-            const r = dialog.getBoundingClientRect();
-            if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-              dialog.close();
-          }
-        };
-        drawIcons();
-        dialog.showModal();
-        after?.();
-      }
-      function range(id, n) {
-        const v = $(id);
-        v.value = n;
-        v.style.setProperty("--fill", 100 * (n - v.min) / (v.max - v.min) + "%");
-      }
-      function language(n) {
-        return strengths[n] + " \xB7 " + n + "/10";
-      }
-      function style() {
-        const css = document.documentElement.style, colors2 = themes[prefs.theme];
-        css.setProperty("--light", colors2[0]);
-        css.setProperty("--dark", colors2[1]);
-        ["--rimDark", "--rimMid", "--rimLight"].forEach(
-          (k, i) => css.setProperty(k, colors2[i + 2])
-        );
-        document.body.classList.toggle(
-          "plain",
-          !prefs.grain || !finishes.includes(prefs.theme)
-        );
-        document.body.classList.toggle("classic", prefs.pieces === "Classic");
-        document.body.classList.toggle("noCoords", !prefs.coords);
-        fitBoard();
-        $("finishLabel").textContent = prefs.theme;
-        for (const b of $("swatches").children)
-          b.setAttribute("aria-pressed", String(b.dataset.wood === prefs.theme));
-        $("badge").textContent = "Lv " + prefs.level;
-        $("audio").innerHTML = icon(prefs.sound ? "Volume2" : "VolumeX");
-        $("audio").title = prefs.sound ? "Mute sound" : "Enable sound";
-        $("archive").hidden = !desk;
-        drawIcons();
-      }
-      function updateLevel() {
-        $("badge").textContent = "Lv " + prefs.level;
-        range("level", prefs.level);
-        $("value").textContent = language(prefs.level);
-        document.querySelectorAll(".botLevel").forEach((el) => el.textContent = "Level " + prefs.level);
-      }
-      function showPlayer(id, c, fen) {
-        const bot2 = mode === "cpu" && c !== side;
-        const who = bot2 ? "Stockfish" : mode === "local" || mode === "review" ? name(c) : c === side ? "You" : "Opponent";
-        const pic = '<img alt="" src="' + pieceDir() + "/" + c + 'K.svg">';
-        const diff2 = getMaterialDiff(fen), delta = getScore(diff2) * (c === "w" ? 1 : -1);
-        let pieces = "";
-        for (const [r, p] of Object.entries({
-          pawn: "P",
-          knight: "N",
-          bishop: "B",
-          rook: "R",
-          queen: "Q"
-        }))
-          pieces += ('<img src="' + pieceDir() + "/" + other(c) + p + '.svg" alt="">').repeat(diff2[full(c)][r]);
-        if (delta > 0) pieces += "<span>+" + delta + "</span>";
-        $(id).classList.toggle(
-          "active",
-          !result && turn() === c && atEnd() && (mode !== "lan" || ready)
-        );
-        $(id).innerHTML = '<div class="avatar ' + c + '">' + pic + '</div><div><div class="playerName">' + who + (bot2 ? '<span class="tag botLevel"></span>' : "") + '</div><div class="captures">' + pieces + '</div></div><div class="span"></div><div class="clock" id="clock' + c + '">' + (pace === "0" ? icon("Infinite") : "") + "</div>";
-      }
-      function times() {
-        const v = [...clock];
-        if (mark && !result && pace !== "0")
-          v[turn() === "w" ? 0 : 1] -= performance.now() - mark;
-        return v;
-      }
-      function clocks() {
-        if (pace === "0") {
-          if ($("activeTime").textContent !== "\u221E") $("activeTime").textContent = "\u221E";
-          $("activeTime").className = "infinite";
+      },
+      true
+    );
+  }
+  function bot() {
+    if (mode !== "cpu" || human() || result) return;
+    const position = game, fen = game.fen(), moves = line.map(uci).join(" ");
+    const legal = game.moves({ verbose: true }).map(uci);
+    if (!legal.length) {
+      const reason = outcome();
+      if (reason) end3(reason);
+      return;
+    }
+    search(
+      moves ? moves.split(" ") : [],
+      legal,
+      prefs.level,
+      (u, failed) => {
+        if (game !== position || mode !== "cpu" || result || !atEnd() || game.fen() !== fen || line.map(uci).join(" ") !== moves)
+          return;
+        if (failed) tip("Engine unavailable. Played a random legal move.");
+        play(decode2(u));
+      },
+      pace === "0" ? 2e3 : Math.min(1600, times()[turn() === "w" ? 0 : 1] / 8)
+    );
+  }
+  function hint() {
+    if ($("hint").disabled) return;
+    $("hint").disabled = true;
+    const position = game, fen = game.fen();
+    search(
+      line.map(uci),
+      game.moves({ verbose: true }).map(uci),
+      10,
+      (u, failed) => {
+        if (game !== position || !atEnd() || game.fen() !== fen || result || mode === "lan") {
+          $("hint").disabled = !(atEnd() && !result && human() && !busy && mode !== "lan");
           return;
         }
-        $("activeTime").classList.remove("infinite");
-        const v = times();
-        for (const [i, c] of ["w", "b"].entries()) {
-          let sec = Math.ceil(Math.max(0, v[i]) / 1e3);
-          const el = $("clock" + c);
-          if (!el) continue;
-          el.textContent = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
-          if (sec === 10 && !el.classList.contains("low") && turn() === c)
-            sound("LowTime");
-          el.classList.toggle("low", sec <= 10);
-          if (c === turn()) {
-            $("activeTime").textContent = el.textContent;
-            $("activeTime").classList.toggle("low", sec <= 10);
+        $("hint").disabled = false;
+        if (failed) return tip("The engine could not find a hint.");
+        cg.setAutoShapes([
+          { orig: u.slice(0, 2), dest: u.slice(2, 4), brush: "green" }
+        ]);
+        tip(
+          "Try " + u.slice(0, 2) + " \u2192 " + u.slice(2, 4) + (u[4] ? " = " + u[4].toUpperCase() : "")
+        );
+      },
+      320
+    );
+  }
+  function undo() {
+    if ($("undo").disabled) return;
+    cancel3();
+    do {
+      game.undo();
+      line.pop();
+      clock = stamps.pop();
+    } while (mode === "cpu" && !human() && line.length);
+    mark = pace !== "0" && line.length ? performance.now() : 0;
+    if (mode === "local" && prefs.rotate) face = turn();
+    review(line.length);
+    sound("Move");
+    save();
+  }
+  function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
+    const wantsRecord = !!record;
+    cancel3();
+    if (socket) {
+      socket.onclose = socket.onmessage = null;
+      socket.close();
+      socket = null;
+    }
+    if (room && k !== "lan")
+      api("close").catch(() => tip("Restart the app to close the room."));
+    room = "";
+    ready2 = false;
+    busy = false;
+    network = "Connecting\u2026";
+    retry = 0;
+    if (mode !== "review" && !result && line.length) {
+      if (mode !== "lan") clock = times();
+      if (!record || record.id !== recordId) storeRecord();
+    }
+    if (k === "lan" || k === "review") saved = null;
+    mode = k;
+    side = face = s;
+    pace = t;
+    prefs.level = nextLevel;
+    game = new Chess();
+    line = [];
+    result = "";
+    archived = null;
+    recordId = String(Date.now());
+    clock = [0, 0].map(() => Number(t.split("+")[0]) * 6e4);
+    stamps = [];
+    mark = 0;
+    if (record) {
+      record = sanitizeRecord(record);
+      const replay = new Chess(), replayLine = [];
+      try {
+        if (!record) throw new Error("Invalid saved game");
+        for (const u of record.moves) replayLine.push(replay.move(decode2(u)));
+      } catch {
+        record = null;
+      }
+      if (record) {
+        game = replay;
+        line = replayLine;
+      }
+    }
+    if (record) {
+      if (mode === "review") {
+        result = record.result || "Unfinished \xB7 Saved position";
+        archived = record;
+      } else {
+        recordId = record.id;
+        stamps = record.stamps.map((v) => [...v]);
+        clock = [...record.clock];
+        prefs.level = record.level;
+        library = library.filter((x) => x.id !== record.id);
+        if (pace !== "0" && line.length) mark = performance.now();
+      }
+    }
+    if (record && !result && outcome()) {
+      result = outcome();
+      storeRecord();
+    }
+    cursor = line.length;
+    if (dialog.open) dialog.close();
+    render4();
+    save();
+    bot();
+    return !wantsRecord || !!record;
+  }
+  function setup() {
+    if (!desk) return;
+    let type = mode === "review" ? "cpu" : mode, s = type === "local" ? "w" : side, t = pace, n = prefs.level;
+    modal(
+      "New game",
+      '<div class="pick" id="types">' + [
+        ["cpu", "Bot", "Computer"],
+        ["local", "Users", "Pass & play"],
+        ["lan", "Wifi", "LAN"]
+      ].map(
+        ([k, i, text]) => '<button data-v="' + k + '">' + icon(i) + text + "</button>"
+      ).join("") + '</div><div id="cpuSetup"><div class="row"><label for="strength">Difficulty</label><output id="strengthLabel"></output></div><input id="strength" type="range" min="1" max="10"></div><div id="chooseSide"><label>Play as</label><div class="pick" id="sides"><button data-v="w">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div><div id="timeSetup"><label for="pace">Time control</label><select id="pace">' + Object.keys(presets).map((p) => '<option value="' + p + '">' + presets[p] + "</option>").join("") + '</select></div><div id="lanSetup"><label for="ip">Host address</label><select id="ip"></select><p id="networkTip">Use a trusted private network. Your friend opens the link in a browser. LAN games are untimed.</p></div><p id="warning"></p><button class="primary" id="start"></button>',
+      () => {
+        function group(id, v, change) {
+          for (const e of $(id).children) {
+            e.classList.toggle("chosen", v === e.dataset.v);
+            e.onclick = () => {
+              change(e.dataset.v);
+              refresh();
+            };
           }
         }
-        if (!result && Math.min(...v) <= 0) {
-          mark = 0;
-          clock = v;
-          const winner = other(turn());
-          const pieces = game.board().flat().filter((p) => p?.color === winner && p.type !== "k");
-          end3(
-            pieces.length ? name(winner) + " wins \xB7 Time expired" : "Draw \xB7 Time expired against a lone king"
+        function refresh() {
+          group("types", type, (v) => type = v);
+          group("sides", s, (v) => s = v);
+          $("cpuSetup").hidden = type !== "cpu";
+          $("chooseSide").hidden = type === "local";
+          $("timeSetup").hidden = type === "lan";
+          $("lanSetup").hidden = type !== "lan";
+          range("strength", n);
+          $("strengthLabel").textContent = language(n);
+          $("start").textContent = type === "lan" ? "Create invitation" : "Start game";
+          $("start").disabled = type === "lan" && !$("ip").value;
+          $("warning").textContent = mode === "lan" ? "Starting a new game closes the current room." : line.length && !result && mode !== "review" ? "The current position will be kept in My games." : "";
+        }
+        $("strength").oninput = (e) => {
+          n = +e.target.value;
+          range("strength", n);
+          $("strengthLabel").textContent = language(n);
+        };
+        $("pace").value = t;
+        $("pace").onchange = (e) => t = e.target.value;
+        refresh();
+        const ips = $("ip");
+        api("addresses").then((list) => {
+          if ($("ip") !== ips) return;
+          list.sort(
+            (a, b) => Number(b.startsWith("192.168.")) - Number(a.startsWith("192.168."))
           );
-        }
-      }
-      setInterval(clocks, 100);
-      function showMoves() {
-        const list = $("moves");
-        let str = "", opening = "", key = "";
-        for (let i = 0; i < line.length; i++) {
-          if (i < cursor && i < 60) {
-            key += (i ? " " : "") + line[i].san;
-            if (book[key]) opening = book[key].join(" \xB7 ");
-          }
-          if (i % 2 === 0)
-            str += '<div class="moveRow"><span>' + (i / 2 + 1) + ".</span>";
-          str += '<button data-ply="' + (i + 1) + '" class="' + (i + 1 === cursor ? "on" : "") + '">' + line[i].san + "</button>";
-          if (i % 2 === 1 || i === line.length - 1) str += "</div>";
-        }
-        $("opening").textContent = opening;
-        $("opening").title = opening;
-        list.innerHTML = str || '<div class="empty">' + icon("ChessKnight") + (mode === "lan" && !ready ? "Waiting for players" : "Make your first move") + "</div>";
-        $("first").disabled = $("prev").disabled = cursor === 0;
-        $("last").disabled = $("next").disabled = atEnd();
-        $("export").disabled = !line.length;
-        requestAnimationFrame(() => {
-          const el = list.querySelector(".on");
-          if (!el) list.scrollTop = 0;
-          else {
-            const y = el.getBoundingClientRect().top - list.getBoundingClientRect().top;
-            if (y < 0) list.scrollTop += y - 4;
-            else if (y + 32 > list.clientHeight)
-              list.scrollTop += y + 32 - list.clientHeight;
+          for (const ip of list) ips.add(new Option(ip, ip));
+          if (!list.length)
+            $("networkTip").textContent = "Connect to a private Wi-Fi or Ethernet network first.";
+          refresh();
+        }).catch(() => {
+        });
+        click("start", async () => {
+          const color = type === "local" ? "w" : s === "r" ? Math.random() < 0.5 ? "w" : "b" : s;
+          if (type === "lan") {
+            $("start").disabled = true;
+            try {
+              const data = await api(
+                "host&ip=" + encodeURIComponent(ips.value) + "&side=" + color
+              );
+              reset("lan", color);
+              room = data.url;
+              connect();
+              invite();
+            } catch {
+              if ($("start")) {
+                $("warning").textContent = "Unable to open this room. Check your network.";
+                $("start").disabled = false;
+              }
+            }
+          } else {
+            reset(type, color, t, null, n);
+            sound("Confirmation");
           }
         });
       }
-      function render4() {
-        let pos = game;
-        if (!atEnd()) pos = new Chess(cursor ? line[cursor - 1].after : void 0);
-        const m = line[cursor - 1], fen = pos.fen();
-        const playable = atEnd() && !result && human() && !busy;
-        const dests = /* @__PURE__ */ new Map();
-        if (playable)
-          for (const x of pos.moves({ verbose: true })) {
-            if (!dests.has(x.from)) dests.set(x.from, []);
-            dests.get(x.from).push(x.to);
+    );
+  }
+  function invite() {
+    modal(
+      "Invite a friend",
+      '<p>Open this link on a second device connected to the same private network. Keep KnightShift running on this PC.</p><input id="link" type="text" readonly aria-label="Invitation link"><button class="primary" id="copy">' + icon("Copy") + "Copy link</button><p>The first browser to join gets the other seat. Share only with your opponent.</p>",
+      () => {
+        $("link").value = room;
+        $("link").onclick = () => $("link").select();
+        click("copy", async () => {
+          $("link").select();
+          try {
+            if (!document.execCommand("copy"))
+              await navigator.clipboard.writeText(room);
+            $("copy").textContent = "Copied";
+          } catch {
+            $("copy").textContent = "Press Ctrl+C to copy";
           }
-        cg.set({
-          fen,
-          orientation: full(face),
-          turnColor: full(pos.turn()),
-          lastMove: m && [m.from, m.to],
-          check: pos.inCheck(),
-          selected: void 0,
-          movable: {
-            color: playable ? full(turn()) : void 0,
-            dests,
-            showDests: prefs.dots
-          },
-          drawable: { autoShapes: [] }
         });
-        paintLastMove(m);
-        showPlayer("top", other(face), fen);
-        showPlayer("bottom", face, fen);
-        $("lastText").textContent = m ? "Last move  " + Math.ceil(cursor / 2) + (m.color === "b" ? "..." : ". ") + m.san : "Starting position";
-        const advantage = getScore(getMaterialDiff(fen));
-        $("score").textContent = advantage ? (advantage > 0 ? "White" : "Black") + " +" + Math.abs(advantage) : "Even";
-        $("badge").hidden = mode !== "cpu";
-        $("preset").textContent = presets[pace];
-        $("statusBar").classList.toggle("waiting", !human() || !!result || !atEnd());
-        $("matchTitle").innerHTML = labels[mode] + (desk ? icon("ChevronDown") : "");
-        $("status").textContent = !atEnd() ? "Review \xB7 " + cursor + " / " + line.length : result ? result.split(" \xB7 ")[0] : mode === "lan" && !ready ? network : (mode === "local" ? name(turn()) + " to move" : human() ? "Your move" : mode === "cpu" ? "Thinking\u2026" : "Opponent\u2019s turn") + (game.inCheck() ? " \xB7 Check" : "");
-        $("mode").disabled = !desk;
-        $("difficulty").hidden = mode !== "cpu";
-        $("info").replaceChildren();
-        if (mode === "review") $("info").textContent = result;
-        if (mode === "lan") {
-          $("info").textContent = room && !ready ? "Send the invitation to a friend on the same Wi-Fi." : "You play " + name(side) + " \xB7 Unlimited";
-          if (room) {
-            const b = document.createElement("button");
-            b.innerHTML = icon("Copy") + "Invite link";
-            b.onclick = invite;
-            $("info").append(b);
-          }
-        }
-        $("new").hidden = !desk;
-        $("undo").disabled = mode === "lan" || mode === "review" || !line.length || mode === "cpu" && side === "b" && line.length === 1 || !!result;
-        $("hint").disabled = !playable || mode === "lan";
-        $("resign").disabled = !!result || !atEnd() || mode === "lan" && !ready;
-        updateLevel();
-        showMoves();
-        drawIcons();
-        clocks();
       }
-      function review(n) {
-        cursor = Math.min(line.length, Math.max(0, n));
-        render4();
+    );
+  }
+  function send(msg) {
+    if (socket?.readyState === 1)
+      socket.send(JSON.stringify({ ...msg, version: line.length }));
+    else {
+      ready2 = false;
+      busy = false;
+      network = "Reconnecting\u2026";
+      render4();
+    }
+  }
+  function connect() {
+    if (mode !== "lan") return;
+    const w = socket = new WebSocket("ws://" + location.host + "/play");
+    let seat = sessionStorage.getItem("ksSeat");
+    if (!seat) {
+      seat = Array.from(
+        crypto.getRandomValues(new Uint8Array(16)),
+        (b) => b.toString(16).padStart(2, "0")
+      ).join("");
+      sessionStorage.setItem("ksSeat", seat);
+    }
+    w.onopen = () => {
+      if (w === socket) send({ key: desk || join, seat });
+    };
+    w.onmessage = ({ data }) => {
+      if (socket !== w || result) return;
+      let msg;
+      try {
+        msg = JSON.parse(data);
+      } catch {
+        w.close();
+        return;
       }
-      function outcome() {
-        if (game.isCheckmate()) return name(other(turn())) + " wins \xB7 Checkmate";
-        if (game.isStalemate()) return "Draw \xB7 Stalemate";
-        if (game.isThreefoldRepetition()) return "Draw \xB7 Threefold repetition";
-        if (game.isInsufficientMaterial()) return "Draw \xB7 Insufficient material";
-        if (game.isDrawByFiftyMoves()) return "Draw \xB7 Fifty-move rule";
-        return "";
+      const old = line.length;
+      const replay = applyReplay(game, line, msg);
+      if (replay.status === "mismatch") {
+        send({ replay: true });
+        return;
       }
-      function storeRecord() {
-        if (!desk || !line.length || mode === "review") return;
-        const item = snapshot();
-        library = [item, ...library.filter((v) => v.id !== item.id)].slice(0, 50);
+      if (replay.status !== "ok") {
+        w.close();
+        return;
       }
-      function end3(reason) {
-        if (result) return;
-        cancel3();
-        busy = false;
-        clock = times();
-        mark = 0;
-        result = reason;
-        cursor = line.length;
-        storeRecord();
-        save();
-        render4();
-        sound("Checkmate");
-        const [a, b] = reason.split(" \xB7 ");
-        modal(
-          a,
-          "<p>" + b + " \xB7 " + Math.ceil(line.length / 2) + (line.length <= 2 ? " move" : " moves") + '</p><div class="actions"><button id="look">Review board</button>' + (desk ? '<button class="primary" id="again">New game</button>' : "") + "</div>",
-          () => {
-            click("look", () => dialog.close());
-            if (desk) click("again", setup);
-          }
-        );
+      retry = 0;
+      busy = false;
+      if (!line.length && side !== msg.side) face = msg.side;
+      side = msg.side;
+      ready2 = msg.ready;
+      network = "Waiting for opponent";
+      game = replay.game;
+      line = replay.line;
+      cursor = line.length;
+      if (ready2 && $("link") && dialog.open) dialog.close();
+      if (msg.result || outcome()) {
+        end3(outcome() || safeLANResult(msg.result));
+        return;
       }
-      function moveAudio(m) {
-        sound(game.inCheck() ? "Check" : m.captured ? "Capture" : "Move");
+      if (line.length > old) moveAudio(line.at(-1));
+      render4();
+    };
+    w.onclose = (e) => {
+      if (socket !== w || result) return;
+      ready2 = false;
+      busy = false;
+      const stop2 = [4001, 4003].includes(e.code) || retry >= 12;
+      network = stop2 ? e.code === 4003 ? "Seat already taken" : "Room closed" : "Reconnecting\u2026";
+      render4();
+      if (!stop2) {
+        retry++;
+        setTimeout(() => {
+          if (socket === w) connect();
+        }, 1500);
       }
-      function play(input) {
-        if (result) return;
-        const vals = times(), i = turn() === "w" ? 0 : 1;
-        if (pace !== "0" && vals[i] <= 0) {
-          clocks();
-          return;
-        }
-        const m = game.move(input);
-        stamps.push([...clock]);
-        clock = vals;
-        if (pace !== "0") {
-          clock[i] += 1e3 * Number(pace.split("+")[1]);
-          mark = performance.now();
-        }
-        line.push(m);
-        cursor = line.length;
-        if (mode === "local" && prefs.rotate) face = turn();
-        if (outcome()) {
-          end3(outcome());
-          return;
-        }
-        moveAudio(m);
-        render4();
-        save();
-        bot();
-      }
-      function userMove2(from, to) {
-        if (!atEnd() || result || !human() || busy) {
+    };
+  }
+  function settings() {
+    modal(
+      "Settings",
+      '<label for="theme">Board theme</label><select id="theme">' + Object.keys(themes2).map((t) => "<option>" + t + "</option>").join("") + '</select><label for="pieceSet">Pieces</label><select id="pieceSet"><option>Carved</option><option>Classic</option></select><div class="row"><label for="volume">Sound volume</label><output id="vol"></output></div><input type="range" id="volume" min="0" max="100">' + [
+        ["arrow", "Last-move arrow"],
+        ["grain", "Wood grain on wooden boards"],
+        ["coords", "Coordinates"],
+        ["dots", "Show legal moves"],
+        ["rotate", "Rotate board in pass & play"]
+      ].map(
+        ([id, t]) => '<label class="row option">' + t + '<input type="checkbox" id="' + id + '"></label>'
+      ).join("") + '<div class="actions"><button id="done" class="primary">Done</button></div>',
+      () => {
+        $("pieceSet").value = prefs.pieces;
+        $("pieceSet").onchange = (e) => {
+          prefs.pieces = e.target.value;
+          style();
           render4();
-          return;
+          save();
+        };
+        $("theme").value = prefs.theme;
+        $("theme").onchange = (e) => {
+          prefs.theme = e.target.value;
+          style();
+          save();
+        };
+        function volume() {
+          range("volume", prefs.volume);
+          $("vol").textContent = prefs.volume + "%";
         }
-        const choices = game.moves({ square: from, verbose: true }).filter((x) => x.to === to);
-        if (!choices.length) {
-          render4();
-          return;
+        volume();
+        $("volume").oninput = (e) => {
+          prefs.volume = +e.target.value;
+          prefs.sound = prefs.volume > 0;
+          volume();
+          style();
+        };
+        $("volume").onchange = () => {
+          sound("Move");
+          save();
+        };
+        for (const id of ["arrow", "grain", "coords", "dots", "rotate"]) {
+          $(id).checked = prefs[id];
+          $(id).onchange = (e) => {
+            prefs[id] = e.target.checked;
+            style();
+            if (mode === "local" && prefs.rotate) face = turn();
+            render4();
+            save();
+          };
         }
-        function commit(m) {
-          cancel3();
-          if (mode === "lan") {
-            if (!ready) {
-              render4();
+        click("done", () => dialog.close());
+      }
+    );
+  }
+  function help() {
+    modal(
+      "KnightShift",
+      '<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p><p><a href="/source.zip" download="KnightShift-2.0-source.zip">Source code and licenses</a></p>'
+    );
+  }
+  function archive() {
+    const entries = [
+      ...saved ? [saved] : [],
+      ...library.filter((x) => x.id !== saved?.id)
+    ];
+    modal(
+      "My games",
+      '<p>Up to 50 games are kept on this PC. Finished games open in review mode.</p><div id="records"></div>',
+      () => {
+        const root = $("records");
+        if (!entries.length)
+          root.textContent = "Play a move to save your first game.";
+        for (const item of entries) {
+          const div = document.createElement("div");
+          div.className = "archiveRow";
+          const text = document.createElement("div"), sub = document.createElement("small"), btn = document.createElement("button");
+          text.textContent = labels[item.mode] + " \xB7 " + (item.result?.split(" \xB7 ")[0] || "Unfinished");
+          sub.textContent = new Date(item.date).toLocaleDateString() + " \xB7 " + Math.ceil(item.moves.length / 2) + " moves";
+          text.append(sub);
+          const resume = !item.result && item.mode !== "lan";
+          btn.textContent = resume ? "Resume" : "Review";
+          btn.onclick = () => {
+            if (mode === "lan" && !result) {
+              dialog.close();
+              tip("Finish this LAN game before opening another.");
               return;
             }
-            busy = true;
-            send({ move: uci(m) });
-            return;
-          }
-          play(decode(uci(m)));
-        }
-        if (choices.length === 1) return commit(choices[0]);
-        modal(
-          "Promote pawn",
-          '<div class="pick" id="promote">' + ["q", "r", "b", "n"].map(
-            (p, i) => '<button title="' + ["Queen", "Rook", "Bishop", "Knight"][i] + '" id="pick' + p + '"><img alt="' + p + '" src="' + pieceDir() + "/" + turn() + p.toUpperCase() + '.svg"></button>'
-          ).join("") + "</div>",
-          () => {
-            for (const m of choices)
-              click("pick" + m.promotion, () => {
-                dialog.close();
-                commit(m);
-              });
-          },
-          true
-        );
-      }
-      function bot() {
-        if (mode !== "cpu" || human() || result) return;
-        const legal = game.moves({ verbose: true }).map(uci);
-        search(
-          line.map(uci),
-          legal,
-          prefs.level,
-          (u, failed) => {
-            if (failed) tip("Engine unavailable. Played a random legal move.");
-            play(decode(u));
-          },
-          pace === "0" ? 2e3 : Math.min(1600, times()[turn() === "w" ? 0 : 1] / 8)
-        );
-      }
-      function hint() {
-        if ($("hint").disabled) return;
-        $("hint").disabled = true;
-        const fen = game.fen();
-        search(
-          line.map(uci),
-          game.moves({ verbose: true }).map(uci),
-          10,
-          (u, failed) => {
-            if (!atEnd() || game.fen() !== fen || result || mode === "lan") return;
-            $("hint").disabled = false;
-            if (failed) return tip("The engine could not find a hint.");
-            cg.setAutoShapes([
-              { orig: u.slice(0, 2), dest: u.slice(2, 4), brush: "green" }
-            ]);
-            tip(
-              "Try " + u.slice(0, 2) + " \u2192 " + u.slice(2, 4) + (u[4] ? " = " + u[4].toUpperCase() : "")
+            reset(
+              resume ? item.mode : "review",
+              item.side,
+              resume ? item.pace : "0",
+              item
             );
-          },
-          320
-        );
-      }
-      function undo() {
-        if ($("undo").disabled) return;
-        cancel3();
-        do {
-          game.undo();
-          line.pop();
-          clock = stamps.pop();
-        } while (mode === "cpu" && !human() && line.length);
-        mark = pace !== "0" && line.length ? performance.now() : 0;
-        if (mode === "local" && prefs.rotate) face = turn();
-        review(line.length);
-        sound("Move");
-        save();
-      }
-      function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
-        cancel3();
-        if (socket) {
-          socket.onclose = socket.onmessage = null;
-          socket.close();
-          socket = null;
-        }
-        if (room && k !== "lan")
-          api("close").catch(() => tip("Restart the app to close the room."));
-        room = "";
-        ready = false;
-        busy = false;
-        network = "Connecting\u2026";
-        retry = 0;
-        if (mode !== "review" && !result && line.length) {
-          if (mode !== "lan") clock = times();
-          if (!record || record.id !== recordId) storeRecord();
-        }
-        if (k === "lan" || k === "review") saved = null;
-        mode = k;
-        side = face = s;
-        pace = t;
-        prefs.level = nextLevel;
-        game = new Chess();
-        line = [];
-        result = "";
-        archived = null;
-        recordId = String(Date.now());
-        clock = [0, 0].map(() => Number(t.split("+")[0]) * 6e4);
-        stamps = [];
-        mark = 0;
-        if (record) {
-          line = record.moves.map((u) => game.move(decode(u)));
-          if (mode === "review") {
-            result = record.result || "Unfinished \xB7 Saved position";
-            archived = record;
-          } else {
-            recordId = record.id;
-            stamps = record.stamps.map((v) => [...v]);
-            clock = [...record.clock];
-            prefs.level = record.level;
-            library = library.filter((x) => x.id !== record.id);
-            if (pace !== "0" && line.length) mark = performance.now();
-          }
-        }
-        cursor = line.length;
-        if (dialog.open) dialog.close();
-        render4();
-        save();
-        bot();
-      }
-      function setup() {
-        if (!desk) return;
-        let type = mode === "review" ? "cpu" : mode, s = type === "local" ? "w" : side, t = pace, n = prefs.level;
-        modal(
-          "New game",
-          '<div class="pick" id="types">' + [
-            ["cpu", "Bot", "Computer"],
-            ["local", "Users", "Pass & play"],
-            ["lan", "Wifi", "LAN"]
-          ].map(
-            ([k, i, text]) => '<button data-v="' + k + '">' + icon(i) + text + "</button>"
-          ).join("") + '</div><div id="cpuSetup"><div class="row"><label for="strength">Difficulty</label><output id="strengthLabel"></output></div><input id="strength" type="range" min="1" max="10"></div><div id="chooseSide"><label>Play as</label><div class="pick" id="sides"><button data-v="w">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div><div id="timeSetup"><label for="pace">Time control</label><select id="pace">' + Object.keys(presets).map((p) => '<option value="' + p + '">' + presets[p] + "</option>").join("") + '</select></div><div id="lanSetup"><label for="ip">Host address</label><select id="ip"></select><p id="networkTip">Use a trusted private network. Your friend opens the link in a browser. LAN games are untimed.</p></div><p id="warning"></p><button class="primary" id="start"></button>',
-          () => {
-            function group(id, v, change) {
-              for (const e of $(id).children) {
-                e.classList.toggle("chosen", v === e.dataset.v);
-                e.onclick = () => {
-                  change(e.dataset.v);
-                  refresh();
-                };
-              }
-            }
-            function refresh() {
-              group("types", type, (v) => type = v);
-              group("sides", s, (v) => s = v);
-              $("cpuSetup").hidden = type !== "cpu";
-              $("chooseSide").hidden = type === "local";
-              $("timeSetup").hidden = type === "lan";
-              $("lanSetup").hidden = type !== "lan";
-              range("strength", n);
-              $("strengthLabel").textContent = language(n);
-              $("start").textContent = type === "lan" ? "Create invitation" : "Start game";
-              $("start").disabled = type === "lan" && !$("ip").value;
-              $("warning").textContent = mode === "lan" ? "Starting a new game closes the current room." : line.length && !result && mode !== "review" ? "The current position will be kept in My games." : "";
-            }
-            $("strength").oninput = (e) => {
-              n = +e.target.value;
-              range("strength", n);
-              $("strengthLabel").textContent = language(n);
-            };
-            $("pace").value = t;
-            $("pace").onchange = (e) => t = e.target.value;
-            refresh();
-            const ips = $("ip");
-            api("addresses").then((list) => {
-              if ($("ip") !== ips) return;
-              list.sort(
-                (a, b) => Number(b.startsWith("192.168.")) - Number(a.startsWith("192.168."))
-              );
-              for (const ip of list) ips.add(new Option(ip, ip));
-              if (!list.length)
-                $("networkTip").textContent = "Connect to a private Wi-Fi or Ethernet network first.";
-              refresh();
-            }).catch(() => {
-            });
-            click("start", async () => {
-              const color = type === "local" ? "w" : s === "r" ? Math.random() < 0.5 ? "w" : "b" : s;
-              if (type === "lan") {
-                $("start").disabled = true;
-                try {
-                  const data = await api(
-                    "host&ip=" + encodeURIComponent(ips.value) + "&side=" + color
-                  );
-                  reset("lan", color);
-                  room = data.url;
-                  connect();
-                  invite();
-                } catch {
-                  if ($("start")) {
-                    $("warning").textContent = "Unable to open this room. Check your network.";
-                    $("start").disabled = false;
-                  }
-                }
-              } else {
-                reset(type, color, t, null, n);
-                sound("Confirmation");
-              }
-            });
-          }
-        );
-      }
-      function invite() {
-        modal(
-          "Invite a friend",
-          '<p>Open this link on a second device connected to the same private network. Keep KnightShift running on this PC.</p><input id="link" type="text" readonly aria-label="Invitation link"><button class="primary" id="copy">' + icon("Copy") + "Copy link</button><p>The first browser to join gets the other seat. Share only with your opponent.</p>",
-          () => {
-            $("link").value = room;
-            $("link").onclick = () => $("link").select();
-            click("copy", async () => {
-              $("link").select();
-              try {
-                if (!document.execCommand("copy"))
-                  await navigator.clipboard.writeText(room);
-                $("copy").textContent = "Copied";
-              } catch {
-                $("copy").textContent = "Press Ctrl+C to copy";
-              }
-            });
-          }
-        );
-      }
-      function send(msg) {
-        if (socket?.readyState === 1)
-          socket.send(JSON.stringify({ ...msg, version: line.length }));
-        else {
-          ready = false;
-          busy = false;
-          network = "Reconnecting\u2026";
-          render4();
+          };
+          div.append(text, btn);
+          root.append(div);
         }
       }
-      function connect() {
-        if (mode !== "lan") return;
-        const w = socket = new WebSocket("ws://" + location.host + "/play");
-        let seat = sessionStorage.getItem("ksSeat");
-        if (!seat) {
-          seat = Array.from(
-            crypto.getRandomValues(new Uint8Array(16)),
-            (b) => b.toString(16).padStart(2, "0")
-          ).join("");
-          sessionStorage.setItem("ksSeat", seat);
-        }
-        w.onopen = () => {
-          if (w === socket) send({ key: desk || join, seat });
+    );
+  }
+  function exportPGN() {
+    const m = archived?.mode || mode, ai = m === "cpu";
+    const who = (c) => ai && c !== side ? "Stockfish level " + (archived?.level || prefs.level) : m === "local" ? name(c) : c === side ? "Player" : "Opponent";
+    const score = result.startsWith("White") ? "1-0" : result.startsWith("Black") ? "0-1" : result.startsWith("Draw") ? "1/2-1/2" : "*";
+    const g = new Chess();
+    for (const x of line) g.move(decode2(uci(x)));
+    g.header(
+      "Event",
+      "KnightShift",
+      "Site",
+      "Local",
+      "Date",
+      new Date(archived?.date || Date.now()).toISOString().slice(0, 10).replaceAll("-", "."),
+      "Round",
+      "1",
+      "White",
+      who("w"),
+      "Black",
+      who("b"),
+      "Result",
+      score
+    );
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([g.pgn()], { type: "application/x-chess-pgn" })
+    );
+    a.download = "KnightShift-" + recordId + ".pgn";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
+  }
+  click("new", setup);
+  click("mode", setup);
+  click("focus", focusBoard);
+  click("customize", settings);
+  click("badge", () => {
+    modal(
+      "Difficulty",
+      '<div class="row"><label for="quickLevel">Computer level</label><output id="quickLabel"></output></div><input type="range" min="1" max="10" id="quickLevel"><button class="primary" id="applyLevel">Apply</button>',
+      () => {
+        const refresh = (n) => {
+          range("quickLevel", n);
+          $("quickLabel").textContent = language(n);
         };
-        w.onmessage = ({ data }) => {
-          const msg = JSON.parse(data);
-          if (socket !== w || result) return;
-          retry = 0;
-          busy = false;
-          if (!line.length && side !== msg.side) face = msg.side;
-          side = msg.side;
-          ready = msg.ready;
-          network = "Waiting for opponent";
-          const old = line.length;
-          if (msg.base !== old) {
-            game = new Chess();
-            line = [];
-          }
-          for (const u of msg.moves) line.push(game.move(decode(u)));
-          cursor = line.length;
-          if (ready && $("link") && dialog.open) dialog.close();
-          if (msg.result || outcome()) {
-            end3(outcome() || msg.result.replace(/([a-z])([A-Z])/g, "$1 $2"));
-            return;
-          }
-          if (line.length > old) moveAudio(line.at(-1));
-          render4();
-        };
-        w.onclose = (e) => {
-          if (socket !== w || result) return;
-          ready = false;
-          busy = false;
-          const stop2 = [4001, 4003].includes(e.code) || retry >= 12;
-          network = stop2 ? e.code === 4003 ? "Seat already taken" : "Room closed" : "Reconnecting\u2026";
-          render4();
-          if (!stop2) {
-            retry++;
-            setTimeout(() => {
-              if (socket === w) connect();
-            }, 1500);
-          }
-        };
-      }
-      function settings() {
-        modal(
-          "Settings",
-          '<label for="theme">Board theme</label><select id="theme">' + Object.keys(themes).map((t) => "<option>" + t + "</option>").join("") + '</select><label for="pieceSet">Pieces</label><select id="pieceSet"><option>Carved</option><option>Classic</option></select><div class="row"><label for="volume">Sound volume</label><output id="vol"></output></div><input type="range" id="volume" min="0" max="100">' + [
-            ["arrow", "Last-move arrow"],
-            ["grain", "Wood grain on wooden boards"],
-            ["coords", "Coordinates"],
-            ["dots", "Show legal moves"],
-            ["rotate", "Rotate board in pass & play"]
-          ].map(
-            ([id, t]) => '<label class="row option">' + t + '<input type="checkbox" id="' + id + '"></label>'
-          ).join("") + '<div class="actions"><button id="done" class="primary">Done</button></div>',
-          () => {
-            $("pieceSet").value = prefs.pieces;
-            $("pieceSet").onchange = (e) => {
-              prefs.pieces = e.target.value;
-              style();
-              render4();
-              save();
-            };
-            $("theme").value = prefs.theme;
-            $("theme").onchange = (e) => {
-              prefs.theme = e.target.value;
-              style();
-              save();
-            };
-            function volume() {
-              range("volume", prefs.volume);
-              $("vol").textContent = prefs.volume + "%";
-            }
-            volume();
-            $("volume").oninput = (e) => {
-              prefs.volume = +e.target.value;
-              prefs.sound = prefs.volume > 0;
-              volume();
-              style();
-            };
-            $("volume").onchange = () => {
-              sound("Move");
-              save();
-            };
-            for (const id of ["arrow", "grain", "coords", "dots", "rotate"]) {
-              $(id).checked = prefs[id];
-              $(id).onchange = (e) => {
-                prefs[id] = e.target.checked;
-                style();
-                if (mode === "local" && prefs.rotate) face = turn();
-                render4();
-                save();
-              };
-            }
-            click("done", () => dialog.close());
-          }
-        );
-      }
-      function help() {
-        modal(
-          "KnightShift",
-          '<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p><p><a href="/source.zip" download="KnightShift-2.0-source.zip">Source code and licenses</a></p>'
-        );
-      }
-      function archive() {
-        const entries = [
-          ...saved ? [saved] : [],
-          ...library.filter((x) => x.id !== saved?.id)
-        ];
-        modal(
-          "My games",
-          '<p>Up to 50 games are kept on this PC. Finished games open in review mode.</p><div id="records"></div>',
-          () => {
-            const root = $("records");
-            if (!entries.length)
-              root.textContent = "Play a move to save your first game.";
-            for (const item of entries) {
-              const div = document.createElement("div");
-              div.className = "archiveRow";
-              const text = document.createElement("div"), sub = document.createElement("small"), btn = document.createElement("button");
-              text.textContent = labels[item.mode] + " \xB7 " + (item.result?.split(" \xB7 ")[0] || "Unfinished");
-              sub.textContent = new Date(item.date).toLocaleDateString() + " \xB7 " + Math.ceil(item.moves.length / 2) + " moves";
-              text.append(sub);
-              const resume = !item.result && item.mode !== "lan";
-              btn.textContent = resume ? "Resume" : "Review";
-              btn.onclick = () => {
-                if (mode === "lan" && !result) {
-                  dialog.close();
-                  tip("Finish this LAN game before opening another.");
-                  return;
-                }
-                reset(
-                  resume ? item.mode : "review",
-                  item.side,
-                  resume ? item.pace : "0",
-                  item
-                );
-              };
-              div.append(text, btn);
-              root.append(div);
-            }
-          }
-        );
-      }
-      function exportPGN() {
-        const m = archived?.mode || mode, ai = m === "cpu";
-        const who = (c) => ai && c !== side ? "Stockfish level " + (archived?.level || prefs.level) : m === "local" ? name(c) : c === side ? "Player" : "Opponent";
-        const score = result.startsWith("White") ? "1-0" : result.startsWith("Black") ? "0-1" : result.startsWith("Draw") ? "1/2-1/2" : "*";
-        const g = new Chess();
-        for (const x of line) g.move(decode(uci(x)));
-        g.header(
-          "Event",
-          "KnightShift",
-          "Site",
-          "Local",
-          "Date",
-          new Date(archived?.date || Date.now()).toISOString().slice(0, 10).replaceAll("-", "."),
-          "Round",
-          "1",
-          "White",
-          who("w"),
-          "Black",
-          who("b"),
-          "Result",
-          score
-        );
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(
-          new Blob([g.pgn()], { type: "application/x-chess-pgn" })
-        );
-        a.download = "KnightShift-" + recordId + ".pgn";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
-      }
-      click("new", setup);
-      click("mode", setup);
-      click("focus", focusBoard);
-      click("customize", settings);
-      click("badge", () => {
-        modal(
-          "Difficulty",
-          '<div class="row"><label for="quickLevel">Computer level</label><output id="quickLabel"></output></div><input type="range" min="1" max="10" id="quickLevel"><button class="primary" id="applyLevel">Apply</button>',
-          () => {
-            const refresh = (n) => {
-              range("quickLevel", n);
-              $("quickLabel").textContent = language(n);
-            };
-            refresh(prefs.level);
-            $("quickLevel").oninput = (e) => refresh(+e.target.value);
-            click("applyLevel", () => {
-              prefs.level = +$("quickLevel").value;
-              updateLevel();
-              save();
-              bot();
-              dialog.close();
-            });
-          }
-        );
-      });
-      click("archive", archive);
-      click("export", exportPGN);
-      click("settings", settings);
-      click("help", help);
-      click("audio", () => {
-        prefs.sound = !prefs.sound;
-        if (prefs.sound && !prefs.volume) prefs.volume = 65;
-        style();
-        sound("Move");
-        save();
-      });
-      click("undo", undo);
-      click("hint", hint);
-      click("flip", () => {
-        face = other(face);
-        render4();
-      });
-      click("first", () => review(0));
-      click("prev", () => review(cursor - 1));
-      click("next", () => review(cursor + 1));
-      click("last", () => review(line.length));
-      click("moves", (e) => {
-        if (e.target.dataset.ply) review(+e.target.dataset.ply);
-      });
-      click("resign", () => {
-        const loser = mode === "local" ? turn() : side;
-        modal(
-          "Resign game?",
-          "<p>" + name(other(loser)) + ' will win by resignation.</p><div class="actions"><button id="stay">Keep playing</button><button id="yes">Resign</button></div>',
-          () => {
-            click("stay", () => dialog.close());
-            click("yes", () => {
-              dialog.close();
-              if (mode === "lan") send({ resign: true });
-              else end3(name(other(loser)) + " wins \xB7 Resignation");
-            });
-          }
-        );
-      });
-      $("level").oninput = (e) => {
-        prefs.level = +e.target.value;
-        updateLevel();
-      };
-      $("level").onchange = () => {
-        save();
-        bot();
-      };
-      document.addEventListener("keydown", (e) => {
-        if (dialog.open || e.altKey || e.ctrlKey || e.metaKey || e.target.matches("input,select"))
-          return;
-        if (e.key === "Escape" && document.body.classList.contains("focus")) {
-          focusBoard();
-          return;
-        }
-        const id = {
-          b: "focus",
-          f: "flip",
-          u: "undo",
-          h: "hint",
-          arrowleft: "prev",
-          arrowright: "next",
-          home: "first",
-          end: "last"
-        }[e.key.toLowerCase()];
-        if (id) {
-          e.preventDefault();
-          $(id).click();
-        }
-      });
-      async function boot() {
-        fetch("book.json").then((r) => r.json()).then((b) => {
-          book = b;
-          showMoves();
-          drawIcons();
+        refresh(prefs.level);
+        $("quickLevel").oninput = (e) => refresh(+e.target.value);
+        click("applyLevel", () => {
+          prefs.level = +$("quickLevel").value;
+          updateLevel();
+          save();
+          bot();
+          dialog.close();
         });
-        if (desk)
-          try {
-            const d = await api("load");
-            Object.assign(prefs, d.prefs);
-            if (d.prefs?.design !== 2 && prefs.theme === "Midnight")
-              prefs.theme = "Walnut";
-            if (!Object.hasOwn(themes, prefs.theme)) prefs.theme = "Walnut";
-            prefs.design = 2;
-            library = d.library || [];
-            saved = d.saved || null;
-          } catch {
-            tip("Local saves unavailable");
-          }
-        swatches();
-        style();
-        if (join) {
-          reset("lan", "b");
-          connect();
-        } else if (saved) {
-          reset(saved.mode, saved.side, saved.pace, saved);
-          tip("Resumed your last game");
-        } else reset("cpu", "w");
       }
-      boot();
+    );
+  });
+  click("archive", archive);
+  click("export", exportPGN);
+  click("settings", settings);
+  click("help", help);
+  click("audio", () => {
+    prefs.sound = !prefs.sound;
+    if (prefs.sound && !prefs.volume) prefs.volume = 65;
+    style();
+    sound("Move");
+    save();
+  });
+  click("undo", undo);
+  click("hint", hint);
+  click("flip", () => {
+    face = other(face);
+    render4();
+  });
+  click("first", () => review(0));
+  click("prev", () => review(cursor - 1));
+  click("next", () => review(cursor + 1));
+  click("last", () => review(line.length));
+  click("moves", (e) => {
+    if (e.target.dataset.ply) review(+e.target.dataset.ply);
+  });
+  click("resign", () => {
+    const loser = mode === "local" ? turn() : side;
+    modal(
+      "Resign game?",
+      "<p>" + name(other(loser)) + ' will win by resignation.</p><div class="actions"><button id="stay">Keep playing</button><button id="yes">Resign</button></div>',
+      () => {
+        click("stay", () => dialog.close());
+        click("yes", () => {
+          dialog.close();
+          if (mode === "lan") send({ resign: true });
+          else end3(name(other(loser)) + " wins \xB7 Resignation");
+        });
+      }
+    );
+  });
+  $("level").oninput = (e) => {
+    prefs.level = +e.target.value;
+    updateLevel();
+  };
+  $("level").onchange = () => {
+    save();
+    bot();
+  };
+  document.addEventListener("keydown", (e) => {
+    if (dialog.open || e.altKey || e.ctrlKey || e.metaKey || e.target.matches("input,select"))
+      return;
+    if (e.key === "Escape" && document.body.classList.contains("focus")) {
+      focusBoard();
+      return;
+    }
+    const id = {
+      b: "focus",
+      f: "flip",
+      u: "undo",
+      h: "hint",
+      arrowleft: "prev",
+      arrowright: "next",
+      home: "first",
+      end: "last"
+    }[e.key.toLowerCase()];
+    if (id) {
+      e.preventDefault();
+      $(id).click();
     }
   });
-  require_game();
+  async function boot() {
+    fetch("book.json").then((r) => r.json()).then((b) => {
+      book = b;
+      showMoves();
+      drawIcons();
+    });
+    if (desk)
+      try {
+        const d = await api("load");
+        prefs = sanitizePreferences(d.prefs, prefs);
+        library = sanitizeLibrary(d.library);
+        saved = sanitizeRecord(d.saved);
+        if (saved?.result || saved && !["cpu", "local"].includes(saved.mode))
+          saved = null;
+        lastSavedData = JSON.stringify({ prefs, library, saved });
+      } catch {
+        tip("Local saves unavailable");
+      }
+    swatches();
+    style();
+    if (join) {
+      reset("lan", "b");
+      connect();
+    } else if (saved) {
+      const restored = reset(saved.mode, saved.side, saved.pace, saved);
+      tip(
+        restored ? "Resumed your last game" : "Saved game could not be restored. Started a new game."
+      );
+    } else reset("cpu", "w");
+  }
+  boot();
 })();
 /*! Bundled license information:
 

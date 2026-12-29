@@ -1,11 +1,14 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
+	"crypto/subtle"
 	"embed"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/gorilla/websocket"
 	"github.com/notnil/chess"
 	"io"
@@ -31,9 +34,10 @@ func token() string {
 }
 
 type desk struct {
-	mu       sync.Mutex
-	key, dir string
-	room     *room
+	mu         sync.Mutex
+	key, dir   string
+	room       *room
+	httpServer *http.Server
 }
 
 var loopbackTest bool
@@ -54,22 +58,46 @@ func addresses() []string {
 func server(h http.Handler) *http.Server {
 	return &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 12 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 35 * time.Second, MaxHeaderBytes: 16384}
 }
-func start(dir string) (string, error) {
+func start(dir string) (string, func(), error) {
 	mime.AddExtensionType(".wasm", "application/wasm")
 	mime.AddExtensionType(".js", "text/javascript; charset=utf-8")
 	mime.AddExtensionType(".svg", "image/svg+xml")
 	mime.AddExtensionType(".ogg", "audio/ogg")
 	mime.AddExtensionType(".css", "text/css; charset=utf-8")
 	if err := os.MkdirAll(dir, 0700); err != nil {
-		return "", err
+		return "", nil, err
 	}
 	l, e := net.Listen("tcp4", "127.0.0.1:0")
 	if e != nil {
-		return "", e
+		return "", nil, e
 	}
 	d := &desk{key: token(), dir: dir}
-	go server(d.handler(l.Addr().String(), nil)).Serve(l)
-	return "http://" + l.Addr().String() + "/#desktop=" + d.key, nil
+	d.httpServer = server(d.handler(l.Addr().String(), nil))
+	launchHTTP(d.httpServer, l)
+	return "http://" + l.Addr().String() + "/#desktop=" + d.key, d.close, nil
+}
+
+type startupListener struct {
+	net.Listener
+	ready chan struct{}
+	once  sync.Once
+}
+
+func (l *startupListener) Accept() (net.Conn, error) {
+	l.once.Do(func() { close(l.ready) })
+	return l.Listener.Accept()
+}
+
+func launchHTTP(s *http.Server, l net.Listener) {
+	ready := make(chan struct{})
+	go serveHTTP(s, &startupListener{Listener: l, ready: ready})
+	<-ready
+}
+
+func serveHTTP(s *http.Server, l net.Listener) {
+	if err := s.Serve(l); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		fmt.Printf("HTTP server stopped: %v\n", err)
+	}
 }
 func (d *desk) handler(addr string, lan *room) http.Handler {
 	root, _ := fs.Sub(assets, "app")
@@ -104,7 +132,7 @@ func (d *desk) handler(addr string, lan *room) http.Handler {
 			}
 			rm.socket(w, r, lan == nil)
 		case "/api":
-			if lan != nil || r.Method != "POST" || r.Header.Get("X-Desk") != d.key {
+			if lan != nil || r.Method != "POST" || !sameToken(r.Header.Get("X-Desk"), d.key) {
 				http.Error(w, "Forbidden", 403)
 				return
 			}
@@ -122,8 +150,32 @@ func (d *desk) handler(addr string, lan *room) http.Handler {
 				}
 			case "save":
 				b, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<20))
-				if e != nil || !json.Valid(b) || os.WriteFile(path+".tmp", b, 0600) != nil || os.Rename(path+".tmp", path) != nil {
+				var data map[string]json.RawMessage
+				if e != nil || !json.Valid(b) || json.Unmarshal(b, &data) != nil || data == nil {
 					http.Error(w, "Could not save", 400)
+					return
+				}
+				tmp, e := os.CreateTemp(d.dir, ".games-*.tmp")
+				if e != nil {
+					http.Error(w, "Could not save", 500)
+					return
+				}
+				tmpName := tmp.Name()
+				defer os.Remove(tmpName)
+				if e = tmp.Chmod(0600); e == nil {
+					_, e = tmp.Write(b)
+				}
+				if e == nil {
+					e = tmp.Sync()
+				}
+				if closeErr := tmp.Close(); e == nil {
+					e = closeErr
+				}
+				if e == nil {
+					e = os.Rename(tmpName, path)
+				}
+				if e != nil {
+					http.Error(w, "Could not save", 500)
 					return
 				}
 				io.WriteString(w, "{}")
@@ -149,7 +201,8 @@ func (d *desk) handler(addr string, lan *room) http.Handler {
 				d.closeRoom()
 				rm := &room{host: d.key, invite: token(), game: chess.NewGame(), listener: l, black: r.URL.Query().Get("side") == "b"}
 				d.room = rm
-				go server(d.handler(l.Addr().String(), rm)).Serve(l)
+				rm.httpServer = server(d.handler(l.Addr().String(), rm))
+				launchHTTP(rm.httpServer, l)
 				json.NewEncoder(w).Encode(map[string]string{"url": "http://" + l.Addr().String() + "/#join=" + rm.invite})
 			case "close":
 				d.closeRoom()
@@ -178,13 +231,31 @@ func (d *desk) closeRoom() {
 	rm.Lock()
 	defer rm.Unlock()
 	rm.closed = true
-	rm.listener.Close()
+	if rm.httpServer != nil {
+		rm.httpServer.Close()
+	} else {
+		rm.listener.Close()
+	}
 	for _, c := range rm.players {
 		if c != nil {
 			c.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(4001, "Room closed"), time.Now().Add(time.Second))
 			c.Close()
 		}
 	}
+}
+func (d *desk) close() {
+	d.mu.Lock()
+	d.closeRoom()
+	srv := d.httpServer
+	d.mu.Unlock()
+	if srv != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		srv.Shutdown(ctx)
+	}
+}
+func sameToken(a, b string) bool {
+	return len(a) > 0 && len(b) > 0 && subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
 }
 
 // Versioned move replay adapted for a single room from lichess-org/lila-ws,
@@ -202,6 +273,15 @@ func (h *history) add(e event) {
 	}
 }
 func (h history) from(since int) ([]string, bool) {
+	if since < 0 {
+		return nil, false
+	}
+	if len(h) == 0 {
+		return []string{}, since == 0
+	}
+	if since < h[0].V-1 || since > h[len(h)-1].V {
+		return nil, false
+	}
 	moves := []string{}
 	for _, e := range h {
 		if e.V > since {
@@ -218,6 +298,7 @@ type room struct {
 	sync.Mutex
 	host, invite, guest string
 	listener            net.Listener
+	httpServer          *http.Server
 	black, closed       bool
 	players             [2]*websocket.Conn
 	game                *chess.Game
@@ -228,6 +309,7 @@ type request struct {
 	Key, Seat, Move string
 	Version         int
 	Resign          bool
+	Replay          bool
 }
 
 func (r *room) send(i, v int) {
@@ -236,27 +318,35 @@ func (r *room) send(i, v int) {
 		return
 	}
 	n := len(r.game.Moves())
+	full := v == 0
 	delta, ok := r.log.from(v)
+	if len(r.log) == 0 && n > 0 {
+		ok = false
+	}
 	if v < 0 || v > n || !ok {
 		v = 0
+		full = true
 		delta = []string{}
 		for _, m := range r.game.Moves() {
 			delta = append(delta, m.String())
 		}
 	}
 	c.SetWriteDeadline(time.Now().Add(2 * time.Second))
-	if c.WriteJSON(map[string]any{"base": v, "moves": delta, "ready": r.players[1-i] != nil, "result": r.result, "side": []string{"w", "b"}[i]}) != nil {
+	if c.WriteJSON(map[string]any{"base": v, "full": full, "moves": delta, "ready": r.players[1-i] != nil, "result": r.result, "side": []string{"w", "b"}[i]}) != nil {
 		c.Close()
 	}
 }
 func (r *room) apply(i int, q request) error {
 	n := len(r.game.Moves())
-	if r.result != "" || r.players[1-i] == nil || q.Version != n {
+	if r.result != "" || q.Version != n {
 		return errors.New("inactive")
 	}
 	if q.Resign {
 		r.result = []string{"Black", "White"}[i] + " wins · Resignation"
 		return nil
+	}
+	if r.players[1-i] == nil {
+		return errors.New("opponent disconnected")
 	}
 	if i != n%2 {
 		return errors.New("out of turn")
@@ -305,7 +395,7 @@ func (r *room) socket(w http.ResponseWriter, req *http.Request, host bool) {
 	if host == r.black {
 		i = 1
 	}
-	if r.closed || (host && auth.Key != r.host) || (!host && (auth.Key != r.invite || len(auth.Seat) < 16 || (r.guest != "" && auth.Seat != r.guest))) {
+	if r.closed || (host && !sameToken(auth.Key, r.host)) || (!host && (!sameToken(auth.Key, r.invite) || len(auth.Seat) < 16 || (r.guest != "" && !sameToken(auth.Seat, r.guest)))) {
 		r.Unlock()
 		c.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(4003, "Seat unavailable"), time.Now().Add(time.Second))
 		return
@@ -357,7 +447,9 @@ func (r *room) socket(w http.ResponseWriter, req *http.Request, host bool) {
 			r.Unlock()
 			return
 		}
-		if r.apply(i, q) == nil {
+		if q.Replay {
+			r.send(i, -1)
+		} else if r.apply(i, q) == nil {
 			r.send(0, q.Version)
 			r.send(1, q.Version)
 		} else {

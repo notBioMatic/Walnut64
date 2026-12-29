@@ -22,17 +22,19 @@ Use F to flip the board, H for a hint and U to undo. The left and right arrow ke
 
 Clocks start after White's first move and run while reviewing or opening dialogs. Timed games use casual rules. Threefold repetition and the 50-move rule end games automatically. A timeout against a lone king is drawn. Other timeouts award the opponent a win without testing all possible mating sequences.
 
-The Windows app stores preferences and games in %LOCALAPPDATA%\KnightShift\games.json. Play in one app window at a time. Computer and pass-and-play positions save after moves and resume on launch. The game keeps up to 50 records plus the current game. Only the host records completed LAN games. Network rooms do not survive a host restart.
+The Windows app stores preferences and games in %APPDATA%\KnightShift\games.json. On upgrade, saves from the previous %LOCALAPPDATA%\KnightShift folder are copied only when the new config folder does not already contain a save; the old file is left untouched. Play in one app window at a time. Computer and pass-and-play positions save after moves and resume on launch. The game keeps up to 50 records plus the current game. Only the host records completed LAN games. Network rooms do not survive a host restart.
 
 ## Development
 
 KnightShift uses Go for the native Windows window, local HTTP service, saves, and two-seat WebSocket host. Chessground renders the board. The client uses chess.js and the LAN server validates moves independently with notnil/chess. The program uses selected Lichess components and ports listed in CREDITS.md. It runs independently of Lichess services.
 
-The archive includes Go dependencies, Windows resource data, app assets, the compiled UI and source. Use Go 1.24.2 or later and Python 3. Run the following from the extracted project folder to package the included UI.
+The archive includes Go dependencies, Windows resource data, app assets, the compiled UI and source. Use Go 1.24.2 or later and Python 3. Run the following from the project folder to regenerate the allowlisted source distribution and package the included UI.
 
     python package.py
     go test -buildvcs=false .
     go build -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o KnightShift-2.0.exe .
+
+For JavaScript tests and a reproducible bundle check, run `npm ci`, `npm test`, then `npm run build`. The CI workflow checks Go tests (including race), a Windows cross-build, the generated source archive, and that the committed UI bundle is current.
 
 On Linux, prefix the final build with GOOS=windows GOARCH=amd64. For local browser tests on Linux, run KS_TEST_DATA=/tmp/ks-test go run -buildvcs=false . and open the printed URL. The Linux test host restricts both seats to loopback. The Windows host binds LAN games to the selected private IPv4 interface.
 

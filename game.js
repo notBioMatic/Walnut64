@@ -2,6 +2,13 @@ import { Chess } from "chess.js";
 import { Chessground } from "@lichess-org/chessground";
 import { getMaterialDiff, getScore } from "./material";
 import * as engine from "./engine";
+import { applyReplay } from "./lan-sync.js";
+import {
+  sanitizeLibrary,
+  sanitizePreferences,
+  sanitizeRecord,
+  safeLANResult,
+} from "./storage.js";
 import {
   createIcons,
   History,
@@ -230,6 +237,7 @@ let game = new Chess(),
   tipTimer,
   archived = null;
 let saveQueue = Promise.resolve();
+let lastSavedData = "";
 // Snap all eight files and ranks to whole device pixels. This also keeps
 // the exterior lettering centred when WebView2 is scaled on a high-DPI display.
 const frame = document.querySelector(".frame");
@@ -312,16 +320,25 @@ function snapshot() {
 function save() {
   if (!desk) return;
   if (mode === "cpu" || mode === "local")
-    saved = line.length && !result ? { ...snapshot(), clock: times() } : null;
+    if (line.length && !result) {
+      const next = { ...snapshot(), clock: times() };
+      if (saved?.id === recordId) next.date = saved.date;
+      saved = next;
+    } else saved = null;
   const data = JSON.stringify({ prefs, library, saved });
+  if (data === lastSavedData) return;
+  lastSavedData = data;
   saveQueue = saveQueue
     .then(() => api("save", data))
-    .catch(() => tip("Could not save to this PC"));
+    .catch(() => {
+      if (lastSavedData === data) lastSavedData = "";
+      tip("Could not save to this PC");
+    });
 }
 // Save a running clock periodically as well as after every move.
 setInterval(() => {
   if (desk && mark && !result) save();
-}, 5000);
+}, 15000);
 function modal(title, html, after, locked = false) {
   if (dialog.open) dialog.close();
   dialog.innerHTML =
@@ -454,30 +471,35 @@ function times() {
 function clocks() {
   if (pace === "0") {
     if ($("activeTime").textContent !== "∞") $("activeTime").textContent = "∞";
-    $("activeTime").className = "infinite";
+    if ($("activeTime").className !== "infinite")
+      $("activeTime").className = "infinite";
     return;
   }
-  $("activeTime").classList.remove("infinite");
+  if ($("activeTime").classList.contains("infinite"))
+    $("activeTime").classList.remove("infinite");
   const v = times();
   for (const [i, c] of ["w", "b"].entries()) {
     let sec = Math.ceil(Math.max(0, v[i]) / 1000);
     const el = $("clock" + c);
     if (!el) continue;
-    el.textContent =
+    const text =
       String(Math.floor(sec / 60)).padStart(2, "0") +
       ":" +
       String(sec % 60).padStart(2, "0");
+    if (el.textContent !== text) el.textContent = text;
     if (sec === 10 && !el.classList.contains("low") && turn() === c)
       sound("LowTime");
-    el.classList.toggle("low", sec <= 10);
+    if (el.classList.contains("low") !== (sec <= 10))
+      el.classList.toggle("low", sec <= 10);
     if (c === turn()) {
-      $("activeTime").textContent = el.textContent;
-      $("activeTime").classList.toggle("low", sec <= 10);
+      if ($("activeTime").textContent !== text) $("activeTime").textContent = text;
+      if ($("activeTime").classList.contains("low") !== (sec <= 10))
+        $("activeTime").classList.toggle("low", sec <= 10);
     }
   }
   if (!result && Math.min(...v) <= 0) {
     mark = 0;
-    clock = v;
+    clock = v.map((time) => Math.max(0, time));
     const winner = other(turn());
     const pieces = game
       .board()
@@ -619,7 +641,8 @@ function render() {
     (mode === "cpu" && side === "b" && line.length === 1) ||
     !!result;
   $("hint").disabled = !playable || mode === "lan";
-  $("resign").disabled = !!result || !atEnd() || (mode === "lan" && !ready);
+  $("resign").disabled =
+    !!result || !atEnd() || (mode === "lan" && socket?.readyState !== 1);
   updateLevel();
   showMoves();
   drawIcons();
@@ -760,12 +783,29 @@ function userMove(from, to) {
 }
 function bot() {
   if (mode !== "cpu" || human() || result) return;
+  const position = game,
+    fen = game.fen(),
+    moves = line.map(uci).join(" ");
   const legal = game.moves({ verbose: true }).map(uci);
+  if (!legal.length) {
+    const reason = outcome();
+    if (reason) end(reason);
+    return;
+  }
   engine.search(
-    line.map(uci),
+    moves ? moves.split(" ") : [],
     legal,
     prefs.level,
     (u, failed) => {
+      if (
+        game !== position ||
+        mode !== "cpu" ||
+        result ||
+        !atEnd() ||
+        game.fen() !== fen ||
+        line.map(uci).join(" ") !== moves
+      )
+        return;
       if (failed) tip("Engine unavailable. Played a random legal move.");
       play(decode(u));
     },
@@ -775,13 +815,17 @@ function bot() {
 function hint() {
   if ($("hint").disabled) return;
   $("hint").disabled = true;
-  const fen = game.fen();
+  const position = game,
+    fen = game.fen();
   engine.search(
     line.map(uci),
     game.moves({ verbose: true }).map(uci),
     10,
     (u, failed) => {
-      if (!atEnd() || game.fen() !== fen || result || mode === "lan") return;
+      if (game !== position || !atEnd() || game.fen() !== fen || result || mode === "lan") {
+        $("hint").disabled = !(atEnd() && !result && human() && !busy && mode !== "lan");
+        return;
+      }
       $("hint").disabled = false;
       if (failed) return tip("The engine could not find a hint.");
       cg.setAutoShapes([
@@ -813,6 +857,7 @@ function undo() {
   save();
 }
 function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
+  const wantsRecord = !!record;
   engine.cancel();
   if (socket) {
     socket.onclose = socket.onmessage = null;
@@ -845,7 +890,21 @@ function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
   stamps = [];
   mark = 0;
   if (record) {
-    line = record.moves.map((u) => game.move(decode(u)));
+    record = sanitizeRecord(record);
+    const replay = new Chess(),
+      replayLine = [];
+    try {
+      if (!record) throw new Error("Invalid saved game");
+      for (const u of record.moves) replayLine.push(replay.move(decode(u)));
+    } catch {
+      record = null;
+    }
+    if (record) {
+      game = replay;
+      line = replayLine;
+    }
+  }
+  if (record) {
     if (mode === "review") {
       result = record.result || "Unfinished · Saved position";
       archived = record;
@@ -858,11 +917,16 @@ function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
       if (pace !== "0" && line.length) mark = performance.now();
     }
   }
+  if (record && !result && outcome()) {
+    result = outcome();
+    storeRecord();
+  }
   cursor = line.length;
   if (dialog.open) dialog.close();
   render();
   save();
   bot();
+  return !wantsRecord || !!record;
 }
 function setup() {
   if (!desk) return;
@@ -1026,24 +1090,36 @@ function connect() {
     if (w === socket) send({ key: desk || join, seat });
   };
   w.onmessage = ({ data }) => {
-    const msg = JSON.parse(data);
     if (socket !== w || result) return;
+    let msg;
+    try {
+      msg = JSON.parse(data);
+    } catch {
+      w.close();
+      return;
+    }
+    const old = line.length;
+    const replay = applyReplay(game, line, msg);
+    if (replay.status === "mismatch") {
+      send({ replay: true });
+      return;
+    }
+    if (replay.status !== "ok") {
+      w.close();
+      return;
+    }
     retry = 0;
     busy = false;
     if (!line.length && side !== msg.side) face = msg.side;
     side = msg.side;
     ready = msg.ready;
     network = "Waiting for opponent";
-    const old = line.length;
-    if (msg.base !== old) {
-      game = new Chess();
-      line = [];
-    }
-    for (const u of msg.moves) line.push(game.move(decode(u)));
+    game = replay.game;
+    line = replay.line;
     cursor = line.length;
     if (ready && $("link") && dialog.open) dialog.close();
     if (msg.result || outcome()) {
-      end(outcome() || msg.result.replace(/([a-z])([A-Z])/g, "$1 $2"));
+      end(outcome() || safeLANResult(msg.result));
       return;
     }
     if (line.length > old) moveAudio(line.at(-1));
@@ -1357,13 +1433,12 @@ async function boot() {
   if (desk)
     try {
       const d = await api("load");
-      Object.assign(prefs, d.prefs);
-      if (d.prefs?.design !== 2 && prefs.theme === "Midnight")
-        prefs.theme = "Walnut";
-      if (!Object.hasOwn(themes, prefs.theme)) prefs.theme = "Walnut";
-      prefs.design = 2;
-      library = d.library || [];
-      saved = d.saved || null;
+      prefs = sanitizePreferences(d.prefs, prefs);
+      library = sanitizeLibrary(d.library);
+      saved = sanitizeRecord(d.saved);
+      if (saved?.result || (saved && !["cpu", "local"].includes(saved.mode)))
+        saved = null;
+      lastSavedData = JSON.stringify({ prefs, library, saved });
     } catch {
       tip("Local saves unavailable");
     }
@@ -1373,8 +1448,12 @@ async function boot() {
     reset("lan", "b");
     connect();
   } else if (saved) {
-    reset(saved.mode, saved.side, saved.pace, saved);
-    tip("Resumed your last game");
+    const restored = reset(saved.mode, saved.side, saved.pace, saved);
+    tip(
+      restored
+        ? "Resumed your last game"
+        : "Saved game could not be restored. Started a new game.",
+    );
   } else reset("cpu", "w");
 }
 boot();
