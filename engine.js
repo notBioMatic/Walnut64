@@ -1,3 +1,12 @@
+import { defaultVersion, workerPath } from "./engines.js";
+let version = defaultVersion;
+export function selectEngine(next) {
+  if (version === next) return;
+  workerPath(next);
+  cancel();
+  stopWorker();
+  version = next;
+}
 let worker;
 let state = "stopped";
 let active;
@@ -69,7 +78,7 @@ function ready() {
 function startWorker() {
   if (worker) return;
   try {
-    const w = (worker = new Worker("stockfish-17.1-lite-single-03e3232.js"));
+    const w = (worker = new Worker(workerPath(version)));
     state = "starting";
     w.onerror = () => failWorker(w);
     w.onmessage = ({ data }) => {
@@ -140,8 +149,7 @@ export function search(moves, legal, level, cb, limit = 2000) {
     normalizedLevel
   ];
   if (!job.legal.length) return deliver(job, undefined, true);
-  if (Math.random() < randomChance)
-    return deliver(job, sample(job), false);
+  if (Math.random() < randomChance) return deliver(job, sample(job), false);
 
   job.skill = [0, 0, 0, 0, 1, 3, 6, 9, 13, 17, 20][normalizedLevel];
   job.depth = [0, 1, 1, 2, 3, 4, 6, 8, 11, 15, 24][normalizedLevel];
@@ -152,9 +160,12 @@ export function search(moves, legal, level, cb, limit = 2000) {
       [0, 80, 90, 100, 125, 170, 220, 330, 450, 680, 1200][normalizedLevel],
     ),
   );
-  job.alarm = setTimeout(() => {
-    if (pending === job) failWorker(worker);
-  }, Math.max(6000, job.ms + 4000));
+  job.alarm = setTimeout(
+    () => {
+      if (pending === job) failWorker(worker);
+    },
+    Math.max(6000, job.ms + 4000),
+  );
   startWorker();
   if (state === "ready") begin(job);
   else queued = job;

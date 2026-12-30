@@ -1,6 +1,6 @@
 {
   "name": "walnut64",
-  "version": "2.6.5",
+  "version": "2.7.0",
   "description": "Walnut64 desktop chess",
   "scripts": {
     "build": "esbuild game.js --bundle --outfile=app/bundle.js --target=chrome100",

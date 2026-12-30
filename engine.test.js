@@ -38,9 +38,15 @@ test("reuses a worker, cancels stale searches, and falls back after failure", as
 
   automatic = false;
   let staleCalled = false;
-  search([], ["e2e4"], 10, () => {
-    staleCalled = true;
-  }, 0);
+  search(
+    [],
+    ["e2e4"],
+    10,
+    () => {
+      staleCalled = true;
+    },
+    0,
+  );
   await new Promise((resolve) => setImmediate(resolve));
   cancel();
   const current = getMove(["e7e5"]);
@@ -57,4 +63,35 @@ test("reuses a worker, cancels stale searches, and falls back after failure", as
   failed = await fallback;
   assert.deepEqual(failed, ["d2d4", true]);
   cancel();
+});
+
+test("changing engines terminates the old search and only starts bundled workers", async () => {
+  const { selectEngine } = await import("./engine.js");
+  const { workerPath, versions } = await import("./engines.js");
+  const workers = [];
+  globalThis.Worker = class {
+    constructor(path) {
+      this.path = path;
+      workers.push(this);
+    }
+    postMessage() {}
+    terminate() {
+      this.stopped = true;
+    }
+  };
+  try {
+    assert.throws(() => selectEngine("https://example.invalid"));
+    for (const version of ["18", "17.1", "19"]) {
+      selectEngine(version);
+      if (workers.length) assert.ok(workers.at(-1).stopped);
+      search([], ["e2e4"], 10, () => assert.fail("stale move"));
+      assert.equal(workers.at(-1).path, workerPath(version));
+    }
+    assert.equal(new Set(versions.map(workerPath)).size, 3);
+  } finally {
+    cancel();
+    selectEngine("18");
+    selectEngine("19");
+    delete globalThis.Worker;
+  }
 });

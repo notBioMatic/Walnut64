@@ -24,7 +24,22 @@
   const savedMode = read(THEME_KEY);
   if (MODES.has(savedMode)) display.mode = savedMode;
 
-  const select = document.getElementById('appearance');
+  const toggle = document.getElementById('appearance');
+  const follow = document.getElementById('followSystem');
+  const contrast = window.matchMedia('(forced-colors: active)');
+  const translate = key => window.walnut64Translate?.(key) ?? key;
+  let frameState;
+  function syncMode() {
+    const dark = root.dataset.theme === 'dark';
+    toggle.title = translate(dark ? 'Switch to light mode' : 'Switch to dark mode');
+    toggle.setAttribute('aria-label', toggle.title);
+    follow.checked = display.mode === 'auto';
+    const state = [dark, contrast.matches].join('/');
+    if (state !== frameState && typeof window.walnut64Frame === 'function') {
+      frameState = state;
+      Promise.resolve(window.walnut64Frame(dark, contrast.matches)).catch(() => { frameState = undefined; });
+    }
+  }
   const button = document.getElementById('displayBtn');
   const dialog = document.getElementById('displayDialog');
   const scale = document.getElementById('uiScale');
@@ -48,7 +63,7 @@
     root.style.setProperty('--hl-select', rgba(display.highlight, 0.69));
     root.style.setProperty('--arrow', display.arrow);
     root.style.setProperty('--move-duration', `${display.animation}ms`);
-    if (select) select.value = display.mode;
+    syncMode();
     if (scale) scale.value = String(display.scale);
     if (scaleValue) scaleValue.textContent = `${display.scale}%`;
     if (animation) animation.value = String(display.animation);
@@ -80,12 +95,17 @@
     } catch {}
   }
   function syncFullscreenLabel() {
-    if (fullscreen) fullscreen.textContent = (nativeFull || document.fullscreenElement) ? 'Exit fullscreen (F11)' : 'Fullscreen (F11)';
+    if (fullscreen) fullscreen.textContent = translate((nativeFull || document.fullscreenElement) ? 'Exit fullscreen (F11)' : 'Fullscreen (F11)');
   }
 
-  select?.addEventListener('change', () => {
-    if (!MODES.has(select.value)) return;
-    display.mode = select.value;
+  document.addEventListener('walnut64:language', () => { syncMode(); syncFullscreenLabel(); });
+  contrast.addEventListener?.('change', syncMode);
+  toggle.addEventListener('click', () => {
+    display.mode = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    save();
+  });
+  follow.addEventListener('change', () => {
+    display.mode = follow.checked ? 'auto' : root.dataset.theme;
     save();
   });
   scale?.addEventListener('input', () => {
