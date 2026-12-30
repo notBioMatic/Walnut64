@@ -16,13 +16,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/romn4rch/Walnut64/releases"><img src="docs/readme/download.svg" width="800" alt="Download Walnut64 for Windows x64 from GitHub Releases — installer and portable ZIP"></a>
+  <a href="https://github.com/romn4rch/Walnut64/releases"><img src="docs/readme/walnut64-download.svg" width="800" alt="Download Walnut64 for Windows x64 from GitHub Releases — installer and portable ZIP"></a>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/game-dark.webp">
-    <img src="docs/readme/game-light.webp" width="800" alt="Walnut64 showing the Ruy Lopez on a walnut board, with both clocks, move history and board finishes">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/walnut64-game-dark.webp">
+    <img src="docs/readme/walnut64-game-light.webp" width="800" alt="Walnut64 showing the Ruy Lopez on a walnut board, with both clocks, move history and board finishes">
   </picture>
 </p>
 
