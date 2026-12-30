@@ -1,12 +1,12 @@
 {
-  "name": "woodpush",
-  "version": "2.6.0",
-  "description": "Woodpush desktop chess",
+  "name": "walnut64",
+  "version": "2.6.5",
+  "description": "Walnut64 desktop chess",
   "scripts": {
     "build": "esbuild game.js --bundle --outfile=app/bundle.js --target=chrome100",
     "test": "node --test"
   },
-  "keywords": ["chess", "desktop", "woodpush"],
+  "keywords": ["chess", "desktop", "walnut64"],
   "author": "Roman Vahabov & Fateh \"Bio\" Mammadzada",
   "license": "AGPL-3.0-or-later",
   "type": "module",

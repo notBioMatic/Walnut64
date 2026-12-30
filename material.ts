@@ -1,5 +1,5 @@
 // Adapted for FEN-only input from lichess-org/lila ui/lib/src/game/material.ts.
-// Copyright Lila contributors, AGPL-3.0-or-later. Modified for Woodpush.
+// Copyright Lila contributors, AGPL-3.0-or-later. Modified for Walnut64.
 import { opposite } from "@lichess-org/chessground/util";
 const roles = {
   p: "pawn",

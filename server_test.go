@@ -298,3 +298,37 @@ func TestMatchControls(t *testing.T) {
 		t.Fatal("timeout")
 	}
 }
+
+func TestImportPreviousGames(t *testing.T) {
+	for _, source := range []string{"current", "previous", "early", "local"} {
+		t.Run(source, func(t *testing.T) {
+			roaming, local := t.TempDir(), t.TempDir()
+			dirs := []string{
+				filepath.Join(roaming, appName),
+				filepath.Join(roaming, previousName),
+				filepath.Join(roaming, legacyName),
+				filepath.Join(local, legacyName),
+			}
+			found := false
+			for i, label := range []string{"current", "previous", "early", "local"} {
+				found = found || label == source
+				if !found {
+					continue
+				}
+				if err := os.MkdirAll(dirs[i], 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(dirs[i], "games.json"), []byte(label), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := importPreviousGames(roaming, local); err != nil {
+				t.Fatal(err)
+			}
+			got, err := os.ReadFile(filepath.Join(dirs[0], "games.json"))
+			if err != nil || string(got) != source {
+				t.Fatalf("want %s, got %s (%v)", source, got, err)
+			}
+		})
+	}
+}

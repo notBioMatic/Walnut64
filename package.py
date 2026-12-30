@@ -1,4 +1,4 @@
-"""Bundle the corresponding Woodpush project source for in-game download.
+"""Bundle the corresponding Walnut64 project source for in-game download.
 
 Only explicitly allowlisted paths are archived, so secrets (.env, tokens),
 build output (dist/, staging/, *.exe) and editor junk can never leak in.
@@ -29,11 +29,11 @@ README_ASSETS = {
     "docs/readme/license.svg",
     "docs/readme/play.svg",
     "docs/readme/roadmap.svg",
-    "docs/readme/woodpush-dark.svg",
-    "docs/readme/woodpush-light.svg",
+    "docs/readme/walnut64-dark.svg",
+    "docs/readme/walnut64-light.svg",
 }
 INSTALLER_FILES = {
-    "installer/Woodpush.iss", "installer/build-release.ps1", "installer/sha256sums.py",
+    "installer/Walnut64.iss", "installer/build-release.ps1", "installer/sha256sums.py",
 }
 LICENSE_FILES = {
     "AUTHORS", "Copying.txt", "History.scala.txt", "WebView2Loader.txt",
@@ -120,7 +120,7 @@ def build_archive(root=ROOT):
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         for path in archive_paths(root):
             rel = path.relative_to(root).as_posix()
-            info = ZipInfo(f"Woodpush/{rel}", (1980, 1, 1, 0, 0, 0))
+            info = ZipInfo(f"Walnut64/{rel}", (1980, 1, 1, 0, 0, 0))
             info.compress_type = ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, path.read_bytes())

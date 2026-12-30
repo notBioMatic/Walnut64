@@ -6,3 +6,6 @@ staging/
 *.exe
 .env
 .env.*
+
+# Rebuild the embedded source from this checkout with python package.py.
+/source.zip

@@ -1,4 +1,4 @@
-/* Woodpush 2.5 optional appearance layer. Load after style.css. */
+/* Walnut64 optional appearance layer. Load after style.css. */
 :root { --ui: 1; --hl-last: rgba(248,197,66,.38); --hl-select: rgba(248,197,66,.69); --arrow: #714613; --move-duration: 190ms; }
 html { font-size: calc(100% * var(--ui)); }
 body { font-size: calc(14px * var(--ui)); }

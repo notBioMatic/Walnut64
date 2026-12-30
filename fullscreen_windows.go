@@ -28,7 +28,7 @@ func bindFullscreen(w web.WebView) error {
 		return ret
 	}
 	const styleID = ^uintptr(15)
-	return w.Bind("woodpushFullscreen", func(enable bool) bool {
+	return w.Bind("walnut64Fullscreen", func(enable bool) bool {
 		if enable == active {
 			return active
 		}

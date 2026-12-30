@@ -1,4 +1,4 @@
-module woodpush
+module walnut64
 
 go 1.24.2
 

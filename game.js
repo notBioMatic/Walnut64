@@ -301,7 +301,7 @@ const cg = Chessground($("board"), {
   animation: { duration: 190 },
   draggable: { showGhost: true },
 });
-document.addEventListener("woodpush:displaychange", (event) => {
+document.addEventListener("walnut64:displaychange", (event) => {
   display = sanitizeDisplay(event.detail);
   if (loaded) save();
   const duration = matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -1188,7 +1188,7 @@ function setup() {
 function invite() {
   modal(
     "Invite a friend",
-    '<p>Open this link on a second device connected to the same private network. Keep Woodpush running on this PC.</p><input id="link" type="text" readonly aria-label="Invitation link"><button class="primary" id="copy">' +
+    '<p>Open this link on a second device connected to the same private network. Keep Walnut64 running on this PC.</p><input id="link" type="text" readonly aria-label="Invitation link"><button class="primary" id="copy">' +
       icon("Copy") +
       "Copy link</button><p>The first browser to join gets the other seat. Share only with your opponent.</p>",
     () => {
@@ -1438,14 +1438,14 @@ function settings() {
 }
 function help() {
   modal(
-    "Woodpush",
+    "Walnut64",
     "<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p>" +
       "<p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent’s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use ← and → to review, then End to return to play. Clocks start after White’s first move and run during review.</p>" +
       "<p><strong>Analysis</strong><br>Evaluate shows the current position from White’s side. After a game, Analyze checks every move. Click the graph to jump or the best move to see it on the board. Accuracy estimates how closely moves preserve Stockfish’s winning chances. ?! is an inaccuracy, ? a mistake and ?? a blunder. Import one standard game from My games.</p>" +
       "<p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p>" +
-      "<p><strong>Open source · v2.6</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p>" +
+      "<p><strong>Open source · v2.6.5</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p>" +
       "<p>© Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada · AGPL-3.0-or-later</p>" +
-      '<p><a href="/source.zip" download="Woodpush-2.6.0-source.zip">Source code and licenses</a></p>',
+      '<p><a href="/source.zip" download="Walnut64-2.6.5-source.zip">Source code and licenses</a></p>',
   );
 }
 function archive() {
@@ -1536,7 +1536,7 @@ function exportPGN() {
   for (const x of line) g.move(decode(uci(x)));
   g.header(
     "Event",
-    "Woodpush",
+    "Walnut64",
     "Site",
     "Local",
     "Date",
@@ -1557,7 +1557,7 @@ function exportPGN() {
   a.href = URL.createObjectURL(
     new Blob([g.pgn()], { type: "application/x-chess-pgn" }),
   );
-  a.download = "Woodpush-" + recordId + ".pgn";
+  a.download = "Walnut64-" + recordId + ".pgn";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
@@ -1933,7 +1933,7 @@ async function boot() {
       const d = await api("load");
       if (d.display)
         document.dispatchEvent(
-          new CustomEvent("woodpush:restore", {
+          new CustomEvent("walnut64:restore", {
             detail: sanitizeDisplay(d.display),
           }),
         );
