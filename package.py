@@ -23,9 +23,9 @@ ROOT_FILES = {
 README_ASSETS = {
     "docs/readme/analysis.svg",
     "docs/readme/build.svg",
-    "docs/readme/download.svg",
-    "docs/readme/game-dark.webp",
-    "docs/readme/game-light.webp",
+    "docs/readme/walnut64-download.svg",
+    "docs/readme/walnut64-game-dark.webp",
+    "docs/readme/walnut64-game-light.webp",
     "docs/readme/license.svg",
     "docs/readme/play.svg",
     "docs/readme/roadmap.svg",
