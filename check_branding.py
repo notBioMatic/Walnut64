@@ -1,11 +1,4 @@
-"""Fail the build if the legacy product name appears anywhere it should not.
-
-Scans every git-tracked text file plus generated UI output, and optionally
-the text members of a source archive (--zip source.zip). The single allowed
-occurrence is the pre-2.5 save-folder name that main_windows.go reads (never
-writes or deletes) to migrate existing games.json files. Each allowed hit is
-printed so release notes can list it.
-"""
+"""Reject retired branding in paths, app source, Windows resources and archives."""
 import re
 import subprocess
 import sys
@@ -13,11 +6,12 @@ from pathlib import Path
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
-# Case-insensitive, tolerant of spaces, dots, dashes and underscores.
-PATTERN = re.compile(r"knight[\s_.-]*shift", re.IGNORECASE)
-# (path suffix, exact text that must be on the line). Split so this file
-# never matches its own pattern.
-ALLOWED = [("main_windows.go", "legacyName = \"" + "Knight" + "Shift\"")]
+PATTERN = re.compile(r"(?:knight[\s_.-]*shift|wood[\s_.-]*push)", re.IGNORECASE)
+# Exact migration declarations only. A matching string in UI text must fail.
+ALLOWED = {
+    "persistence.go": {'legacyName = "Knight' + 'Shift"', 'previousName = "Wood' + 'push"'},
+    "installer/Walnut64.iss": {'#define PreviousName "Wood' + 'push"'},
+}
 GENERATED = ["app/bundle.js"]
 
 
@@ -32,13 +26,16 @@ def scan(name, data, problems, exceptions):
     if PATTERN.search(name):
         problems.append(f"{name}: file name contains the legacy name")
     if b"\0" in data[:8192]:
-        return  # binary; covered by the archive and artifact scans
+        if name.endswith(".syso") and PATTERN.search(data.replace(b"\0", b"").decode("latin1")):
+            problems.append(f"{name}: stale Windows metadata")
+        return
     text = data.decode("utf-8", errors="replace")
     for number, line in enumerate(text.splitlines(), 1):
         if not PATTERN.search(line):
             continue
         entry = f"{name}:{number}: {line.strip()}"
-        if any(name.endswith(path) and snippet in line for path, snippet in ALLOWED):
+        rel = name.split("!Walnut64/", 1)[-1]
+        if " ".join(line.split()) in ALLOWED.get(rel, set()):
             exceptions.append(entry)
         else:
             problems.append(entry)

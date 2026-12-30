@@ -1,7 +1,15 @@
-# Woodpush 2.5 branding and migration checklist
+# Walnut64 identity
 
-Product: **Woodpush**. Developers: **Roman Vahabov & Fateh "Bio" Mammadzada**.
+Use **Walnut64** in the app, documentation and release filenames. Use `walnut64` for the Go module, npm package, browser storage and application events.
 
-This is an incremental foundation, not a complete 2.5 release. The Windows manifest now identifies Woodpush, but `rsrc_windows_amd64.syso` must be regenerated with `rsrc -ico icon.ico -manifest app.manifest -arch amd64` before distributing a Windows executable. Verify the Go window title, About modal, package metadata and PGN export headers. Keep the legacy save-directory identifier only as a migration input, never as visible branding; preserve the original save file and avoid overwriting an existing destination.
+The knight, green and ivory palette and serif typeface remain unchanged. The app uses `app/knight.svg`. The square logo and Windows icon are `icon.svg` and `icon.ico`. The README uses the light and dark wordmarks in `docs/readme/`.
 
-**Distribution gate:** Rebuild `app/bundle.js` after game source changes, run `python package.py` to regenerate the embedded `source.zip`, verify `stockfish-source.zip` and `licenses/` are included, then run JavaScript and Go tests and the Windows cross-build. Do not publish or merge a release with stale generated resources. Features not implemented yet remain documented in ROADMAP.md.
+## Upgrades
+
+The Windows app stores its games in `%APPDATA%\Walnut64\games.json`. On first launch, check the previous roaming folder before looking for older saves. Copy only if the destination is missing. Never remove the original. The installer retains its AppId so Windows recognizes upgrades. Close the game before upgrading.
+
+## Release checks
+
+Rebuild the UI bundle, Windows resources and source archive. Run the checks in [RELEASING.md](RELEASING.md). Verify both README screenshots and the desktop icon, check the title bar and About dialog, export a PGN, and test opening a saved game from a previous installation.
+
+Copyright © Roman Vahabov & Fateh "Bio" Mammadzada.

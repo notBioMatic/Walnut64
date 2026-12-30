@@ -6,6 +6,30 @@ import (
 	"path/filepath"
 )
 
+const (
+	appName = "Walnut64"
+	// Read-only save directories from 2.5–2.6.0 and earlier installations.
+	previousName = "Woodpush"
+	legacyName   = "KnightShift"
+)
+
+func importPreviousGames(roaming, local string) error {
+	dest := filepath.Join(roaming, appName)
+	for _, dir := range []string{
+		filepath.Join(roaming, previousName),
+		filepath.Join(roaming, legacyName),
+		filepath.Join(local, legacyName),
+	} {
+		if _, err := os.Stat(filepath.Join(dest, "games.json")); !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		if err := migrateSaves(dir, dest); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func migrateSaves(cacheDir, configDir string) error {
 	source := filepath.Join(cacheDir, "games.json")
 	target := filepath.Join(configDir, "games.json")

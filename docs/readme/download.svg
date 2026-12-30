@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="134" viewBox="0 0 800 134" role="img" aria-label="Download Woodpush for Windows x64">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="134" viewBox="0 0 800 134" role="img" aria-label="Download Walnut64 for Windows x64">
   <defs>
     <linearGradient id="felt" x2="1" y2=".35">
       <stop stop-color="#38664e"/><stop offset="1" stop-color="#173729"/>
@@ -18,7 +18,7 @@
       <path d="M1 4l9-1.25v8H1zM11.5 2.55 23 1v9.75H11.5zM1 12.25h9v8L1 19zM11.5 12.25H23V22l-11.5-1.55z"/>
     </g>
     <g font-family="Arial, Helvetica, sans-serif">
-      <text x="117" y="62" font-weight="bold" font-size="32" letter-spacing="-1" fill="#fffdf6">Download Woodpush</text>
+      <text x="117" y="62" font-weight="bold" font-size="32" letter-spacing="-1" fill="#fffdf6">Download Walnut64</text>
       <text x="118" y="94" fill="#eee2c6" font-size="18">Windows x64  ·  Installer or portable ZIP</text>
     </g>
     <circle cx="730" cy="67" r="32" fill="#fff2cd"/>

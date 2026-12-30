@@ -10,12 +10,6 @@ import (
 	"unsafe"
 )
 
-const (
-	appName = "Woodpush"
-	// legacyName is the pre-2.5 folder name. It is read only to migrate saves.
-	legacyName = "KnightShift"
-)
-
 func init() { runtime.LockOSThread() }
 
 var user32 = syscall.NewLazyDLL("user32.dll")
@@ -37,13 +31,9 @@ func main() {
 		return
 	}
 	dir := filepath.Join(base, appName)
-	// Newest legacy location first. migrateSaves never overwrites an existing
-	// games.json and never modifies the legacy file.
-	for _, legacy := range []string{filepath.Join(base, legacyName), filepath.Join(cache, legacyName)} {
-		if e = migrateSaves(legacy, dir); e != nil {
-			message(e.Error())
-			return
-		}
+	if e = importPreviousGames(base, cache); e != nil {
+		message(e.Error())
+		return
 	}
 	url, stop, e := start(dir)
 	if e != nil {

@@ -1,10 +1,10 @@
 #Requires -Version 5.1
 <#
-  Builds a Woodpush release on Windows into dist\:
-    Woodpush-<ver>-setup-x64.exe     Inno Setup installer
-    Woodpush-<ver>-portable-x64.exe  standalone executable
-    Woodpush-<ver>-portable-x64.zip  executable + LICENSE, CREDITS, README, licenses\
-    Woodpush-<ver>-source.zip        allowlisted corresponding source (same as embedded)
+  Builds a Walnut64 release on Windows into dist\:
+    Walnut64-<ver>-setup-x64.exe     Inno Setup installer
+    Walnut64-<ver>-portable-x64.exe  standalone executable
+    Walnut64-<ver>-portable-x64.zip  executable + LICENSE, CREDITS, README, licenses\
+    Walnut64-<ver>-source.zip        allowlisted corresponding source (same as embedded)
     SHA256SUMS.txt
   Needs Go 1.24.2+, Node.js 24, Python 3 and Inno Setup 6.3+ on PATH/default location.
   Run from anywhere:  powershell -ExecutionPolicy Bypass -File installer\build-release.ps1
@@ -37,16 +37,16 @@ Invoke-Step python @("check_branding.py", "--zip", "source.zip")
 Invoke-Step python @("-B", "-m", "unittest", "package_test.py")
 
 $env:GOOS = "windows"; $env:GOARCH = "amd64"
-Invoke-Step go @("build", "-mod=vendor", "-buildvcs=false", "-trimpath", "-ldflags=-s -w -H=windowsgui", "-o", "dist\Woodpush.exe", ".")
-Invoke-Step $InnoCompiler @("/DAppVersion=$version", "installer\Woodpush.iss")
+Invoke-Step go @("build", "-mod=vendor", "-buildvcs=false", "-trimpath", "-ldflags=-s -w -H=windowsgui", "-o", "dist\Walnut64.exe", ".")
+Invoke-Step $InnoCompiler @("/DAppVersion=$version", "installer\Walnut64.iss")
 
-$portable = "Woodpush-$version-portable-x64"
+$portable = "Walnut64-$version-portable-x64"
 New-Item -ItemType Directory "staging\$portable" | Out-Null
-Copy-Item dist\Woodpush.exe, LICENSE, CREDITS.md, README.md "staging\$portable"
+Copy-Item dist\Walnut64.exe, LICENSE, CREDITS.md, README.md "staging\$portable"
 Copy-Item licenses "staging\$portable\licenses" -Recurse
 Compress-Archive -Path "staging\$portable" -DestinationPath "dist\$portable.zip"
-Copy-Item source.zip "dist\Woodpush-$version-source.zip"
-Move-Item dist\Woodpush.exe "dist\$portable.exe"
+Copy-Item source.zip "dist\Walnut64-$version-source.zip"
+Move-Item dist\Walnut64.exe "dist\$portable.exe"
 Remove-Item staging -Recurse -Force
 Invoke-Step python @("installer\sha256sums.py", "dist")
 Write-Host "Release files are in $(Resolve-Path dist)"

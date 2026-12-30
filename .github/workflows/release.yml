@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag such as v2.5.0 (must match package.json) to build the installer,
+# Push a tag such as v2.6.5 (must match package.json) to build the installer,
 # portable build, source archive and SHA256SUMS.txt and open a DRAFT release.
 # Pushes to release/** branches and workflow_dispatch build the same files as
 # a workflow artifact only (no release is created).
@@ -54,25 +54,25 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $setup = Get-ChildItem dist\Woodpush-*-setup-x64.exe | Select-Object -First 1
-          $dir = Join-Path $env:RUNNER_TEMP "WoodpushSmoke"
+          $setup = Get-ChildItem dist\Walnut64-*-setup-x64.exe | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP "Walnut64Smoke"
           Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", "/DIR=$dir" -Wait
-          if (-not (Test-Path "$dir\Woodpush.exe")) { throw "Woodpush.exe was not installed" }
-          $app = Start-Process "$dir\Woodpush.exe" -PassThru
+          if (-not (Test-Path "$dir\Walnut64.exe")) { throw "Walnut64.exe was not installed" }
+          $app = Start-Process "$dir\Walnut64.exe" -PassThru
           Start-Sleep -Seconds 8
-          if ($app.HasExited) { throw "Woodpush.exe exited early with code $($app.ExitCode)" }
+          if ($app.HasExited) { throw "Walnut64.exe exited early with code $($app.ExitCode)" }
           Stop-Process -Id $app.Id -Force
           Start-Sleep -Seconds 2
           Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
-          for ($i = 0; $i -lt 30 -and (Test-Path "$dir\Woodpush.exe"); $i++) { Start-Sleep -Seconds 1 }
-          if (Test-Path "$dir\Woodpush.exe") { throw "Uninstall left Woodpush.exe behind" }
+          for ($i = 0; $i -lt 30 -and (Test-Path "$dir\Walnut64.exe"); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path "$dir\Walnut64.exe") { throw "Uninstall left Walnut64.exe behind" }
           Write-Host "Install, launch and uninstall smoke test passed."
       - name: Show checksums
         shell: pwsh
         run: Get-Content dist\SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: woodpush-${{ steps.version.outputs.version }}-windows
+          name: walnut64-${{ steps.version.outputs.version }}-windows
           path: dist/*
       - name: Create draft GitHub release
         if: github.ref_type == 'tag'
@@ -81,5 +81,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
-            --title "Woodpush ${{ steps.version.outputs.version }}" \
+            --title "Walnut64 ${{ steps.version.outputs.version }}" \
             --notes-file .github/RELEASE_NOTES.md

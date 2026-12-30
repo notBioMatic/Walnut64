@@ -8,7 +8,7 @@ const game = readFileSync(new URL('../game.js', import.meta.url), 'utf8');
 test('appearance selector is connected without inline script', () => {
   assert.match(html, /id="appearance"/);
   assert.match(html, /src="theme.js"/);
-  assert.match(html, /Woodpush/);
+  assert.match(html, /Walnut64/);
   assert.doesNotMatch(html, /<script>(?!<\/script>)/);
 });
 test('theme stylesheet retains board ownership and supports dark mode', () => {
@@ -39,7 +39,7 @@ test('scale and animation settings are applied and bounded', () => {
     assert.match(html, new RegExp(`id="${id}"`));
     assert.ok(js.includes(`getElementById('${id}')`));
   }
-  assert.match(js, /woodpush:displaychange/);
-  assert.match(game, /woodpush:displaychange/);
+  assert.match(js, /walnut64:displaychange/);
+  assert.match(game, /walnut64:displaychange/);
   assert.match(game, /cg\.set\(\{ animation: \{ duration \} \}\)/);
 });

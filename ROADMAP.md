@@ -1,6 +1,10 @@
-# Woodpush roadmap
+# Walnut64 roadmap
 
-## 2.6 in review
+## 2.6.5
+
+Walnut64 branding, Windows packaging and migration of existing games and preferences.
+
+## 2.6
 
 - Gameplay adds premoves, animated captures and checks, captured piece history, pause and resume against the computer, draw offers, rematches and custom clocks with host timing on LAN.
 - Appearance adds two woods, two marbles, two piece styles, saved desktop display preferences, dark theme refinements and native borderless fullscreen.

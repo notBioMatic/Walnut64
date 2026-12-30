@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/woodpush-dark.svg">
-    <img src="docs/readme/woodpush-light.svg" width="420" alt="Woodpush">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/walnut64-dark.svg">
+    <img src="docs/readme/walnut64-light.svg" width="420" alt="Walnut64">
   </picture>
 </p>
 
@@ -16,13 +16,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/romn4rch/Woodpush/releases"><img src="docs/readme/download.svg" width="800" alt="Download Woodpush for Windows x64 from GitHub Releases — installer and portable ZIP"></a>
+  <a href="https://github.com/romn4rch/Walnut64/releases"><img src="docs/readme/download.svg" width="800" alt="Download Walnut64 for Windows x64 from GitHub Releases — installer and portable ZIP"></a>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/game-dark.webp">
-    <img src="docs/readme/game-light.webp" width="800" alt="Woodpush showing the Ruy Lopez on a walnut board, with both clocks, move history and board finishes">
+    <img src="docs/readme/game-light.webp" width="800" alt="Walnut64 showing the Ruy Lopez on a walnut board, with both clocks, move history and board finishes">
   </picture>
 </p>
 
@@ -33,14 +33,14 @@
 
 ## Install
 
-[Get Woodpush from GitHub Releases](https://github.com/romn4rch/Woodpush/releases). You’ll need Windows 10 or 11 x64 and the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), included with Windows 11.
+[Get Walnut64 from GitHub Releases](https://github.com/romn4rch/Walnut64/releases). You’ll need Windows 10 or 11 x64 and the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), included with Windows 11.
 
 | Choose | Getting started |
 | --- | --- |
-| **Installer** | Run `Woodpush-<version>-setup-x64.exe` for a Start menu entry, optional desktop shortcut and uninstaller. Per-user installation needs no admin rights. Run a newer installer to upgrade in place. |
-| **Portable** | Extract `Woodpush-<version>-portable-x64.zip` and run `Woodpush.exe`, or download the standalone portable executable. Both editions share your saves. |
+| **Installer** | Run `Walnut64-<version>-setup-x64.exe` for a Start menu entry, optional desktop shortcut and uninstaller. Per-user installation needs no admin rights. Run a newer installer to upgrade in place. |
+| **Portable** | Extract `Walnut64-<version>-portable-x64.zip` and run `Walnut64.exe`, or download the standalone portable executable. Both editions share your saves. |
 
-The builds are unsigned, so Windows SmartScreen may display a warning. Compare the result of `Get-FileHash .\Woodpush-<version>-setup-x64.exe -Algorithm SHA256` with the matching entry in the release’s `SHA256SUMS.txt`. Substitute the filename you downloaded.
+The builds are unsigned, so Windows SmartScreen may display a warning. Compare the result of `Get-FileHash .\Walnut64-<version>-setup-x64.exe -Algorithm SHA256` with the matching entry in the release’s `SHA256SUMS.txt`. Substitute the filename you downloaded.
 
 ## Play
 
@@ -50,7 +50,7 @@ Open **New game** to choose a mode, side and clock. Your first game starts as Wh
 | --- | --- |
 | **Computer** | Pick one of ten Stockfish levels and adjust it during play. Press **P** to pause and resume. |
 | **Pass & play** | Share one PC. Turn on automatic board rotation in **Settings** to face the player whose turn it is. |
-| **LAN** | Choose a private IPv4 address and select **Create invitation**. Send the link to a friend on the same network. They can join in a browser while you keep Woodpush open. |
+| **LAN** | Choose a private IPv4 address and select **Create invitation**. Send the link to a friend on the same network. They can join in a browser while you keep Walnut64 open. |
 
 Click or drag a piece to move. To castle, move the king two squares. Queue a premove during your opponent’s turn and press **Esc** to cancel it. Right-click to mark a square or right-drag to draw an arrow. Click a square to clear drawings.
 
@@ -70,14 +70,14 @@ Threefold repetition and the 50-move rule end games automatically. A timeout aga
 
 LAN play is unencrypted. Use a trusted private Wi-Fi or Ethernet network and allow inbound connections only on that network. Share the entire invitation link privately. The first browser tab to join claims the guest seat. Reload that tab to reconnect.
 
-To invite a different guest, start another game. Closing the host or starting a different game closes the room. Guest Wi-Fi isolation and VPN adapters can prevent connections. Woodpush has no internet relay or public lobby.
+To invite a different guest, start another game. Closing the host or starting a different game closes the room. Guest Wi-Fi isolation and VPN adapters can prevent connections. Walnut64 has no internet relay or public lobby.
 
 </details>
 
 <details>
 <summary><strong>Computer difficulty</strong></summary>
 
-Stockfish.js 17.1 Lite runs locally in a single thread. Levels change search depth, search time and engine skill. Levels 1–5 sometimes choose random legal moves for easier practice. The levels have no Elo calibration. If the engine fails, Woodpush displays a warning and plays a random legal move.
+Stockfish.js 17.1 Lite runs locally in a single thread. Levels change search depth, search time and engine skill. Levels 1–5 sometimes choose random legal moves for easier practice. The levels have no Elo calibration. If the engine fails, Walnut64 displays a warning and plays a random legal move.
 
 </details>
 
@@ -88,9 +88,9 @@ Select **Evaluate** during a computer or pass-and-play game to see the position 
 **My games → Import PGN** accepts a single game from the normal starting position, up to 250,000 bytes and 1,000 half-moves. Only the main line and result are kept. Open a saved game with **Review** and select **Analyze game** to evaluate it again. Use the download icon beside **Moves** to export a PGN.
 
 <details>
-<summary><strong>How Woodpush estimates accuracy</strong></summary>
+<summary><strong>How Walnut64 estimates accuracy</strong></summary>
 
-Stockfish searches up to depth 12 or 180 ms per position. The accuracy percentage is Woodpush's own estimate. It averages move scores of `100 × exp(−loss / 25)`, where loss is the drop in estimated winning chances in percentage points for the moving side. The engine's first choice gets full credit. Chances use `1 / (1 + exp(−centipawns / 290))`. Drops of at least 5, 10 and 20 points mark inaccuracies, mistakes and blunders respectively. Short searches can miss tactics.
+Stockfish searches up to depth 12 or 180 ms per position. The accuracy percentage is Walnut64's own estimate. It averages move scores of `100 × exp(−loss / 25)`, where loss is the drop in estimated winning chances in percentage points for the moving side. The engine's first choice gets full credit. Chances use `1 / (1 + exp(−centipawns / 290))`. Drops of at least 5, 10 and 20 points mark inaccuracies, mistakes and blunders respectively. Short searches can miss tactics.
 
 </details>
 
@@ -111,15 +111,15 @@ Stockfish searches up to depth 12 or 180 ms per position. The accuracy percentag
 
 Computer and pass-and-play games save after moves and resume on launch. **My games** keeps up to 50 records plus the current game. Only the host records completed LAN games. Network rooms close when the host exits.
 
-Both editions use `%APPDATA%\Woodpush\games.json`. Use one app window at a time. Close the old version before upgrading. Uninstalling keeps your saves.
+Both editions use `%APPDATA%\Walnut64\games.json`. Use one app window at a time. Close the old version before upgrading. Uninstalling keeps your saves.
 
-On first launch, Woodpush checks for pre-2.5 saves in `%APPDATA%`, then `%LOCALAPPDATA%`. It copies an old save only if the Woodpush folder has none. The original stays untouched. Board and piece preferences migrate with the save. Theme and display settings start from defaults.
+On first launch, Walnut64 copies games and preferences from the previous desktop app if there is no Walnut64 save yet. It checks the 2.5–2.6.0 location first, then the earlier roaming and local folders. The originals stay untouched.
 
 ## Build
 
-Woodpush uses Go for the native Windows window, local HTTP service, saves, and two-seat WebSocket host. Chessground renders the board. The client uses chess.js and the LAN server validates moves independently with notnil/chess. The program uses selected Lichess components and ports listed in [CREDITS.md](CREDITS.md). It runs independently of Lichess services.
+Walnut64 uses Go for the native Windows window, local HTTP service, saves, and two-seat WebSocket host. Chessground renders the board. The client uses chess.js and the LAN server validates moves independently with notnil/chess. The program uses selected Lichess components and ports listed in [CREDITS.md](CREDITS.md). It runs independently of Lichess services.
 
-The UI bundle (`app/bundle.js`), the Windows resource object (`rsrc_windows_amd64.syso`, built from `winres.json`) and the embedded source archive (`source.zip`) are generated files. CI rebuilds them on every run. Use Go 1.24.2 or later, Node.js 24 and Python 3, and run these commands from the project folder.
+The UI bundle (`app/bundle.js`), the Windows resource object (`rsrc_windows_amd64.syso`, built from `winres.json`) and the embedded source archive (`source.zip`) are generated files. Run `python package.py` before Go tests or builds on a fresh checkout. CI rebuilds all three on every run. Use Go 1.24.2 or later, Node.js 24 and Python 3, and run these commands from the project folder.
 
     npm ci
     npm run build
@@ -129,7 +129,7 @@ The UI bundle (`app/bundle.js`), the Windows resource object (`rsrc_windows_amd6
     python package.py
     python -B -m unittest package_test.py
     go test -mod=vendor -buildvcs=false ./...
-    go build -mod=vendor -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o Woodpush.exe .
+    go build -mod=vendor -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o Walnut64.exe .
 
 On Linux, prefix the final build with GOOS=windows GOARCH=amd64. For local browser tests on Linux, run KS_TEST_DATA=/tmp/ks-test go run -buildvcs=false . and open the printed URL. The Linux test host restricts both seats to loopback. The Windows host binds LAN games to the selected private IPv4 interface.
 
@@ -141,10 +141,10 @@ package.py builds source.zip from an explicit allowlist, so local secrets and bu
 
 ## License
 
-Woodpush source is licensed under GNU AGPL version 3 or later. See [LICENSE](LICENSE) and [CREDITS.md](CREDITS.md). Dependencies and assets, including Stockfish (see licenses/ and stockfish-source.zip), retain their respective licenses. This software comes without warranty.
+Walnut64 source is licensed under GNU AGPL version 3 or later. See [LICENSE](LICENSE) and [CREDITS.md](CREDITS.md). Dependencies and assets, including Stockfish (see licenses/ and stockfish-source.zip), retain their respective licenses. This software comes without warranty.
 
 <p align="center">
   <img src="icon.svg" width="38" alt=""><br>
-  <strong>Woodpush</strong> · © Roman Vahabov &amp; notBioMatic<br>
-  <a href="CREDITS.md">Credits</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/romn4rch/Woodpush/releases">Releases</a>
+  <strong>Walnut64</strong> · © Roman Vahabov &amp; notBioMatic<br>
+  <a href="CREDITS.md">Credits</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/romn4rch/Walnut64/releases">Releases</a>
 </p>

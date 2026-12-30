@@ -1,7 +1,7 @@
-// Woodpush display controller. Desktop preferences also travel with the local save.
+// Walnut64 display controller. Desktop preferences also travel with the local save.
 (() => {
-  const THEME_KEY = 'woodpush.appearance.v1';
-  const DISPLAY_KEY = 'woodpush.display.v1';
+  const THEME_KEY = 'walnut64.appearance.v1';
+  const DISPLAY_KEY = 'walnut64.display.v1';
   const MODES = new Set(['light', 'dark', 'auto']);
   const DEFAULTS = Object.freeze({ mode: 'light', scale: 100, animation: 190, highlight: '#f8c542', arrow: '#714613' });
   const isColor = x => typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x);
@@ -58,7 +58,7 @@
     }
     if (highlight) highlight.value = display.highlight;
     if (arrow) arrow.value = display.arrow;
-    document.dispatchEvent(new CustomEvent('woodpush:displaychange', { detail: { ...display } }));
+    document.dispatchEvent(new CustomEvent('walnut64:displaychange', { detail: { ...display } }));
   }
   function save() {
     write(THEME_KEY, display.mode);
@@ -66,14 +66,14 @@
     apply();
   }
   let nativeFull = false;
-  document.addEventListener('woodpush:restore', event => {
+  document.addEventListener('walnut64:restore', event => {
     display = { ...event.detail };
     apply();
   });
   async function toggleFullscreen() {
     try {
-      if (typeof window.woodpushFullscreen === 'function') {
-        nativeFull = await window.woodpushFullscreen(!nativeFull);
+      if (typeof window.walnut64Fullscreen === 'function') {
+        nativeFull = await window.walnut64Fullscreen(!nativeFull);
         syncFullscreenLabel();
       } else if (document.fullscreenElement) await document.exitFullscreen();
       else await root.requestFullscreen?.();

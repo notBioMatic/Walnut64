@@ -6585,7 +6585,7 @@
     animation: { duration: 190 },
     draggable: { showGhost: true }
   });
-  document.addEventListener("woodpush:displaychange", (event) => {
+  document.addEventListener("walnut64:displaychange", (event) => {
     display = sanitizeDisplay(event.detail);
     if (loaded) save();
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : display.animation;
@@ -7269,7 +7269,7 @@
   function invite() {
     modal(
       "Invite a friend",
-      '<p>Open this link on a second device connected to the same private network. Keep Woodpush running on this PC.</p><input id="link" type="text" readonly aria-label="Invitation link"><button class="primary" id="copy">' + icon("Copy") + "Copy link</button><p>The first browser to join gets the other seat. Share only with your opponent.</p>",
+      '<p>Open this link on a second device connected to the same private network. Keep Walnut64 running on this PC.</p><input id="link" type="text" readonly aria-label="Invitation link"><button class="primary" id="copy">' + icon("Copy") + "Copy link</button><p>The first browser to join gets the other seat. Share only with your opponent.</p>",
       () => {
         $("link").value = room;
         $("link").onclick = () => $("link").select();
@@ -7480,8 +7480,8 @@
   }
   function help() {
     modal(
-      "Woodpush",
-      '<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Analysis</strong><br>Evaluate shows the current position from White\u2019s side. After a game, Analyze checks every move. Click the graph to jump or the best move to see it on the board. Accuracy estimates how closely moves preserve Stockfish\u2019s winning chances. ?! is an inaccuracy, ? a mistake and ?? a blunder. Import one standard game from My games.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.6</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p><p>\xA9 Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada \xB7 AGPL-3.0-or-later</p><p><a href="/source.zip" download="Woodpush-2.6.0-source.zip">Source code and licenses</a></p>'
+      "Walnut64",
+      '<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Analysis</strong><br>Evaluate shows the current position from White\u2019s side. After a game, Analyze checks every move. Click the graph to jump or the best move to see it on the board. Accuracy estimates how closely moves preserve Stockfish\u2019s winning chances. ?! is an inaccuracy, ? a mistake and ?? a blunder. Import one standard game from My games.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.6.5</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p><p>\xA9 Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada \xB7 AGPL-3.0-or-later</p><p><a href="/source.zip" download="Walnut64-2.6.5-source.zip">Source code and licenses</a></p>'
     );
   }
   function archive() {
@@ -7548,7 +7548,7 @@
     for (const x of line) g.move(decode2(uci(x)));
     g.header(
       "Event",
-      "Woodpush",
+      "Walnut64",
       "Site",
       "Local",
       "Date",
@@ -7566,7 +7566,7 @@
     a.href = URL.createObjectURL(
       new Blob([g.pgn()], { type: "application/x-chess-pgn" })
     );
-    a.download = "Woodpush-" + recordId + ".pgn";
+    a.download = "Walnut64-" + recordId + ".pgn";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
   }
@@ -7890,7 +7890,7 @@
         const d = await api("load");
         if (d.display)
           document.dispatchEvent(
-            new CustomEvent("woodpush:restore", {
+            new CustomEvent("walnut64:restore", {
               detail: sanitizeDisplay(d.display)
             })
           );
