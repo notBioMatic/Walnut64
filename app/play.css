@@ -1,23 +1,8 @@
-#appearance {
-  flex: none;
-  width: auto;
-  min-height: 32px;
-  margin: 0 9px;
-  padding: 4px 8px;
-  font-size: 0.81rem;
-}
-nav label,
-.walnut64-credit {
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-.walnut64-credit {
-  text-align: center;
-  padding: 6px 8px 14px;
-}
-.focus .walnut64-credit {
-  display: none;
-}
+#appearance { flex: none; width: 36px; padding: 0; }
+#appearance span { display: inline-flex; }
+:root:not([data-theme="dark"]) #appearance .sun,
+:root[data-theme="dark"] #appearance .moon { display: none; }
+#followSystem { accent-color: var(--green); }
 #swatches {
   gap: 6px;
 }
@@ -202,7 +187,9 @@ details output {
 }
 .paused #surface:after {
   position: absolute;
-  content: "Paused   ·   P to resume";
+  content: attr(data-paused);
+  text-align: center;
+  padding: 12px;
   inset: 0;
   display: grid;
   place-items: center;
@@ -452,4 +439,61 @@ body[data-set="Silhouette"] .cg-wrap piece.king.black {
   #finishes {
     display: none;
   }
+}
+
+/* Keep the board stationary while short windows scroll the score sheet. */
+@media (min-width: 823px) {
+  aside { overflow-y: auto; min-height: 0; scrollbar-width: thin; }
+  body:not(.focus) {
+    --size: min(808px, calc(100vw - var(--side) - var(--gutter) - 52px),
+      calc(100dvh - var(--head) - var(--space) - var(--bar) - 11px));
+  }
+}
+#breakdown {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 2px 6px;
+  align-items: center;
+  margin-block: 8px;
+  font-size: .81rem;
+  font-variant-numeric: tabular-nums;
+}
+#breakdown strong { font-size: .75rem; color: var(--muted); }
+#breakdown strong:not(:first-child) { text-align: center; }
+#breakdown button { min-width: 44px; min-height: 24px; background: var(--tint); }
+#breakdown button.current, #breakdown button:enabled:hover { color: white; background: #335b44; }
+#breakdown span::before {
+  content: ""; display: inline-block; width: 7px; height: 7px;
+  border-radius: 50%; background: #63845f; margin-right: 8px;
+}
+#breakdown [data-grade="Best"]::before { background: #3e9689; }
+#breakdown [data-grade="Inaccuracy"]::before { background: #be913e; }
+#breakdown [data-grade="Mistake"]::before { background: #dc7936; }
+#breakdown [data-grade="Blunder"]::before { background: #c34a3d; }
+#accuracy { font-variant-numeric: tabular-nums; }
+#analysis #verdict { font-size: .82rem; }
+#displayDialog input[type="checkbox"] { width: 18px; height: 18px; }
+.actions, #matchActions { flex-wrap: wrap; }
+#matchActions button { min-width: min-content; }
+#matchActions button, .actions button, .pick button { height: auto; padding-block: 6px; }
+#statusBar, .playerName, #matchTitle { min-width: 0; }
+@media (max-height: 800px) {
+  .report #graph { height: 36px; margin-top: 5px; }
+  .report #breakdown { margin-block: 4px; }
+  .report #tools { display: none; }
+}
+#matchActions button { flex: 1 1 auto; }
+#preset { text-align: right; }
+#mode { text-align: left; }
+#statusBar { container-type: inline-size; }
+@container (max-width: 440px) {
+  #balance { display: none; }
+  #turnText { min-width: 0; }
+  #status, #lastText { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+@media (max-width: 980px) {
+  nav #archive span { display: none; }
+}
+@media (max-width: 720px) {
+  #appearance { width: 28px; }
 }

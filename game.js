@@ -1,4 +1,6 @@
-import { evaluator, grade, readGame } from "./analysis.js";
+import { defaultVersion, versions } from "./engines.js";
+import { tr, localize, setLocale, moveCount, locales } from "./i18n.js";
+import { evaluator, grade, readGame, summarize } from "./analysis.js";
 import { channels, playSound } from "./sound.js";
 import { sanitizeDisplay } from "./display-prefs.js";
 import { validTime } from "./storage.js";
@@ -15,6 +17,8 @@ import {
 } from "./storage.js";
 import {
   createIcons,
+  Sun,
+  Moon,
   Pause,
   Play,
   History,
@@ -50,6 +54,8 @@ import {
   BookOpen,
 } from "lucide";
 const icons = {
+  Sun,
+  Moon,
   Pause,
   Play,
   History,
@@ -159,7 +165,7 @@ function chooseTheme(theme) {
 function swatches() {
   for (const key of finishes) {
     const btn = document.createElement("button");
-    btn.title = key;
+    btn.title = tr(key);
     btn.dataset.wood = key;
     const [light, dark, , frame] = themes[key];
     btn.style.setProperty("--sw1", light);
@@ -172,7 +178,7 @@ function swatches() {
 }
 function focusBoard() {
   const on = document.body.classList.toggle("focus");
-  $("focus").title = on ? "Exit focus mode (B)" : "Focus mode (B)";
+  $("focus").title = tr(on ? "Exit focus mode (B)" : "Focus mode (B)");
   $("focus").innerHTML = icon(on ? "Minimize2" : "Maximize2");
   $("focus").setAttribute("aria-pressed", String(on));
   window.scrollTo(0, 0);
@@ -223,13 +229,15 @@ let display = sanitizeDisplay(),
   offer = 0,
   again = 0,
   round = 0;
-const analyzer = evaluator(),
-  drawEngine = evaluator();
+const analyzer = evaluator(() => prefs.engine),
+  drawEngine = evaluator(() => prefs.engine);
 let studying = false,
   analysisKey = "",
   scores = [],
   grades = [];
 let prefs = {
+    engine: defaultVersion,
+    locale: "en",
     level: 3,
     premove: true,
     pack: "Wood",
@@ -327,7 +335,7 @@ const decode = (s) => ({
 });
 function tip(t) {
   clearTimeout(tipTimer);
-  $("toast").textContent = t;
+  $("toast").textContent = tr(t);
   $("toast").classList.add("show");
   tipTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
 }
@@ -350,6 +358,7 @@ function snapshot() {
     side,
     pace,
     level: prefs.level,
+    engine: prefs.engine,
     clock: [...clock],
     stamps: [...stamps],
     moves: line.map(uci),
@@ -393,6 +402,7 @@ function modal(title, html, after, locked = false) {
         "</button>") +
     "</div>" +
     html;
+  localize(dialog);
   if (!locked) click("dismiss", () => dialog.close());
   dialog.oncancel = (e) => {
     if (locked) e.preventDefault();
@@ -419,7 +429,7 @@ function range(id, n) {
   v.style.setProperty("--fill", (100 * (n - v.min)) / (v.max - v.min) + "%");
 }
 function language(n) {
-  return strengths[n] + " · " + n + "/10";
+  return tr(strengths[n]) + " · " + n + "/10";
 }
 function style() {
   const css = document.documentElement.style,
@@ -441,28 +451,33 @@ function style() {
   document.body.classList.toggle("classic", prefs.pieces === "Classic");
   document.body.classList.toggle("noCoords", !prefs.coords);
   fitBoard();
-  $("finishLabel").textContent = prefs.theme;
+  $("finishLabel").textContent = tr(prefs.theme);
   for (const b of $("swatches").children)
     b.setAttribute("aria-pressed", String(b.dataset.wood === prefs.theme));
-  $("badge").textContent = "Lv " + prefs.level;
+  $("badge").textContent = tr("Lv") + " " + prefs.level;
 
   $("audio").innerHTML = icon(prefs.sound ? "Volume2" : "VolumeX");
-  $("audio").title = prefs.sound ? "Mute sound" : "Enable sound";
+  $("audio").title = tr(prefs.sound ? "Mute sound" : "Enable sound");
+  $("focus").title = tr(
+    document.body.classList.contains("focus")
+      ? "Exit focus mode (B)"
+      : "Focus mode (B)",
+  );
   $("archive").hidden = !desk;
   drawIcons();
 }
 function updateLevel() {
-  $("badge").textContent = "Lv " + prefs.level;
+  $("badge").textContent = tr("Lv") + " " + prefs.level;
   range("level", prefs.level);
   $("value").textContent = language(prefs.level);
   document
     .querySelectorAll(".botLevel")
-    .forEach((el) => (el.textContent = "Level " + prefs.level));
+    .forEach((el) => (el.textContent = tr("Level") + " " + prefs.level));
 }
 function showPlayer(id, c, fen) {
   const bot = mode === "cpu" && c !== side;
   const who = bot
-    ? "Stockfish"
+    ? "Stockfish " + prefs.engine
     : mode === "local" || mode === "review"
       ? name(c)
       : c === side
@@ -488,8 +503,8 @@ function showPlayer(id, c, fen) {
     ) {
       const piece = document.createElement("img");
       piece.src = pieceDir() + "/" + other(c) + p + ".svg";
-      piece.alt = r;
-      piece.title = "Captured " + r;
+      piece.alt = tr(r[0].toUpperCase() + r.slice(1));
+      piece.title = tr("Captured") + " · " + piece.alt;
       captures.append(piece);
     }
   if (delta > 0) {
@@ -509,7 +524,7 @@ function showPlayer(id, c, fen) {
   avatar.append(king);
   const playerName = document.createElement("div");
   playerName.className = "playerName";
-  playerName.textContent = who;
+  playerName.textContent = tr(who);
   if (bot) {
     const level = document.createElement("span");
     level.className = "tag botLevel";
@@ -612,9 +627,11 @@ function showMoves() {
     str ||
     '<div class="empty">' +
       icon("ChessKnight") +
-      (mode === "lan" && !ready
-        ? "Waiting for players"
-        : "Make your first move") +
+      tr(
+        mode === "lan" && !ready
+          ? "Waiting for players"
+          : "Make your first move",
+      ) +
       "</div>";
   $("first").disabled = $("prev").disabled = cursor === 0;
   $("last").disabled = $("next").disabled = atEnd();
@@ -646,6 +663,7 @@ function render() {
   if (!live || !prefs.premove) cg.cancelPremove();
   document.body.classList.toggle("mate", pos.isCheckmate());
   document.body.classList.toggle("paused", paused);
+  $("surface").dataset.paused = tr("Paused · Press P to resume");
   const dests = new Map();
   if (playable)
     for (const x of pos.moves({ verbose: true })) {
@@ -674,47 +692,55 @@ function render() {
   showPlayer("top", other(face), fen);
   showPlayer("bottom", face, fen);
   $("lastText").textContent = m
-    ? "Last move  " +
+    ? tr("Last move") +
+      "  " +
       Math.ceil(cursor / 2) +
       (m.color === "b" ? "..." : ". ") +
       m.san
-    : "Starting position";
+    : tr("Starting position");
   const advantage = getScore(getMaterialDiff(fen));
   $("score").textContent = advantage
-    ? (advantage > 0 ? "White" : "Black") + " +" + Math.abs(advantage)
-    : "Even";
+    ? tr(advantage > 0 ? "White" : "Black") + " +" + Math.abs(advantage)
+    : tr("Even");
   $("badge").hidden = mode !== "cpu";
-  $("preset").textContent = presets[pace] || pace;
+  $("preset").textContent = tr(presets[pace] || pace);
   $("statusBar").classList.toggle("waiting", !human() || !!result || !atEnd());
-  $("matchTitle").innerHTML = labels[mode] + (desk ? icon("ChevronDown") : "");
+  $("matchTitle").innerHTML =
+    tr(labels[mode]) + (desk ? icon("ChevronDown") : "");
   $("status").textContent = paused
-    ? "Paused"
+    ? tr("Paused")
     : !atEnd()
-      ? "Review · " + cursor + " / " + line.length
+      ? tr("Review") + " · " + cursor + " / " + line.length
       : result
-        ? result.split(" · ")[0]
+        ? tr(result.split(" · ")[0])
         : mode === "lan" && !ready
-          ? network
-          : (mode === "local"
-              ? name(turn()) + " to move"
-              : human()
-                ? "Your move"
-                : mode === "cpu"
-                  ? "Thinking…"
-                  : "Opponent’s turn") + (game.inCheck() ? " · Check" : "");
+          ? tr(network)
+          : tr(
+              mode === "local"
+                ? name(turn()) + " to move"
+                : human()
+                  ? "Your move"
+                  : mode === "cpu"
+                    ? "Thinking…"
+                    : "Opponent’s turn",
+            ) + (game.inCheck() ? " · " + tr("Check") : "");
   $("mode").disabled = !desk;
   $("difficulty").hidden = mode !== "cpu";
   $("info").replaceChildren();
 
-  if (mode === "review") $("info").textContent = result;
+  if (mode === "review")
+    $("info").textContent = result
+      .split(" · ")
+      .map((s) => tr(s))
+      .join(" · ");
   if (mode === "lan") {
     $("info").textContent =
       room && !ready
-        ? "Send the invitation to a friend on the same Wi-Fi."
-        : "You play " + name(side) + " · " + (presets[pace] || pace);
+        ? tr("Send the invitation to a friend on the same Wi-Fi.")
+        : tr("You play " + name(side)) + " · " + tr(presets[pace] || pace);
     if (room) {
       const b = document.createElement("button");
-      b.innerHTML = icon("Copy") + "Invite link";
+      b.innerHTML = icon("Copy") + tr("Invite link");
       b.onclick = invite;
       $("info").append(b);
     }
@@ -778,13 +804,14 @@ function end(reason) {
   modal(
     a,
     "<p>" +
-      b +
+      tr(b) +
       " · " +
-      Math.ceil(line.length / 2) +
-      (line.length <= 2 ? " move" : " moves") +
+      moveCount(Math.ceil(line.length / 2)) +
       '</p><div class="actions"><button id="look">Review board</button>' +
-      (line.length ? '<button id="analyzeGame">Analyze</button>' : "") +
-      '<button class="primary" id="again">Rematch</button>' +
+      (line.length
+        ? '<button class="primary" id="analyzeGame">Analyze game</button>'
+        : "") +
+      '<button id="again">Rematch</button>' +
       "</div>",
     () => {
       click("look", () => dialog.close());
@@ -949,7 +976,8 @@ function hint() {
         { orig: u.slice(0, 2), dest: u.slice(2, 4), brush: "green" },
       ]);
       tip(
-        "Try " +
+        tr("Try") +
+          " " +
           u.slice(0, 2) +
           " → " +
           u.slice(2, 4) +
@@ -974,7 +1002,14 @@ function undo() {
   sound("Move");
   save();
 }
-function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
+function reset(
+  k,
+  s,
+  t = "0",
+  record = null,
+  nextLevel = prefs.level,
+  nextEngine = prefs.engine,
+) {
   const wantsRecord = !!record;
   clearAnalysis();
   cg.cancelPremove();
@@ -1045,12 +1080,44 @@ function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
     result = outcome();
     storeRecord();
   }
+  if (mode === "cpu")
+    prefs.engine = record ? record.engine || "17.1" : nextEngine;
+  engine.selectEngine(prefs.engine);
   cursor = line.length;
   if (dialog.open) dialog.close();
   render();
   save();
   bot();
   return !wantsRecord || !!record;
+}
+function enginePicker() {
+  return (
+    '<label for="engineVersion">Chess engine</label><select id="engineVersion">' +
+    versions
+      .map(
+        (v) =>
+          '<option value="' +
+          v +
+          '"' +
+          (v === prefs.engine ? " selected" : "") +
+          ">Stockfish " +
+          v +
+          "</option>",
+      )
+      .join("") +
+    "</select>"
+  );
+}
+function switchEngine(version) {
+  if (version === prefs.engine || !versions.includes(version)) return;
+  const resumeStudy = studying;
+  clearAnalysis();
+  prefs.engine = version;
+  engine.selectEngine(version);
+  render();
+  if (resumeStudy) study(true);
+  save();
+  bot();
 }
 function setup() {
   if (!desk) return;
@@ -1072,7 +1139,9 @@ function setup() {
         )
         .join("") +
       "</div>" +
-      '<div id="cpuSetup"><div class="row"><label for="strength">Difficulty</label><output id="strengthLabel"></output></div><input id="strength" type="range" min="1" max="10"></div>' +
+      '<div id="cpuSetup">' +
+      enginePicker() +
+      '<div class="row"><label for="strength">Difficulty</label><output id="strengthLabel"></output></div><input id="strength" type="range" min="1" max="10"></div>' +
       '<div id="chooseSide"><label>Play as</label><div class="pick" id="sides"><button data-v="w">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div>' +
       '<div id="timeSetup"><label for="pace">Time control</label><select id="pace">' +
       Object.keys(presets)
@@ -1100,15 +1169,17 @@ function setup() {
         $("lanSetup").hidden = type !== "lan";
         range("strength", n);
         $("strengthLabel").textContent = language(n);
-        $("start").textContent =
-          type === "lan" ? "Create invitation" : "Start game";
+        $("start").textContent = tr(
+          type === "lan" ? "Create invitation" : "Start game",
+        );
         $("start").disabled = type === "lan" && !$("ip").value;
-        $("warning").textContent =
+        $("warning").textContent = tr(
           mode === "lan"
             ? "Starting a new game closes the current room."
             : line.length && !result && mode !== "review"
               ? "The current position will be kept in My games."
-              : "";
+              : "",
+        );
       }
       $("strength").oninput = (e) => {
         n = +e.target.value;
@@ -1132,8 +1203,9 @@ function setup() {
           );
           for (const ip of list) ips.add(new Option(ip, ip));
           if (!list.length)
-            $("networkTip").textContent =
-              "Connect to a private Wi-Fi or Ethernet network first.";
+            $("networkTip").textContent = tr(
+              "Connect to a private Wi-Fi or Ethernet network first.",
+            );
           refresh();
         })
         .catch(() => {});
@@ -1142,8 +1214,9 @@ function setup() {
         if (t === "custom") {
           t = $("minutes").value + "+" + $("increment").value;
           if (!validTime(t)) {
-            $("warning").textContent =
-              "Choose 1–180 whole minutes and 0–120 seconds of increment.";
+            $("warning").textContent = tr(
+              "Choose 1–180 whole minutes and 0–120 seconds of increment.",
+            );
             return;
           }
         }
@@ -1172,13 +1245,14 @@ function setup() {
             invite();
           } catch {
             if ($("start")) {
-              $("warning").textContent =
-                "Unable to open this room. Check your network.";
+              $("warning").textContent = tr(
+                "Unable to open this room. Check your network.",
+              );
               $("start").disabled = false;
             }
           }
         } else {
-          reset(type, color, t, null, n);
+          reset(type, color, t, null, n, $("engineVersion").value);
           sound("Confirmation");
         }
       });
@@ -1199,9 +1273,9 @@ function invite() {
         try {
           if (!document.execCommand("copy"))
             await navigator.clipboard.writeText(room);
-          $("copy").textContent = "Copied";
+          $("copy").textContent = tr("Copied");
         } catch {
-          $("copy").textContent = "Press Ctrl+C to copy";
+          $("copy").textContent = tr("Press Ctrl+C to copy");
         }
       });
     },
@@ -1321,7 +1395,9 @@ function connect() {
 function settings() {
   modal(
     "Settings",
-    '<label for="theme">Board theme</label><select id="theme">' +
+    '<label for="locale">Language</label><select id="locale"><option value="en">English</option><option value="az">Azərbaycanca</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select>' +
+      enginePicker() +
+      '<label for="theme">Board theme</label><select id="theme">' +
       Object.keys(themes)
         .map((t) => "<option>" + t + "</option>")
         .join("") +
@@ -1363,6 +1439,23 @@ function settings() {
         .join("") +
       '<div class="actions"><button id="done" class="primary">Done</button></div>',
     () => {
+      $("locale").value = prefs.locale;
+      $("locale").onchange = (event) => {
+        prefs.locale = event.target.value;
+        if (!desk) {
+          try {
+            localStorage.setItem("walnut64.locale", prefs.locale);
+          } catch {}
+        }
+        $("breakdown").replaceChildren();
+        setLocale(prefs.locale);
+        style();
+        render();
+        save();
+        settings();
+        $("locale").focus();
+      };
+      $("engineVersion").onchange = (e) => switchEngine(e.target.value);
       $("pack").value = prefs.pack;
       $("pack").onchange = (e) => {
         prefs.pack = e.target.value;
@@ -1439,13 +1532,13 @@ function settings() {
 function help() {
   modal(
     "Walnut64",
-    "<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p>" +
+    "<p>© Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada · AGPL-3.0-or-later</p>" +
+      "<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p>" +
       "<p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent’s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use ← and → to review, then End to return to play. Clocks start after White’s first move and run during review.</p>" +
-      "<p><strong>Analysis</strong><br>Evaluate shows the current position from White’s side. After a game, Analyze checks every move. Click the graph to jump or the best move to see it on the board. Accuracy estimates how closely moves preserve Stockfish’s winning chances. ?! is an inaccuracy, ? a mistake and ?? a blunder. Import one standard game from My games.</p>" +
+      "<p><strong>Analysis</strong><br>Evaluate shows the position from White’s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import PGNs from My games.</p>" +
       "<p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p>" +
-      "<p><strong>Open source · v2.6.5</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p>" +
-      "<p>© Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada · AGPL-3.0-or-later</p>" +
-      '<p><a href="/source.zip" download="Walnut64-2.6.5-source.zip">Source code and licenses</a></p>',
+      "<p><strong>Open source · v2.7.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.</p>" +
+      '<p><a href="/source.zip" download="Walnut64-2.7.0-source.zip">Source code and licenses</a></p>',
   );
 }
 function archive() {
@@ -1470,12 +1563,12 @@ function archive() {
           reset("review", "w", "0", item);
           study(true);
         } catch (err) {
-          $("importError").textContent = err.message;
+          $("importError").textContent = tr(err.message);
           e.target.value = "";
         }
       };
       if (!entries.length)
-        root.textContent = "Play a move to save your first game.";
+        root.textContent = tr("Play a move to save your first game.");
       for (const item of entries) {
         const div = document.createElement("div");
         div.className = "archiveRow";
@@ -1483,17 +1576,16 @@ function archive() {
           sub = document.createElement("small"),
           btn = document.createElement("button");
         text.textContent =
-          labels[item.mode] +
+          tr(labels[item.mode]) +
           " · " +
-          (item.result?.split(" · ")[0] || "Unfinished");
+          tr(item.result?.split(" · ")[0] || "Unfinished");
         sub.textContent =
-          new Date(item.date).toLocaleDateString() +
+          new Date(item.date).toLocaleDateString(prefs.locale) +
           " · " +
-          Math.ceil(item.moves.length / 2) +
-          " moves";
+          moveCount(Math.ceil(item.moves.length / 2));
         text.append(sub);
         const resume = !item.result && item.mode !== "lan";
-        btn.textContent = resume ? "Resume" : "Review";
+        btn.textContent = tr(resume ? "Resume" : "Review");
         btn.onclick = () => {
           if (mode === "lan" && !result) {
             dialog.close();
@@ -1519,7 +1611,10 @@ function exportPGN() {
     ai = m === "cpu";
   const who = (c) =>
     ai && c !== side
-      ? "Stockfish level " + (archived?.level || prefs.level)
+      ? "Stockfish " +
+        (archived ? archived.engine || "17.1" : prefs.engine) +
+        " level " +
+        (archived?.level || prefs.level)
       : m === "local"
         ? name(c)
         : c === side
@@ -1568,7 +1663,8 @@ click("customize", settings);
 click("badge", () => {
   modal(
     "Difficulty",
-    '<div class="row"><label for="quickLevel">Computer level</label><output id="quickLabel"></output></div><input type="range" min="1" max="10" id="quickLevel"><button class="primary" id="applyLevel">Apply</button>',
+    enginePicker() +
+      '<div class="row"><label for="quickLevel">Computer level</label><output id="quickLabel"></output></div><input type="range" min="1" max="10" id="quickLevel"><button class="primary" id="applyLevel">Apply</button>',
     () => {
       const refresh = (n) => {
         range("quickLevel", n);
@@ -1578,6 +1674,11 @@ click("badge", () => {
       $("quickLevel").oninput = (e) => refresh(+e.target.value);
       click("applyLevel", () => {
         prefs.level = +$("quickLevel").value;
+        if (prefs.engine !== $("engineVersion").value) {
+          switchEngine($("engineVersion").value);
+          dialog.close();
+          return;
+        }
         updateLevel();
         save();
         bot();
@@ -1695,13 +1796,14 @@ function updateActions() {
   const lan = mode === "lan",
     me = side === "w" ? 1 : 2;
   $("pause").hidden = mode !== "cpu" || !!result;
-  $("pause").title = paused ? "Resume game (P)" : "Pause game (P)";
+  $("pause").title = tr(paused ? "Resume game (P)" : "Pause game (P)");
   $("pause").innerHTML = icon(paused ? "Play" : "Pause");
   $("pause").setAttribute("aria-pressed", String(paused));
   $("pause").disabled = $("pause").hidden;
   $("draw").hidden = !!result;
-  $("draw").textContent =
-    offer === me ? "Draw offered" : offer ? "Accept draw" : "Offer draw";
+  $("draw").textContent = tr(
+    offer === me ? "Draw offered" : offer ? "Accept draw" : "Offer draw",
+  );
   $("draw").disabled =
     paused ||
     busy ||
@@ -1711,10 +1813,11 @@ function updateActions() {
   $("decline").hidden = !!result || !offer || offer === me;
   $("rematch").hidden = !result || mode === "review";
   $("rematch").disabled = lan && (!ready || again === me);
-  $("rematch").textContent =
-    again === me ? "Requested" : again ? "Accept rematch" : "Rematch";
+  $("rematch").textContent = tr(
+    again === me ? "Requested" : again ? "Accept rematch" : "Rematch",
+  );
   $("study").hidden = (lan && !result) || studying;
-  $("study").textContent = result ? "Analyze game" : "Evaluate";
+  $("study").textContent = tr(result ? "Analyze game" : "Evaluate");
   $("matchActions").hidden = [...$("matchActions").children].every(
     (b) => b.hidden,
   );
@@ -1809,22 +1912,30 @@ function paintStudy() {
   $("whiteShare").style.width =
     50 + 50 * Math.tanh((current?.cp || 0) / 500) + "%";
   $("progress").textContent = result
-    ? Math.max(0, scores.length - 1) + " / " + line.length
-    : "Live · White’s view";
+    ? scores.length === line.length + 1
+      ? tr("Complete")
+      : Math.max(0, scores.length - 1) + " / " + line.length
+    : tr("Live · White’s view");
   $("verdict").textContent = previous
-    ? line[cursor - 1].san + " · " + previous.label
+    ? line[cursor - 1].san +
+      " · " +
+      tr(previous.label) +
+      "  " +
+      scoreText(scores[cursor - 1]) +
+      " → " +
+      scoreText(current)
     : current
       ? cursor
-        ? "Position after " + line[cursor - 1].san
-        : "Starting position"
-      : "Evaluating…";
+        ? tr("Position after {move}").replace("{move}", line[cursor - 1].san)
+        : tr("Starting position")
+      : tr("Evaluating…");
   $("verdict").dataset.grade = previous?.label || "";
   const at = previous ? cursor - 1 : cursor;
   const pick = scores[at];
   $("best").hidden = !pick?.best;
   if (pick?.best) {
     $("best").textContent =
-      (previous ? "Best was " : "Best move ") + pick.san + " →";
+      tr(previous ? "Best was" : "Best move") + " " + pick.san + " →";
     click("best", () => {
       if (at !== cursor) review(at);
       cg.setAutoShapes([
@@ -1834,7 +1945,7 @@ function paintStudy() {
           brush: "green",
         },
       ]);
-      tip(name(at % 2 ? "b" : "w") + " · " + pick.san);
+      tip(tr(name(at % 2 ? "b" : "w")) + " · " + pick.san);
     });
   }
   if (!result) return;
@@ -1843,18 +1954,67 @@ function paintStudy() {
   const stats = ["w", "b"].map((c) => {
     const moves = grades.filter((g, i) => g && line[i - 1].color === c);
     return (
-      name(c) +
+      tr(name(c)) +
       " " +
       (moves.length
-        ? (moves.reduce((s, g) => s + g.accuracy, 0) / moves.length).toFixed(
-            1,
-          ) + "%"
+        ? (
+            moves.reduce((s, g) => s + g.accuracy, 0) /
+            moves.length /
+            100
+          ).toLocaleString(prefs.locale, {
+            style: "percent",
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          })
         : "—")
     );
   });
-  $("accuracy").textContent = "Accuracy · " + stats.join("   ");
-  $("accuracy").title =
-    "Estimated from average move quality. ? mistake · ?? blunder · ?! inaccuracy";
+  $("accuracy").textContent = tr("Accuracy") + " · " + stats.join("   ");
+  $("accuracy").title = tr("Estimated from average move quality");
+  paintBreakdown();
+}
+function paintBreakdown() {
+  const root = $("breakdown");
+  const counts = summarize(grades);
+  if (!root.children.length) {
+    for (const text of ["Jump to move", "White", "Black"]) {
+      const heading = document.createElement("strong");
+      heading.textContent = tr(text);
+      root.append(heading);
+    }
+    for (const [category] of counts) {
+      const label = document.createElement("span");
+      label.textContent = tr(category);
+      label.dataset.grade = category;
+      root.append(label);
+      for (let side = 0; side < 2; side++) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.onclick = () => {
+          const plies = summarize(grades).get(category)[side];
+          if (plies.length) review(plies.find((p) => p > cursor) ?? plies[0]);
+        };
+        root.append(button);
+      }
+    }
+  }
+  let index = 3;
+  for (const [category, sides] of counts) {
+    index++;
+    sides.forEach((plies, side) => {
+      const b = root.children[index++];
+      b.textContent = plies.length;
+      b.disabled = !plies.length;
+      b.classList.toggle("current", plies.includes(cursor));
+      b.title = [
+        tr("Jump to move"),
+        tr(side ? "Black" : "White"),
+        tr(category),
+        plies.length,
+      ].join(" · ");
+      b.setAttribute("aria-label", b.title);
+    });
+  }
 }
 function annotate(i) {
   const g = grades[i];
@@ -1862,10 +2022,12 @@ function annotate(i) {
   const button = $("moves").querySelector('[data-ply="' + i + '"]');
   if (!button) return;
   button.dataset.grade = g.label;
-  button.title = g.label + " · Best " + scores[i - 1].san;
+  button.title = tr(g.label) + " · " + tr("Best") + " " + scores[i - 1].san;
 }
 function updateStudy() {
   $("analysis").hidden = !studying;
+  $("analysisEngine").textContent = "Stockfish " + prefs.engine;
+  $("breakdown").hidden = !studying || !result;
   document.body.classList.toggle("studying", studying);
   document.body.classList.toggle("report", studying && !!result);
   if (!studying) {
@@ -1887,6 +2049,7 @@ function updateStudy() {
   scores = [];
   grades = [];
   $("graph").replaceChildren();
+  $("breakdown").replaceChildren();
   const positions = result
     ? [new Chess().fen(), ...line.map((m) => m.after)]
     : [fen];
@@ -1904,7 +2067,8 @@ function updateStudy() {
         }
         const col = document.createElement("button");
         col.dataset.ply = i;
-        col.title = (i ? line[i - 1].san : "Start") + " · " + scoreText(data);
+        col.title =
+          (i ? line[i - 1].san : tr("Start")) + " · " + scoreText(data);
         col.style.setProperty(
           "--share",
           50 + 48 * Math.tanh(data.cp / 500) + "%",
@@ -1946,6 +2110,14 @@ async function boot() {
     } catch {
       tip("Local saves unavailable");
     }
+  if (!desk) {
+    try {
+      const locale = localStorage.getItem("walnut64.locale");
+      if (locales.includes(locale)) prefs.locale = locale;
+    } catch {}
+  }
+  setLocale(prefs.locale);
+  engine.selectEngine(prefs.engine);
   loaded = true;
   swatches();
   style();

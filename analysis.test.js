@@ -55,3 +55,17 @@ test("PGN main line preserves a checkmate and skips variations", () => {
     readGame('[SetUp "1"]\n[FEN "8/8/4k3/8/8/4K3/8/8 w - - 0 1"]\n\n1. Kd3 *'),
   );
 });
+
+test("review links use one-based plies for both sides during partial analysis", async () => {
+  const { summarize } = await import("./analysis.js");
+  const results = summarize([
+    ,
+    { label: "Best" },
+    { label: "Blunder" },
+    { label: "Good" },
+    { label: "Blunder" },
+  ]);
+  assert.deepEqual(results.get("Best"), [[1], []]);
+  assert.deepEqual(results.get("Blunder"), [[], [2, 4]]);
+  assert.deepEqual(results.get("Mistake"), [[], []]);
+});

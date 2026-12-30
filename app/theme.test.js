@@ -5,7 +5,7 @@ const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('./theme.css', import.meta.url), 'utf8');
 const js = readFileSync(new URL('./theme.js', import.meta.url), 'utf8');
 const game = readFileSync(new URL('../game.js', import.meta.url), 'utf8');
-test('appearance selector is connected without inline script', () => {
+test('appearance button is connected without inline script', () => {
   assert.match(html, /id="appearance"/);
   assert.match(html, /src="theme.js"/);
   assert.match(html, /Walnut64/);
@@ -42,4 +42,14 @@ test('scale and animation settings are applied and bounded', () => {
   assert.match(js, /walnut64:displaychange/);
   assert.match(game, /walnut64:displaychange/);
   assert.match(game, /cg\.set\(\{ animation: \{ duration \} \}\)/);
+});
+
+test('theme button, system preference and frame share the resolved theme', () => {
+  assert.match(html, /<button id="appearance"/);
+  assert.match(html, /data-i="Moon"/);
+  assert.match(html, /data-i="Sun"/);
+  assert.match(html, /id="followSystem"/);
+  assert.doesNotMatch(html, /<footer/);
+  assert.match(js, /walnut64Frame\(dark, contrast.matches\)/);
+  assert.match(game, /© Roman Vahabov/);
 });

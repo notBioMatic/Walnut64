@@ -1,4 +1,314 @@
 (() => {
+  // engines.js
+  var versions = ["19", "18", "17.1"];
+  var defaultVersion = versions[0];
+  function workerPath(version2) {
+    if (!versions.includes(version2)) throw new RangeError("Unknown engine");
+    return version2 === "17.1" ? "stockfish-17.1-lite-single-03e3232.js" : "stockfish-" + version2 + "-lite-single.js";
+  }
+
+  // i18n.js
+  var locales = ["en", "az", "tr", "ru"];
+  var messages = /* @__PURE__ */ new Map([
+    ["Paused \xB7 Press P to resume", ["Fasil\u0259 \xB7 Davam etm\u0259k \xFC\xE7\xFCn P d\xFCym\u0259sini bas\u0131n", "Duraklat\u0131ld\u0131 \xB7 Devam etmek i\xE7in P\u2019ye bas\u0131n", "\u041F\u0430\u0443\u0437\u0430 \xB7 \u041D\u0430\u0436\u043C\u0438\u0442\u0435 P, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"]],
+    ["Switch to dark mode", ["T\xFCnd rejim\u0259 ke\xE7", "Koyu moda ge\xE7", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0442\u0451\u043C\u043D\u0443\u044E \u0442\u0435\u043C\u0443"]],
+    ["Switch to light mode", ["A\xE7\u0131q rejim\u0259 ke\xE7", "A\xE7\u0131k moda ge\xE7", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0441\u0432\u0435\u0442\u043B\u0443\u044E \u0442\u0435\u043C\u0443"]],
+    ["Follow system theme", ["Sistemin m\xF6vzusundan istifad\u0259 et", "Sistem temas\u0131n\u0131 kullan", "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C \u0441\u0438\u0441\u0442\u0435\u043C\u043D\u0443\u044E \u0442\u0435\u043C\u0443"]],
+    ["Display", ["Ekran", "G\xF6r\xFCn\xFCm", "\u042D\u043A\u0440\u0430\u043D"]],
+    ["Display settings", ["Ekran parametrl\u0259ri", "G\xF6r\xFCn\xFCm ayarlar\u0131", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u044D\u043A\u0440\u0430\u043D\u0430"]],
+    ["My games", ["Partiyalar\u0131m", "Oyunlar\u0131m", "\u041C\u043E\u0438 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Settings", ["Parametrl\u0259r", "Ayarlar", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438"]],
+    ["Help & credits", ["K\xF6m\u0259k v\u0259 m\xFC\u0259llifl\u0259r", "Yard\u0131m ve katk\u0131da bulunanlar", "\u0421\u043F\u0440\u0430\u0432\u043A\u0430 \u0438 \u0430\u0432\u0442\u043E\u0440\u044B"]],
+    ["New game", ["Yeni partiya", "Yeni oyun", "\u041D\u043E\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"]],
+    ["Mute sound", ["S\u0259si s\xF6nd\xFCr", "Sesi kapat", "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A"]],
+    ["Enable sound", ["S\u0259si yand\u0131r", "Sesi a\xE7", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A"]],
+    ["Your move", ["Gedi\u015F sizindir", "S\u0131ra sizde", "\u0412\u0430\u0448 \u0445\u043E\u0434"]],
+    ["Opponent\u2019s turn", ["Gedi\u015F r\u0259qibindir", "S\u0131ra rakibinizde", "\u0425\u043E\u0434 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430"]],
+    ["Clock of the side to move", ["Gedi\u015F n\xF6vb\u0259si olan t\u0259r\u0259fin saat\u0131", "S\u0131radaki oyuncunun saati", "\u0427\u0430\u0441\u044B \u0438\u0433\u0440\u043E\u043A\u0430, \u0447\u0435\u0439 \u0441\u0435\u0439\u0447\u0430\u0441 \u0445\u043E\u0434"]],
+    ["Material balance", ["Fiqurlar\u0131n d\u0259y\u0259r f\u0259rqi", "Materyal dengesi", "\u0411\u0430\u043B\u0430\u043D\u0441 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u0430"]],
+    ["Even", ["B\u0259rab\u0259r", "E\u015Fit", "\u0420\u0430\u0432\u0435\u043D\u0441\u0442\u0432\u043E"]],
+    ["Pause game (P)", ["Fasil\u0259 ver (P)", "Duraklat (P)", "\u041F\u0430\u0443\u0437\u0430 (P)"]],
+    ["Resume game (P)", ["Davam et (P)", "Devam et (P)", "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C (P)"]],
+    ["Resign", ["T\u0259slim ol", "Terk et", "\u0421\u0434\u0430\u0442\u044C\u0441\u044F"]],
+    ["Adjust difficulty", ["\xC7\u0259tinlik s\u0259viyy\u0259sini d\u0259yi\u015F", "Zorluk seviyesini de\u011Fi\u015Ftir", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u044C"]],
+    ["Focus mode (B)", ["Diqq\u0259t rejimi (B)", "Odak modu (B)", "\u0420\u0435\u0436\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0430 (B)"]],
+    ["Exit focus mode (B)", ["Diqq\u0259t rejimind\u0259n \xE7\u0131x (B)", "Odak modundan \xE7\u0131k (B)", "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0440\u0435\u0436\u0438\u043C\u0430 \u0444\u043E\u043A\u0443\u0441\u0430 (B)"]],
+    ["Chessboard", ["\u015Eahmat taxtas\u0131", "Satran\xE7 tahtas\u0131", "\u0428\u0430\u0445\u043C\u0430\u0442\u043D\u0430\u044F \u0434\u043E\u0441\u043A\u0430"]],
+    ["Game setup", ["Partiya parametrl\u0259ri", "Oyun ayarlar\u0131", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Difficulty", ["\xC7\u0259tinlik", "Zorluk", "\u0421\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u044C"]],
+    ["Offer draw", ["He\xE7-he\xE7\u0259 t\u0259klif et", "Beraberlik teklif et", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u043D\u0438\u0447\u044C\u044E"]],
+    ["Decline", ["R\u0259dd et", "Reddet", "\u041E\u0442\u043A\u043B\u043E\u043D\u0438\u0442\u044C"]],
+    ["Rematch", ["T\u0259krar oyna", "R\xF6van\u015F", "\u0420\u0435\u0432\u0430\u043D\u0448"]],
+    ["Draw offered", ["He\xE7-he\xE7\u0259 t\u0259klif edildi", "Beraberlik teklif edildi", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0430 \u043D\u0438\u0447\u044C\u044F"]],
+    ["Accept draw", ["He\xE7-he\xE7\u0259ni q\u0259bul et", "Beraberli\u011Fi kabul et", "\u041F\u0440\u0438\u043D\u044F\u0442\u044C \u043D\u0438\u0447\u044C\u044E"]],
+    ["Accept rematch", ["T\u0259krar oyuna raz\u0131la\u015F", "R\xF6van\u015F\u0131 kabul et", "\u041F\u0440\u0438\u043D\u044F\u0442\u044C \u0440\u0435\u0432\u0430\u043D\u0448"]],
+    ["Requested", ["T\u0259klif g\xF6nd\u0259rildi", "Teklif g\xF6nderildi", "\u0417\u0430\u043F\u0440\u043E\u0441 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D"]],
+    ["Analyze", ["T\u0259hlil et", "Analiz et", "\u0410\u043D\u0430\u043B\u0438\u0437"]],
+    ["Analyze game", ["Partiyan\u0131 t\u0259hlil et", "Oyunu analiz et", "\u0410\u043D\u0430\u043B\u0438\u0437 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Evaluate", ["Qiym\u0259tl\u0259ndir", "De\u011Ferlendir", "\u041E\u0446\u0435\u043D\u0438\u0442\u044C"]],
+    ["Close analysis", ["T\u0259hlili ba\u011Fla", "Analizi kapat", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u0430\u043D\u0430\u043B\u0438\u0437"]],
+    ["Evaluation history", ["Qiym\u0259tl\u0259ndirm\u0259 qrafiki", "De\u011Ferlendirme grafi\u011Fi", "\u0413\u0440\u0430\u0444\u0438\u043A \u043E\u0446\u0435\u043D\u043A\u0438"]],
+    ["Moves", ["Gedi\u015Fl\u0259r", "Hamleler", "\u0425\u043E\u0434\u044B"]],
+    ["Export PGN", ["PGN fayl\u0131n\u0131 ixrac et", "PGN olarak d\u0131\u015Fa aktar", "\u042D\u043A\u0441\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0432 PGN"]],
+    ["Starting position", ["Ba\u015Flan\u011F\u0131c m\xF6vqeyi", "Ba\u015Flang\u0131\xE7 konumu", "\u041D\u0430\u0447\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u043E\u0437\u0438\u0446\u0438\u044F"]],
+    ["Previous move (\u2190)", ["\u018Fvv\u0259lki gedi\u015F (\u2190)", "\xD6nceki hamle (\u2190)", "\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0439 \u0445\u043E\u0434 (\u2190)"]],
+    ["Next move (\u2192)", ["N\xF6vb\u0259ti gedi\u015F (\u2192)", "Sonraki hamle (\u2192)", "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0445\u043E\u0434 (\u2192)"]],
+    ["Latest move", ["Son gedi\u015F", "Son hamle", "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Last move", ["Son gedi\u015F", "Son hamle", "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Undo", ["Geri al", "Geri al", "\u041E\u0442\u043C\u0435\u043D\u0430"]],
+    ["Undo (U)", ["Gedi\u015Fi geri al (U)", "Hamleyi geri al (U)", "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0445\u043E\u0434 (U)"]],
+    ["Hint", ["\u0130pucu", "\u0130pucu", "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430"]],
+    ["Hint (H)", ["\u0130pucu (H)", "\u0130pucu (H)", "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430 (H)"]],
+    ["Flip", ["\xC7evir", "\xC7evir", "\u041F\u043E\u0432\u043E\u0440\u043E\u0442"]],
+    ["Flip board (F)", ["Taxtan\u0131 \xE7evir (F)", "Tahtay\u0131 \xE7evir (F)", "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0434\u043E\u0441\u043A\u0443 (F)"]],
+    ["Board finish", ["Taxtan\u0131n r\u0259ngi", "Tahta rengi", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435"]],
+    ["Board and piece settings", ["Taxta v\u0259 fiqur parametrl\u0259ri", "Tahta ve ta\u015F ayarlar\u0131", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0434\u043E\u0441\u043A\u0438 \u0438 \u0444\u0438\u0433\u0443\u0440"]],
+    ["UI scale", ["\u0130nterfeys miqyas\u0131", "Aray\xFCz \xF6l\xE7e\u011Fi", "\u041C\u0430\u0441\u0448\u0442\u0430\u0431 \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430"]],
+    ["Animation duration", ["Animasiya m\xFCdd\u0259ti", "Animasyon s\xFCresi", "\u0414\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C \u0430\u043D\u0438\u043C\u0430\u0446\u0438\u0438"]],
+    ["Move highlight", ["Gedi\u015Fin r\u0259ngi", "Hamle vurgusu", "\u041F\u043E\u0434\u0441\u0432\u0435\u0442\u043A\u0430 \u0445\u043E\u0434\u0430"]],
+    ["Last-move arrow", ["Son gedi\u015Fin oxu", "Son hamle oku", "\u0421\u0442\u0440\u0435\u043B\u043A\u0430 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0433\u043E \u0445\u043E\u0434\u0430"]],
+    ["Fullscreen (F11)", ["Tam ekran (F11)", "Tam ekran (F11)", "\u0412\u043E \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D (F11)"]],
+    ["Exit fullscreen (F11)", ["Tam ekrandan \xE7\u0131x (F11)", "Tam ekrandan \xE7\u0131k (F11)", "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u043F\u043E\u043B\u043D\u043E\u044D\u043A\u0440\u0430\u043D\u043D\u043E\u0433\u043E \u0440\u0435\u0436\u0438\u043C\u0430 (F11)"]],
+    ["Reset colors", ["\u0130lkin r\u0259ngl\u0259ri b\u0259rpa et", "Renkleri s\u0131f\u0131rla", "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0446\u0432\u0435\u0442\u0430"]],
+    ["Done", ["Haz\u0131rd\u0131r", "Bitti", "\u0413\u043E\u0442\u043E\u0432\u043E"]],
+    ["Close", ["Ba\u011Fla", "Kapat", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C"]],
+    ["vs Computer", ["Komp\xFCter\u0259 qar\u015F\u0131", "Bilgisayara kar\u015F\u0131", "\u0421 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u043E\u043C"]],
+    ["Pass & play", ["N\xF6vb\u0259 il\u0259", "S\u0131rayla oyna", "\u041D\u0430 \u043E\u0434\u043D\u043E\u043C \u044D\u043A\u0440\u0430\u043D\u0435"]],
+    ["LAN match", ["Lokal \u015F\u0259b\u0259k\u0259", "Yerel a\u011F", "\u041F\u043E \u0441\u0435\u0442\u0438"]],
+    ["Game review", ["Partiyaya bax\u0131\u015F", "Oyun incelemesi", "\u0420\u0430\u0437\u0431\u043E\u0440 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Computer", ["Komp\xFCter", "Bilgisayar", "\u041A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440"]],
+    ["Chess engine", ["\u015Eahmat m\xFCh\u0259rriki", "Satran\xE7 motoru", "\u0428\u0430\u0445\u043C\u0430\u0442\u043D\u044B\u0439 \u0434\u0432\u0438\u0436\u043E\u043A"]],
+    ["Play as", ["R\u0259ng se\xE7in", "Renk se\xE7in", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0446\u0432\u0435\u0442"]],
+    ["White", ["A\u011Flar", "Beyaz", "\u0411\u0435\u043B\u044B\u0435"]],
+    ["Black", ["Qaralar", "Siyah", "\u0427\u0451\u0440\u043D\u044B\u0435"]],
+    ["Random", ["T\u0259sad\xFCfi", "Rastgele", "\u0421\u043B\u0443\u0447\u0430\u0439\u043D\u043E"]],
+    ["You", ["Siz", "Siz", "\u0412\u044B"]],
+    ["Opponent", ["R\u0259qib", "Rakip", "\u0421\u043E\u043F\u0435\u0440\u043D\u0438\u043A"]],
+    ["Time control", ["Vaxt n\u0259zar\u0259ti", "Zaman kontrol\xFC", "\u041A\u043E\u043D\u0442\u0440\u043E\u043B\u044C \u0432\u0440\u0435\u043C\u0435\u043D\u0438"]],
+    ["Unlimited", ["Limitsiz", "S\xFCresiz", "\u0411\u0435\u0437 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F"]],
+    ["Custom\u2026", ["Dig\u0259r\u2026", "\xD6zel\u2026", "\u0414\u0440\u0443\u0433\u043E\u0439\u2026"]],
+    ["Minutes", ["D\u0259qiq\u0259", "Dakika", "\u041C\u0438\u043D\u0443\u0442\u044B"]],
+    ["Increment (sec)", ["\u018Flav\u0259 vaxt (san.)", "Ek s\xFCre (sn.)", "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u0435 (\u0441)"]],
+    ["Host address", ["Hostun \xFCnvan\u0131", "Sunucu adresi", "\u0410\u0434\u0440\u0435\u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u0430"]],
+    ["Use a trusted private network. Your friend opens the link in a browser. The host keeps both clocks.", ["Etibarl\u0131 \u015F\u0259xsi \u015F\u0259b\u0259k\u0259d\u0259n istifad\u0259 edin. Dostunuz ke\xE7idi brauzerd\u0259 a\xE7\u0131r. H\u0259r iki saat\u0131 oyunu yaradan komp\xFCter idar\u0259 edir.", "G\xFCvendi\u011Finiz \xF6zel bir a\u011F kullan\u0131n. Arkada\u015F\u0131n\u0131z ba\u011Flant\u0131y\u0131 taray\u0131c\u0131da a\xE7ar. Her iki saati de oyunu kuran bilgisayar y\xF6netir.", "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0434\u043E\u0432\u0435\u0440\u0435\u043D\u043D\u0443\u044E \u0447\u0430\u0441\u0442\u043D\u0443\u044E \u0441\u0435\u0442\u044C. \u0414\u0440\u0443\u0433 \u043E\u0442\u043A\u0440\u043E\u0435\u0442 \u0441\u0441\u044B\u043B\u043A\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435. \u041E\u0431\u043E\u0438\u043C\u0438 \u0447\u0430\u0441\u0430\u043C\u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0442\u043E\u0440\u0430."]],
+    ["Start game", ["Ba\u015Fla", "Oyuna ba\u015Fla", "\u041D\u0430\u0447\u0430\u0442\u044C \u043F\u0430\u0440\u0442\u0438\u044E"]],
+    ["Create invitation", ["D\u0259v\u0259t yarat", "Davet olu\u015Ftur", "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435"]],
+    ["Starting a new game closes the current room.", ["Yeni partiya ba\u015Flayanda bu otaq ba\u011Flanacaq.", "Yeni bir oyun ba\u015Flatt\u0131\u011F\u0131n\u0131zda bu oda kapan\u0131r.", "\u041F\u0440\u0438 \u043D\u0430\u0447\u0430\u043B\u0435 \u043D\u043E\u0432\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438 \u044D\u0442\u0430 \u043A\u043E\u043C\u043D\u0430\u0442\u0430 \u0437\u0430\u043A\u0440\u043E\u0435\u0442\u0441\u044F."]],
+    ["The current position will be kept in My games.", ["Haz\u0131rk\u0131 m\xF6vqe \u201CPartiyalar\u0131m\u201D b\xF6lm\u0259sind\u0259 saxlanacaq.", "Mevcut konum Oyunlar\u0131m b\xF6l\xFCm\xFCne kaydedilecek.", "\u0422\u0435\u043A\u0443\u0449\u0430\u044F \u043F\u043E\u0437\u0438\u0446\u0438\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u041C\u043E\u0438 \u043F\u0430\u0440\u0442\u0438\u0438\xBB."]],
+    ["Connect to a private Wi-Fi or Ethernet network first.", ["\u018Fvv\u0259lc\u0259 \u015F\u0259xsi Wi-Fi v\u0259 ya Ethernet \u015F\u0259b\u0259k\u0259sin\u0259 qo\u015Fulun.", "\xD6nce \xF6zel bir Wi-Fi veya Ethernet a\u011F\u0131na ba\u011Flan\u0131n.", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u0441\u044C \u043A \u0447\u0430\u0441\u0442\u043D\u043E\u0439 \u0441\u0435\u0442\u0438 Wi-Fi \u0438\u043B\u0438 Ethernet."]],
+    ["Choose 1\u2013180 whole minutes and 0\u2013120 seconds of increment.", ["Vaxt\u0131 1\u2013180 tam d\u0259qiq\u0259, \u0259lav\u0259ni is\u0259 0\u2013120 saniy\u0259 aral\u0131\u011F\u0131nda se\xE7in.", "S\xFCreyi 1\u2013180 tam dakika, ek s\xFCreyi 0\u2013120 saniye aras\u0131nda se\xE7in.", "\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u043E\u0442 1 \u0434\u043E 180 \u0446\u0435\u043B\u044B\u0445 \u043C\u0438\u043D\u0443\u0442 \u0438 \u043E\u0442 0 \u0434\u043E 120 \u0441\u0435\u043A\u0443\u043D\u0434 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u044F."]],
+    ["Unable to open this room. Check your network.", ["Ota\u011F\u0131 a\xE7maq m\xFCmk\xFCn olmad\u0131. \u015E\u0259b\u0259k\u0259ni yoxlay\u0131n.", "Oda a\xE7\u0131lamad\u0131. A\u011F\u0131n\u0131z\u0131 kontrol edin.", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u043D\u0430\u0442\u0443. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u0435\u0442\u044C."]],
+    ["Invite a friend", ["Dostunu d\u0259v\u0259t et", "Arkada\u015F\u0131n\u0131 davet et", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C \u0434\u0440\u0443\u0433\u0430"]],
+    ["Open this link on a second device connected to the same private network. Keep Walnut64 running on this PC.", ["Ke\xE7idi eyni \u015F\u0259xsi \u015F\u0259b\u0259k\u0259y\u0259 qo\u015Fulmu\u015F dig\u0259r cihazda a\xE7\u0131n. Bu komp\xFCterd\u0259 Walnut64 t\u0259tbiqini ba\u011Flamay\u0131n.", "Ba\u011Flant\u0131y\u0131 ayn\u0131 \xF6zel a\u011Fa ba\u011Fl\u0131 di\u011Fer cihazda a\xE7\u0131n. Bu bilgisayarda Walnut64 a\xE7\u0131k kals\u0131n.", "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u0434\u0440\u0443\u0433\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435 \u0432 \u0442\u043E\u0439 \u0436\u0435 \u0447\u0430\u0441\u0442\u043D\u043E\u0439 \u0441\u0435\u0442\u0438. \u041D\u0435 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0439\u0442\u0435 Walnut64 \u043D\u0430 \u044D\u0442\u043E\u043C \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0435."]],
+    ["The first browser to join gets the other seat. Share only with your opponent.", ["\u0130lk qo\u015Fulan \u015F\u0259xs r\u0259qibiniz olacaq. Ke\xE7idi yaln\u0131z r\u0259qibinizl\u0259 payla\u015F\u0131n.", "\u0130lk ba\u011Flanan ki\u015Fi rakibiniz olur. Ba\u011Flant\u0131y\u0131 yaln\u0131zca rakibinizle payla\u015F\u0131n.", "\u041C\u0435\u0441\u0442\u043E \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u0437\u0430\u0439\u043C\u0451\u0442 \u043F\u0435\u0440\u0432\u044B\u0439 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0432\u0448\u0438\u0439\u0441\u044F. \u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u0442\u043E\u043B\u044C\u043A\u043E \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0443."]],
+    ["Invitation link", ["D\u0259v\u0259t ke\xE7idi", "Davet ba\u011Flant\u0131s\u0131", "\u0421\u0441\u044B\u043B\u043A\u0430 \u0434\u043B\u044F \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044F"]],
+    ["Invite link", ["D\u0259v\u0259t ke\xE7idi", "Davet ba\u011Flant\u0131s\u0131", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C"]],
+    ["Copy link", ["Ke\xE7idi kopyala", "Ba\u011Flant\u0131y\u0131 kopyala", "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443"]],
+    ["Copied", ["Kopyaland\u0131", "Kopyaland\u0131", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E"]],
+    ["Press Ctrl+C to copy", ["Kopyalamaq \xFC\xE7\xFCn Ctrl+C bas\u0131n", "Kopyalamak i\xE7in Ctrl+C tu\u015Flar\u0131na bas\u0131n", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 Ctrl+C \u0434\u043B\u044F \u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F"]],
+    ["Connecting\u2026", ["Ba\u011Flant\u0131 qurulur\u2026", "Ba\u011Flan\u0131yor\u2026", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435\u2026"]],
+    ["Reconnecting\u2026", ["Ba\u011Flant\u0131 b\u0259rpa olunur\u2026", "Yeniden ba\u011Flan\u0131yor\u2026", "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u043E\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435\u2026"]],
+    ["Waiting for opponent", ["R\u0259qib g\xF6zl\u0259nilir", "Rakip bekleniyor", "\u041E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430"]],
+    ["Waiting for players", ["Oyun\xE7ular g\xF6zl\u0259nilir", "Oyuncular bekleniyor", "\u041E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u0438\u0433\u0440\u043E\u043A\u043E\u0432"]],
+    ["Seat already taken", ["Yer art\u0131q tutulub", "Yer dolu", "\u041C\u0435\u0441\u0442\u043E \u0437\u0430\u043D\u044F\u0442\u043E"]],
+    ["Room closed", ["Otaq ba\u011Flan\u0131b", "Oda kapand\u0131", "\u041A\u043E\u043C\u043D\u0430\u0442\u0430 \u0437\u0430\u043A\u0440\u044B\u0442\u0430"]],
+    ["Send the invitation to a friend on the same Wi-Fi.", ["D\u0259v\u0259ti eyni Wi-Fi \u015F\u0259b\u0259k\u0259sind\u0259ki dostunuza g\xF6nd\u0259rin.", "Daveti ayn\u0131 Wi-Fi a\u011F\u0131na ba\u011Fl\u0131 arkada\u015F\u0131n\u0131za g\xF6nderin.", "\u041E\u0442\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0434\u0440\u0443\u0433\u0443 \u0432 \u0442\u043E\u0439 \u0436\u0435 \u0441\u0435\u0442\u0438 Wi-Fi."]],
+    ["You play White", ["A\u011Flarla oynay\u0131rs\u0131n\u0131z", "Beyazlarla oynuyorsunuz", "\u0412\u044B \u0438\u0433\u0440\u0430\u0435\u0442\u0435 \u0431\u0435\u043B\u044B\u043C\u0438"]],
+    ["You play Black", ["Qaralarla oynay\u0131rs\u0131n\u0131z", "Siyahlarla oynuyorsunuz", "\u0412\u044B \u0438\u0433\u0440\u0430\u0435\u0442\u0435 \u0447\u0451\u0440\u043D\u044B\u043C\u0438"]],
+    ["Rookie", ["Yeni ba\u015Flayan", "Yeni ba\u015Flayan", "\u0414\u0435\u0431\u044E\u0442\u0430\u043D\u0442"]],
+    ["Novice", ["Ba\u015Flan\u011F\u0131c", "Ba\u015Flang\u0131\xE7", "\u041D\u043E\u0432\u0438\u0447\u043E\u043A"]],
+    ["Casual", ["H\u0259v\u0259skar", "Amat\xF6r", "\u041B\u044E\u0431\u0438\u0442\u0435\u043B\u044C"]],
+    ["Club", ["Klub oyun\xE7usu", "Kul\xFCp oyuncusu", "\u041A\u043B\u0443\u0431\u043D\u044B\u0439"]],
+    ["Skilled", ["Bacar\u0131ql\u0131", "Becerikli", "\u0423\u043C\u0435\u043B\u044B\u0439"]],
+    ["Advanced", ["T\u0259cr\xFCb\u0259li", "\u0130leri", "\u041F\u0440\u043E\u0434\u0432\u0438\u043D\u0443\u0442\u044B\u0439"]],
+    ["Expert", ["Ekspert", "Uzman", "\u042D\u043A\u0441\u043F\u0435\u0440\u0442"]],
+    ["Master", ["Usta", "Usta", "\u041C\u0430\u0441\u0442\u0435\u0440"]],
+    ["Elite", ["Elit", "Elit", "\u042D\u043B\u0438\u0442\u0430"]],
+    ["Maximum", ["Maksimum", "En y\xFCksek", "\u041C\u0430\u043A\u0441\u0438\u043C\u0443\u043C"]],
+    ["Lv", ["S\u0259v.", "Sv.", "\u0423\u0440."]],
+    ["Level", ["S\u0259viyy\u0259", "Seviye", "\u0423\u0440\u043E\u0432\u0435\u043D\u044C"]],
+    ["Computer level", ["Komp\xFCterin s\u0259viyy\u0259si", "Bilgisayar seviyesi", "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0430"]],
+    ["Apply", ["T\u0259tbiq et", "Uygula", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"]],
+    ["Make your first move", ["\u0130lk gedi\u015Finizi edin", "\u0130lk hamlenizi yap\u0131n", "\u0421\u0434\u0435\u043B\u0430\u0439\u0442\u0435 \u043F\u0435\u0440\u0432\u044B\u0439 \u0445\u043E\u0434"]],
+    ["White to move", ["Gedi\u015F a\u011Flar\u0131nd\u0131r", "S\u0131ra beyazda", "\u0425\u043E\u0434 \u0431\u0435\u043B\u044B\u0445"]],
+    ["Black to move", ["Gedi\u015F qaralar\u0131nd\u0131r", "S\u0131ra siyahta", "\u0425\u043E\u0434 \u0447\u0451\u0440\u043D\u044B\u0445"]],
+    ["Thinking\u2026", ["D\xFC\u015F\xFCn\xFCr\u2026", "D\xFC\u015F\xFCn\xFCyor\u2026", "\u0414\u0443\u043C\u0430\u0435\u0442\u2026"]],
+    ["Paused", ["Fasil\u0259", "Duraklat\u0131ld\u0131", "\u041F\u0430\u0443\u0437\u0430"]],
+    ["Check", ["\u015Eah", "\u015Eah", "\u0428\u0430\u0445"]],
+    ["Checkmate", ["Mat", "Mat", "\u041C\u0430\u0442"]],
+    ["Stalemate", ["Pat", "Pat", "\u041F\u0430\u0442"]],
+    ["Insufficient material", ["Mat \xFC\xE7\xFCn kifay\u0259t q\u0259d\u0259r fiqur yoxdur", "Yetersiz materyal", "\u041D\u0435\u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u0430"]],
+    ["White wins", ["A\u011Flar qalib g\u0259ldi", "Beyaz kazand\u0131", "\u0411\u0435\u043B\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u0438\u043B\u0438"]],
+    ["Black wins", ["Qaralar qalib g\u0259ldi", "Siyah kazand\u0131", "\u0427\u0451\u0440\u043D\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u0438\u043B\u0438"]],
+    ["Draw", ["He\xE7-he\xE7\u0259", "Beraberlik", "\u041D\u0438\u0447\u044C\u044F"]],
+    ["Resignation", ["T\u0259slim olma", "Terk", "\u0421\u0434\u0430\u0447\u0430 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Time expired", ["Vaxt bitdi", "S\xFCre doldu", "\u0412\u0440\u0435\u043C\u044F \u0438\u0441\u0442\u0435\u043A\u043B\u043E"]],
+    ["Time expired against a lone king", ["Vaxt bitdi, r\u0259qibin yaln\u0131z \u015Fah\u0131 qald\u0131", "S\xFCre doldu, rakibin yaln\u0131zca \u015Fah\u0131 kald\u0131", "\u0412\u0440\u0435\u043C\u044F \u0438\u0441\u0442\u0435\u043A\u043B\u043E, \u0443 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u043E\u0441\u0442\u0430\u043B\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043A\u043E\u0440\u043E\u043B\u044C"]],
+    ["Agreement", ["Qar\u015F\u0131l\u0131ql\u0131 raz\u0131l\u0131q", "Anla\u015Fma", "\u041F\u043E \u0441\u043E\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E"]],
+    ["Threefold repetition", ["M\xF6vqe \xFC\xE7 d\u0259f\u0259 t\u0259krarland\u0131", "\xDC\xE7 kez konum tekrar\u0131", "\u0422\u0440\u043E\u0435\u043A\u0440\u0430\u0442\u043D\u043E\u0435 \u043F\u043E\u0432\u0442\u043E\u0440\u0435\u043D\u0438\u0435"]],
+    ["Fifty-move rule", ["50 gedi\u015F qaydas\u0131", "50 hamle kural\u0131", "\u041F\u0440\u0430\u0432\u0438\u043B\u043E 50 \u0445\u043E\u0434\u043E\u0432"]],
+    ["Fivefold repetition", ["M\xF6vqe be\u015F d\u0259f\u0259 t\u0259krarland\u0131", "Be\u015F kez konum tekrar\u0131", "\u041F\u044F\u0442\u0438\u043A\u0440\u0430\u0442\u043D\u043E\u0435 \u043F\u043E\u0432\u0442\u043E\u0440\u0435\u043D\u0438\u0435"]],
+    ["Seventy-five-move rule", ["75 gedi\u015F qaydas\u0131", "75 hamle kural\u0131", "\u041F\u0440\u0430\u0432\u0438\u043B\u043E 75 \u0445\u043E\u0434\u043E\u0432"]],
+    ["Game ended", ["Partiya bitdi", "Oyun bitti", "\u041F\u0430\u0440\u0442\u0438\u044F \u043E\u043A\u043E\u043D\u0447\u0435\u043D\u0430"]],
+    ["Result unavailable", ["N\u0259tic\u0259 m\u0259lum deyil", "Sonu\xE7 al\u0131namad\u0131", "\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D"]],
+    ["Review board", ["Taxtaya bax", "Tahtay\u0131 incele", "\u041A \u0434\u043E\u0441\u043A\u0435"]],
+    ["Promote pawn", ["Piyadan\u0131 d\u0259yi\u015F", "Piyon terfisi", "\u041F\u0440\u0435\u0432\u0440\u0430\u0449\u0435\u043D\u0438\u0435 \u043F\u0435\u0448\u043A\u0438"]],
+    ["Pawn", ["Piyada", "Piyon", "\u041F\u0435\u0448\u043A\u0430"]],
+    ["Queen", ["V\u0259zir", "Vezir", "\u0424\u0435\u0440\u0437\u044C"]],
+    ["Rook", ["Top", "Kale", "\u041B\u0430\u0434\u044C\u044F"]],
+    ["Bishop", ["Fil", "Fil", "\u0421\u043B\u043E\u043D"]],
+    ["Knight", ["At", "At", "\u041A\u043E\u043D\u044C"]],
+    ["Captured", ["G\xF6t\xFCr\xFCl\u0259n fiqur", "Al\u0131nan ta\u015F", "\u0412\u0437\u044F\u0442\u0430\u044F \u0444\u0438\u0433\u0443\u0440\u0430"]],
+    ["Resign game?", ["T\u0259slim olursunuz?", "Oyunu terk etmek istiyor musunuz?", "\u0421\u0434\u0430\u0442\u044C\u0441\u044F?"]],
+    ["White will win by resignation.", ["T\u0259slim olsan\u0131z, a\u011Flar qalib g\u0259l\u0259c\u0259k.", "Terk ederseniz beyaz kazanacak.", "\u0415\u0441\u043B\u0438 \u0432\u044B \u0441\u0434\u0430\u0434\u0438\u0442\u0435\u0441\u044C, \u0431\u0435\u043B\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u044F\u0442."]],
+    ["Black will win by resignation.", ["T\u0259slim olsan\u0131z, qaralar qalib g\u0259l\u0259c\u0259k.", "Terk ederseniz siyah kazanacak.", "\u0415\u0441\u043B\u0438 \u0432\u044B \u0441\u0434\u0430\u0434\u0438\u0442\u0435\u0441\u044C, \u0447\u0451\u0440\u043D\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u044F\u0442."]],
+    ["Keep playing", ["Davam et", "Devam et", "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"]],
+    ["White, accept a draw?", ["A\u011Flar, he\xE7-he\xE7\u0259y\u0259 raz\u0131s\u0131n\u0131z?", "Beyaz, beraberli\u011Fi kabul ediyor musunuz?", "\u0411\u0435\u043B\u044B\u0435, \u043F\u0440\u0438\u043D\u044F\u0442\u044C \u043D\u0438\u0447\u044C\u044E?"]],
+    ["Black, accept a draw?", ["Qaralar, he\xE7-he\xE7\u0259y\u0259 raz\u0131s\u0131n\u0131z?", "Siyah, beraberli\u011Fi kabul ediyor musunuz?", "\u0427\u0451\u0440\u043D\u044B\u0435, \u043F\u0440\u0438\u043D\u044F\u0442\u044C \u043D\u0438\u0447\u044C\u044E?"]],
+    ["Language", ["Dil", "Dil", "\u042F\u0437\u044B\u043A"]],
+    ["Board theme", ["Taxtan\u0131n m\xF6vzusu", "Tahta temas\u0131", "\u0422\u0435\u043C\u0430 \u0434\u043E\u0441\u043A\u0438"]],
+    ["Pieces", ["Fiqurlar", "Ta\u015Flar", "\u0424\u0438\u0433\u0443\u0440\u044B"]],
+    ["Carved", ["Oyma", "Oyma", "\u0420\u0435\u0437\u043D\u044B\u0435"]],
+    ["Classic", ["Klassik", "Klasik", "\u041A\u043B\u0430\u0441\u0441\u0438\u0447\u0435\u0441\u043A\u0438\u0435"]],
+    ["Silhouette", ["Siluet", "Siluet", "\u0421\u0438\u043B\u0443\u044D\u0442\u044B"]],
+    ["Pewter", ["Qalay", "Kalay", "\u041E\u043B\u043E\u0432\u044F\u043D\u043D\u044B\u0435"]],
+    ["Walnut", ["Qoz", "Ceviz", "\u041E\u0440\u0435\u0445"]],
+    ["Maple", ["A\u011Fcaqay\u0131n", "Ak\xE7aa\u011Fa\xE7", "\u041A\u043B\u0451\u043D"]],
+    ["Rosewood", ["Palisandr", "Pelesenk", "\u041F\u0430\u043B\u0438\u0441\u0430\u043D\u0434\u0440"]],
+    ["Olive", ["Zeytun", "Zeytin", "\u041E\u043B\u0438\u0432\u0430"]],
+    ["Ebony", ["Abanoz", "Abanoz", "\u042D\u0431\u0435\u043D"]],
+    ["Cherry", ["Gilas", "Kiraz", "\u0412\u0438\u0448\u043D\u044F"]],
+    ["Teak", ["Tik a\u011Fac\u0131", "Tik a\u011Fac\u0131", "\u0422\u0438\u043A"]],
+    ["Carrara", ["Karrara", "Carrara", "\u041A\u0430\u0440\u0440\u0430\u0440\u0430"]],
+    ["Onyx", ["Oniks", "Oniks", "\u041E\u043D\u0438\u043A\u0441"]],
+    ["Midnight", ["Gec\u0259 yar\u0131s\u0131", "Gece yar\u0131s\u0131", "\u041F\u043E\u043B\u043D\u043E\u0447\u044C"]],
+    ["Forest", ["Me\u015F\u0259", "Orman", "\u041B\u0435\u0441"]],
+    ["Glacier", ["Buzlaq", "Buzul", "\u041B\u0435\u0434\u043D\u0438\u043A"]],
+    ["Lilac", ["Yas\u0259m\u0259n", "Leylak", "\u0421\u0438\u0440\u0435\u043D\u044C"]],
+    ["Sound pack", ["S\u0259s d\u0259sti", "Ses paketi", "\u041D\u0430\u0431\u043E\u0440 \u0437\u0432\u0443\u043A\u043E\u0432"]],
+    ["Wood", ["Taxta", "Ah\u015Fap", "\u0414\u0435\u0440\u0435\u0432\u043E"]],
+    ["Felt", ["Ke\xE7\u0259", "Ke\xE7e", "\u0412\u043E\u0439\u043B\u043E\u043A"]],
+    ["Original", ["Orijinal", "\xD6zg\xFCn", "\u041E\u0440\u0438\u0433\u0438\u043D\u0430\u043B"]],
+    ["Sound volume", ["S\u0259s s\u0259viyy\u0259si", "Ses d\xFCzeyi", "\u0413\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C"]],
+    ["Individual volumes", ["Ayr\u0131-ayr\u0131 s\u0259sl\u0259rin s\u0259viyy\u0259si", "Her sesin d\xFCzeyi", "\u0413\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0445 \u0437\u0432\u0443\u043A\u043E\u0432"]],
+    ["Move", ["Gedi\u015F", "Hamle", "\u0425\u043E\u0434"]],
+    ["Capture", ["Fiqurun g\xF6t\xFCr\xFClm\u0259si", "Ta\u015F alma", "\u0412\u0437\u044F\u0442\u0438\u0435"]],
+    ["Game end", ["Partiyan\u0131n sonu", "Oyun sonu", "\u041A\u043E\u043D\u0435\u0446 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Low time", ["Vaxt azal\u0131r", "S\xFCre azal\u0131yor", "\u041D\u0435\u0445\u0432\u0430\u0442\u043A\u0430 \u0432\u0440\u0435\u043C\u0435\u043D\u0438"]],
+    ["Start", ["Ba\u015Flan\u011F\u0131c", "Ba\u015Flang\u0131\xE7", "\u041D\u0430\u0447\u0430\u043B\u043E"]],
+    ["Clock", ["Saat", "Saat", "\u0427\u0430\u0441\u044B"]],
+    ["Clock ticking", ["Saat\u0131n t\u0131qq\u0131lt\u0131s\u0131", "Saatin tik tak sesi", "\u0422\u0438\u043A\u0430\u043D\u044C\u0435 \u0447\u0430\u0441\u043E\u0432"]],
+    ["Ten-second warning", ["10 saniy\u0259 qalanda x\u0259b\u0259rdarl\u0131q et", "10 saniye kala uyar", "\u041F\u0440\u0435\u0434\u0443\u043F\u0440\u0435\u0436\u0434\u0430\u0442\u044C \u0437\u0430 10 \u0441\u0435\u043A\u0443\u043D\u0434"]],
+    ["Allow premoves", ["\xD6nc\u0259d\u0259n gedi\u015F etm\u0259y\u0259 icaz\u0259 ver", "\xD6n hamlelere izin ver", "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u043F\u0440\u0435\u0434\u0445\u043E\u0434\u044B"]],
+    ["Wood grain on wooden boards", ["Taxtan\u0131n a\u011Fac nax\u0131\u015F\u0131n\u0131 g\xF6st\u0259r", "Ah\u015Fap dokusunu g\xF6ster", "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0442\u0435\u043A\u0441\u0442\u0443\u0440\u0443 \u0434\u0435\u0440\u0435\u0432\u0430"]],
+    ["Coordinates", ["Koordinatlar", "Koordinatlar", "\u041A\u043E\u043E\u0440\u0434\u0438\u043D\u0430\u0442\u044B"]],
+    ["Show legal moves", ["M\xFCmk\xFCn gedi\u015Fl\u0259ri g\xF6st\u0259r", "Ge\xE7erli hamleleri g\xF6ster", "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u044B\u0435 \u0445\u043E\u0434\u044B"]],
+    ["Rotate board in pass & play", ["N\xF6vb\u0259 il\u0259 oynayark\u0259n taxtan\u0131 \xE7evir", "S\u0131rayla oynarken tahtay\u0131 \xE7evir", "\u041F\u043E\u0432\u043E\u0440\u0430\u0447\u0438\u0432\u0430\u0442\u044C \u0434\u043E\u0441\u043A\u0443 \u043F\u0440\u0438 \u0438\u0433\u0440\u0435 \u043D\u0430 \u043E\u0434\u043D\u043E\u043C \u044D\u043A\u0440\u0430\u043D\u0435"]],
+    ["Up to 50 games are kept on this PC. Finished games open in review mode.", ["Bu komp\xFCterd\u0259 50-d\u0259k partiya saxlan\u0131l\u0131r. Bitmi\u015F partiyalar bax\u0131\u015F rejimind\u0259 a\xE7\u0131l\u0131r.", "Bu bilgisayarda en fazla 50 oyun saklan\u0131r. Biten oyunlar inceleme modunda a\xE7\u0131l\u0131r.", "\u041D\u0430 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0435 \u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u0434\u043E 50 \u043F\u0430\u0440\u0442\u0438\u0439. \u0417\u0430\u0432\u0435\u0440\u0448\u0451\u043D\u043D\u044B\u0435 \u043F\u0430\u0440\u0442\u0438\u0438 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0432 \u0440\u0435\u0436\u0438\u043C\u0435 \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430."]],
+    ["Import PGN", ["PGN fayl\u0131n\u0131 idxal et", "PGN i\xE7e aktar", "\u0418\u043C\u043F\u043E\u0440\u0442 PGN"]],
+    ["Imported PGN", ["\u0130dxal edilmi\u015F PGN", "\u0130\xE7e aktar\u0131lan PGN", "\u0418\u043C\u043F\u043E\u0440\u0442 \u0438\u0437 PGN"]],
+    ["Play a move to save your first game.", ["\u0130lk partiyan\u0131z\u0131 saxlamaq \xFC\xE7\xFCn gedi\u015F edin.", "\u0130lk oyununuzu kaydetmek i\xE7in bir hamle yap\u0131n.", "\u0421\u0434\u0435\u043B\u0430\u0439\u0442\u0435 \u0445\u043E\u0434, \u0447\u0442\u043E\u0431\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0435\u0440\u0432\u0443\u044E \u043F\u0430\u0440\u0442\u0438\u044E."]],
+    ["Unfinished", ["Yar\u0131m\xE7\u0131q", "Tamamlanmad\u0131", "\u041D\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0430"]],
+    ["Saved position", ["Saxlanm\u0131\u015F m\xF6vqe", "Kay\u0131tl\u0131 konum", "\u0421\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u0430\u044F \u043F\u043E\u0437\u0438\u0446\u0438\u044F"]],
+    ["Resume", ["Davam et", "Devam et", "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"]],
+    ["Review", ["Bax\u0131\u015F", "\u0130ncele", "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440"]],
+    ["Finish this LAN game before opening another.", ["Ba\u015Fqa partiya a\xE7mazdan \u0259vv\u0259l \u015F\u0259b\u0259k\u0259 oyununu bitirin.", "Ba\u015Fka bir oyun a\xE7madan \xF6nce a\u011F oyununu bitirin.", "\u041F\u0440\u0435\u0436\u0434\u0435 \u0447\u0435\u043C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0434\u0440\u0443\u0433\u0443\u044E \u043F\u0430\u0440\u0442\u0438\u044E, \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0441\u0435\u0442\u0435\u0432\u0443\u044E \u0438\u0433\u0440\u0443."]],
+    ["Select one PGN under 250 KB.", ["250 KB-dan ki\xE7ik bir PGN fayl\u0131 se\xE7in.", "250 KB\u2019tan k\xFC\xE7\xFCk bir PGN dosyas\u0131 se\xE7in.", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043E\u0434\u0438\u043D PGN-\u0444\u0430\u0439\u043B \u0440\u0430\u0437\u043C\u0435\u0440\u043E\u043C \u0434\u043E 250 \u041A\u0411."]],
+    ["Import one game at a time.", ["H\u0259r d\u0259f\u0259 yaln\u0131z bir partiya idxal edin.", "Her seferinde tek bir oyun i\xE7e aktar\u0131n.", "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u0443\u0439\u0442\u0435 \u043F\u043E \u043E\u0434\u043D\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438."]],
+    ["Invalid PGN. Check the headers and move notation.", ["PGN fayl\u0131nda x\u0259ta var. Ba\u015Fl\u0131qlar\u0131 v\u0259 gedi\u015Fl\u0259rin yaz\u0131l\u0131\u015F\u0131n\u0131 yoxlay\u0131n.", "Ge\xE7ersiz PGN. Ba\u015Fl\u0131klar\u0131 ve hamle yaz\u0131m\u0131n\u0131 kontrol edin.", "\u041E\u0448\u0438\u0431\u043A\u0430 PGN. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0438 \u0438 \u0437\u0430\u043F\u0438\u0441\u044C \u0445\u043E\u0434\u043E\u0432."]],
+    ["Use a game with 1\u20131,000 half-moves.", ["1\u20131000 yar\u0131mgedi\u015Fd\u0259n ibar\u0259t partiya se\xE7in.", "1\u20131000 yar\u0131m hamle i\xE7eren bir oyun se\xE7in.", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043F\u0430\u0440\u0442\u0438\u044E \u043E\u0442 1 \u0434\u043E 1000 \u043F\u043E\u043B\u0443\u0445\u043E\u0434\u043E\u0432."]],
+    ["Use a PGN starting from the standard opening position.", ["Standart ba\u015Flan\u011F\u0131c m\xF6vqeyind\u0259n ba\u015Flayan PGN fayl\u0131 se\xE7in.", "Standart ba\u015Flang\u0131\xE7 konumundan ba\u015Flayan bir PGN se\xE7in.", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 PGN \u0441\u043E \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E\u0439 \u043D\u0430\u0447\u0430\u043B\u044C\u043D\u043E\u0439 \u043F\u043E\u0437\u0438\u0446\u0438\u0435\u0439."]],
+    ["Local saves unavailable", ["Yerli yadda\u015Fa giri\u015F yoxdur", "Yerel kay\u0131tlara eri\u015Filemiyor", "\u041B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B"]],
+    ["Could not save to this PC", ["Bu komp\xFCterd\u0259 saxlamaq m\xFCmk\xFCn olmad\u0131", "Bu bilgisayara kaydedilemedi", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043D\u0430 \u044D\u0442\u043E\u043C \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0435"]],
+    ["Resumed your last game", ["Son partiyan\u0131z b\u0259rpa edildi", "Son oyununuz devam ediyor", "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u044F\u044F \u043F\u0430\u0440\u0442\u0438\u044F \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0430"]],
+    ["Saved game could not be restored. Started a new game.", ["Saxlanm\u0131\u015F partiya b\u0259rpa edilm\u0259di. Yeni partiya ba\u015Flad\u0131.", "Kay\u0131tl\u0131 oyun geri y\xFCklenemedi. Yeni bir oyun ba\u015Flad\u0131.", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0430\u0440\u0442\u0438\u044E. \u041D\u0430\u0447\u0430\u0442\u0430 \u043D\u043E\u0432\u0430\u044F \u0438\u0433\u0440\u0430."]],
+    ["Restart the app to close the room.", ["Ota\u011F\u0131 ba\u011Flamaq \xFC\xE7\xFCn t\u0259tbiqi yenid\u0259n ba\u015Flad\u0131n.", "Oday\u0131 kapatmak i\xE7in uygulamay\u0131 yeniden ba\u015Flat\u0131n.", "\u0427\u0442\u043E\u0431\u044B \u0437\u0430\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u043D\u0430\u0442\u0443, \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435."]],
+    ["Engine unavailable. Played a random legal move.", ["M\xFCh\u0259rrik i\u015Fl\u0259mir. M\xFCmk\xFCn gedi\u015Fl\u0259rd\u0259n biri t\u0259sad\xFCfi se\xE7ildi.", "Motor kullan\u0131lam\u0131yor. Rastgele bir ge\xE7erli hamle yap\u0131ld\u0131.", "\u0414\u0432\u0438\u0436\u043E\u043A \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D. \u0421\u0434\u0435\u043B\u0430\u043D \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u044B\u0439 \u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0439 \u0445\u043E\u0434."]],
+    ["The engine could not find a hint.", ["M\xFCh\u0259rrik ipucu tapa bilm\u0259di.", "Motor ipucu bulamad\u0131.", "\u0414\u0432\u0438\u0436\u043E\u043A \u043D\u0435 \u0441\u043C\u043E\u0433 \u043D\u0430\u0439\u0442\u0438 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0443."]],
+    ["Try", ["S\u0131nay\u0131n", "Deneyin", "\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435"]],
+    ["Stockfish considers draws after move 10.", ["Stockfish he\xE7-he\xE7\u0259 t\u0259klifin\u0259 10-cu gedi\u015Fd\u0259n sonra bax\u0131r.", "Stockfish beraberlik tekliflerini 10. hamleden sonra de\u011Ferlendirir.", "Stockfish \u0440\u0430\u0441\u0441\u043C\u0430\u0442\u0440\u0438\u0432\u0430\u0435\u0442 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F \u043D\u0438\u0447\u044C\u0435\u0439 \u043F\u043E\u0441\u043B\u0435 10-\u0433\u043E \u0445\u043E\u0434\u0430."]],
+    ["Stockfish declined the draw.", ["Stockfish he\xE7-he\xE7\u0259 t\u0259klifini r\u0259dd etdi.", "Stockfish beraberlik teklifini reddetti.", "Stockfish \u043E\u0442\u043A\u043B\u043E\u043D\u0438\u043B \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043D\u0438\u0447\u044C\u0435\u0439."]],
+    ["Draw evaluation unavailable.", ["He\xE7-he\xE7\u0259 t\u0259klifini qiym\u0259tl\u0259ndirm\u0259k m\xFCmk\xFCn deyil.", "Beraberlik teklifi de\u011Ferlendirilemiyor.", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0446\u0435\u043D\u0438\u0442\u044C \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043D\u0438\u0447\u044C\u0435\u0439."]],
+    ["Stockfish analysis unavailable. Try again.", ["Stockfish t\u0259hlili \u0259l\xE7atan deyil. Yenid\u0259n c\u0259hd edin.", "Stockfish analizi kullan\u0131lam\u0131yor. Tekrar deneyin.", "\u0410\u043D\u0430\u043B\u0438\u0437 Stockfish \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430."]],
+    ["Best", ["\u018Fn yax\u015F\u0131", "En iyi", "\u041B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Good", ["Yax\u015F\u0131", "\u0130yi", "\u0425\u043E\u0440\u043E\u0448\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Inaccuracy", ["Qeyri-d\u0259qiqlik", "\u0130sabetsizlik", "\u041D\u0435\u0442\u043E\u0447\u043D\u043E\u0441\u0442\u044C"]],
+    ["Mistake", ["S\u0259hv", "Hata", "\u041E\u0448\u0438\u0431\u043A\u0430"]],
+    ["Blunder", ["Kobud s\u0259hv", "B\xFCy\xFCk hata", "\u0417\u0435\u0432\u043E\u043A"]],
+    ["Complete", ["Haz\u0131rd\u0131r", "Tamamland\u0131", "\u0413\u043E\u0442\u043E\u0432\u043E"]],
+    ["Live \xB7 White\u2019s view", ["Canl\u0131 \xB7 A\u011Flar\u0131n bax\u0131\u015F\u0131ndan", "Canl\u0131 \xB7 Beyaz a\xE7\u0131s\u0131ndan", "\u0412 \u0438\u0433\u0440\u0435 \xB7 \u0417\u0430 \u0431\u0435\u043B\u044B\u0445"]],
+    ["Evaluating\u2026", ["Qiym\u0259tl\u0259ndirilir\u2026", "De\u011Ferlendiriliyor\u2026", "\u041E\u0446\u0435\u043D\u043A\u0430\u2026"]],
+    ["Position after {move}", ["{move} gedi\u015Find\u0259n sonrak\u0131 m\xF6vqe", "{move} sonras\u0131 konum", "\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u043F\u043E\u0441\u043B\u0435 {move}"]],
+    ["Best was", ["\u018Fn yax\u015F\u0131 gedi\u015F", "En iyi hamle", "\u041B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Best move", ["\u018Fn yax\u015F\u0131 gedi\u015F", "En iyi hamle", "\u041B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Accuracy", ["D\u0259qiqlik", "Do\u011Fruluk", "\u0422\u043E\u0447\u043D\u043E\u0441\u0442\u044C"]],
+    ["Estimated from average move quality", ["Gedi\u015Fl\u0259rin orta keyfiyy\u0259tin\u0259 \u0259saslanan t\u0259xmini g\xF6st\u0259rici", "Ortalama hamle kalitesine dayal\u0131 tahmin", "\u041E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E \u0441\u0440\u0435\u0434\u043D\u0435\u043C\u0443 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0443 \u0445\u043E\u0434\u043E\u0432"]],
+    ["Jump to move", ["Gedi\u015F\u0259 ke\xE7", "Hamleye git", "\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0445\u043E\u0434\u0443"]],
+    ["Playing", ["Oyun", "Oynan\u0131\u015F", "\u041A\u0430\u043A \u0438\u0433\u0440\u0430\u0442\u044C"]],
+    ["Shortcuts", ["Q\u0131sayol d\xFCym\u0259l\u0259ri", "K\u0131sayollar", "\u0413\u043E\u0440\u044F\u0447\u0438\u0435 \u043A\u043B\u0430\u0432\u0438\u0448\u0438"]],
+    ["Analysis", ["T\u0259hlil", "Analiz", "\u0410\u043D\u0430\u043B\u0438\u0437"]],
+    ["Multiplayer", ["\u0130ki n\u0259f\u0259rlik oyun", "\u0130ki ki\u015Filik oyun", "\u0418\u0433\u0440\u0430 \u0432\u0434\u0432\u043E\u0451\u043C"]],
+    ["Open source \xB7 v2.7.0", ["A\xE7\u0131q m\u0259nb\u0259 kodu \xB7 v2.7.0", "A\xE7\u0131k kaynak \xB7 v2.7.0", "\u041E\u0442\u043A\u0440\u044B\u0442\u044B\u0439 \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u043A\u043E\u0434 \xB7 v2.7.0"]],
+    ["Source code and licenses", ["M\u0259nb\u0259 kodu v\u0259 lisenziyalar", "Kaynak kodu ve lisanslar", "\u0418\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u043A\u043E\u0434 \u0438 \u043B\u0438\u0446\u0435\u043D\u0437\u0438\u0438"]],
+    ["Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.", ["Gedi\u015F etm\u0259k \xFC\xE7\xFCn fiqura, sonra xanaya klikl\u0259yin v\u0259 ya fiquru s\xFCr\xFC\u015Fd\xFCr\xFCn. Qalaqurma \xFC\xE7\xFCn \u015Fah\u0131 iki xana h\u0259r\u0259k\u0259t etdirin. Ox \xE7\u0259km\u0259k \xFC\xE7\xFCn si\xE7an\u0131n sa\u011F d\xFCym\u0259sini bas\u0131l\u0131 saxlay\u0131b s\xFCr\xFC\u015Fd\xFCr\xFCn. Xanan\u0131 i\u015Far\u0259l\u0259m\u0259k \xFC\xE7\xFCn \xFCz\u0259rin\u0259 sa\u011F d\xFCym\u0259 il\u0259 klikl\u0259yin.", "Hamle yapmak i\xE7in ta\u015Fa ve ard\u0131ndan kareye t\u0131klay\u0131n veya ta\u015F\u0131 s\xFCr\xFCkleyin. Rok yapmak i\xE7in \u015Fah\u0131 iki kare hareket ettirin. Ok \xE7izmek i\xE7in sa\u011F tu\u015Fla s\xFCr\xFCkleyin, kareyi i\u015Faretlemek i\xE7in sa\u011F t\u0131klay\u0131n.", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u0444\u0438\u0433\u0443\u0440\u0443, \u0437\u0430\u0442\u0435\u043C \u043D\u0430 \u043F\u043E\u043B\u0435 \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0442\u0430\u0449\u0438\u0442\u0435 \u0435\u0451. \u0414\u043B\u044F \u0440\u043E\u043A\u0438\u0440\u043E\u0432\u043A\u0438 \u043F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u0435 \u043A\u043E\u0440\u043E\u043B\u044F \u043D\u0430 \u0434\u0432\u0430 \u043F\u043E\u043B\u044F. \u0427\u0442\u043E\u0431\u044B \u043D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u0442\u044C \u0441\u0442\u0440\u0435\u043B\u043A\u0443, \u043F\u0440\u043E\u0442\u044F\u043D\u0438\u0442\u0435 \u043C\u044B\u0448\u044C \u0441 \u0437\u0430\u0436\u0430\u0442\u043E\u0439 \u043F\u0440\u0430\u0432\u043E\u0439 \u043A\u043D\u043E\u043F\u043A\u043E\u0439. \u041F\u0440\u0430\u0432\u044B\u0439 \u0449\u0435\u043B\u0447\u043E\u043A \u043E\u0442\u043C\u0435\u0447\u0430\u0435\u0442 \u043F\u043E\u043B\u0435."]],
+    ["F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.", ["F11 tam ekran rejimini d\u0259yi\u015Fir. P komp\xFCterl\u0259 oyuna fasil\u0259 verir. R\u0259qibin n\xF6vb\u0259sind\u0259 gedi\u015Fi \u0259vv\u0259lc\u0259d\u0259n se\xE7\u0259, Esc il\u0259 l\u0259\u011Fv ed\u0259 bil\u0259rsiniz. B diqq\u0259t rejimini d\u0259yi\u015Fir, F taxtan\u0131 \xE7evirir, U gedi\u015Fi geri al\u0131r, H ipucu verir. \u2190 v\u0259 \u2192 il\u0259 gedi\u015Fl\u0259r\u0259 bax\u0131n, End il\u0259 oyuna qay\u0131d\u0131n. Saat a\u011Flar\u0131n ilk gedi\u015Find\u0259n sonra i\u015F\u0259 d\xFC\u015F\xFCr v\u0259 bax\u0131\u015F zaman\u0131 dayanm\u0131r.", "F11 tam ekran\u0131 a\xE7\u0131p kapat\u0131r. P bilgisayara kar\u015F\u0131 oyunu duraklat\u0131r. Rakibinizin s\u0131ras\u0131nda \xF6n hamle yapabilir, Esc ile iptal edebilirsiniz. B odak modunu de\u011Fi\u015Ftirir, F tahtay\u0131 \xE7evirir, U hamleyi geri al\u0131r, H ipucu verir. \u2190 ve \u2192 ile hamleleri inceleyin, End ile oyuna d\xF6n\xFCn. Saat beyaz\u0131n ilk hamlesinden sonra ba\u015Flar ve inceleme s\u0131ras\u0131nda durmaz.", "F11 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u043F\u043E\u043B\u043D\u043E\u044D\u043A\u0440\u0430\u043D\u043D\u044B\u0439 \u0440\u0435\u0436\u0438\u043C. P \u0441\u0442\u0430\u0432\u0438\u0442 \u0438\u0433\u0440\u0443 \u0441 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u043E\u043C \u043D\u0430 \u043F\u0430\u0443\u0437\u0443. \u041D\u0430 \u0445\u043E\u0434\u0443 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u043C\u043E\u0436\u043D\u043E \u0441\u0434\u0435\u043B\u0430\u0442\u044C \u043F\u0440\u0435\u0434\u0445\u043E\u0434, \u0430 \u043A\u043B\u0430\u0432\u0438\u0448\u0435\u0439 Esc \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0435\u0433\u043E. B \u0432\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u0440\u0435\u0436\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0430, F \u0440\u0430\u0437\u0432\u043E\u0440\u0430\u0447\u0438\u0432\u0430\u0435\u0442 \u0434\u043E\u0441\u043A\u0443, U \u043E\u0442\u043C\u0435\u043D\u044F\u0435\u0442 \u0445\u043E\u0434, H \u0434\u0430\u0451\u0442 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0443. \u0414\u043B\u044F \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u2190 \u0438 \u2192, \u0434\u043B\u044F \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430 \u043A \u0438\u0433\u0440\u0435 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 End. \u0427\u0430\u0441\u044B \u0438\u0434\u0443\u0442 \u0441 \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u0445\u043E\u0434\u0430 \u0431\u0435\u043B\u044B\u0445 \u0438 \u043D\u0435 \u043E\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0440\u0438 \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435."]],
+    ["Evaluate shows the position from White\u2019s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import PGNs from My games.", ["\u201CQiym\u0259tl\u0259ndir\u201D m\xF6vqeyi a\u011Flar\u0131n bax\u0131\u015F\u0131ndan g\xF6st\u0259rir. Oyundan sonra \u201CPartiyan\u0131 t\u0259hlil et\u201D d\xFCym\u0259sini se\xE7in. Eyni kateqoriyadak\u0131 gedi\u015Fl\u0259r\u0259 n\xF6vb\u0259 il\u0259 baxmaq \xFC\xE7\xFCn say\u0131n \xFCz\u0259rin\u0259 klikl\u0259yin. \u018Fn yax\u015F\u0131 gedi\u015Fi taxtada g\xF6rm\u0259k \xFC\xE7\xFCn onu se\xE7in. D\u0259qiqlik q\u0259l\u0259b\u0259 \u015Fans\u0131n\u0131z\u0131 n\u0259 d\u0259r\u0259c\u0259d\u0259 qorudu\u011Funuzu t\u0259xmini g\xF6st\u0259rir. PGN fayllar\u0131n\u0131 \u201CPartiyalar\u0131m\u201D b\xF6lm\u0259sind\u0259n idxal edin.", "De\u011Ferlendir, konumu beyaz a\xE7\u0131s\u0131ndan g\xF6sterir. Oyun bitince Oyunu analiz et se\xE7ene\u011Fini kullan\u0131n. Ayn\u0131 t\xFCrdeki hamleleri s\u0131rayla g\xF6rmek i\xE7in say\u0131ya, en iyi hamleyi tahtada g\xF6rmek i\xE7in \xF6neriye t\u0131klay\u0131n. Do\u011Fruluk, kazanma \u015Fans\u0131n\u0131z\u0131 ne kadar korudu\u011Funuzu tahmin eder. PGN dosyalar\u0131n\u0131 Oyunlar\u0131m b\xF6l\xFCm\xFCnden i\xE7e aktar\u0131n.", "\xAB\u041E\u0446\u0435\u043D\u0438\u0442\u044C\xBB \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u043F\u043E\u0437\u0438\u0446\u0438\u044E \u0441 \u0442\u043E\u0447\u043A\u0438 \u0437\u0440\u0435\u043D\u0438\u044F \u0431\u0435\u043B\u044B\u0445. \u041F\u043E\u0441\u043B\u0435 \u0438\u0433\u0440\u044B \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \xAB\u0410\u043D\u0430\u043B\u0438\u0437 \u043F\u0430\u0440\u0442\u0438\u0438\xBB. \u041D\u0430\u0436\u0438\u043C\u0430\u0439\u0442\u0435 \u043D\u0430 \u0447\u0438\u0441\u043B\u043E, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0445\u043E\u0434\u044B \u044D\u0442\u043E\u0439 \u043A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0438 \u043F\u043E \u043E\u0447\u0435\u0440\u0435\u0434\u0438. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0435\u0433\u043E \u043D\u0430 \u0434\u043E\u0441\u043A\u0435. \u0422\u043E\u0447\u043D\u043E\u0441\u0442\u044C \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442, \u043D\u0430\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0445\u043E\u0440\u043E\u0448\u043E \u0432\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u043B\u0438 \u0448\u0430\u043D\u0441\u044B \u043D\u0430 \u043F\u043E\u0431\u0435\u0434\u0443. \u0418\u043C\u043F\u043E\u0440\u0442 PGN \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u041C\u043E\u0438 \u043F\u0430\u0440\u0442\u0438\u0438\xBB."]],
+    ["Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.", ["\u201CYeni partiya\u201D b\xF6lm\u0259sind\u0259 \u201CN\xF6vb\u0259 il\u0259\u201D v\u0259 ya LAN se\xE7in. \u015E\u0259b\u0259k\u0259 oyunlar\u0131nda ipucu almaq v\u0259 gedi\u015Fi geri qaytarmaq olmur. Yaln\u0131z etibarl\u0131 \u015F\u0259b\u0259k\u0259l\u0259rd\u0259n istifad\u0259 edin. LAN trafiki \u015Fifr\u0259l\u0259nmir.", "Yeni oyun b\xF6l\xFCm\xFCnde S\u0131rayla oyna veya LAN se\xE7ene\u011Fini kullan\u0131n. A\u011F oyunlar\u0131nda ipucu ve geri alma kapal\u0131d\u0131r. Yaln\u0131zca g\xFCvenilir a\u011Flar\u0131 kullan\u0131n. LAN trafi\u011Fi \u015Fifrelenmez.", "\u0412 \u043C\u0435\u043D\u044E \xAB\u041D\u043E\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F\xBB \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \xAB\u041D\u0430 \u043E\u0434\u043D\u043E\u043C \u044D\u043A\u0440\u0430\u043D\u0435\xBB \u0438\u043B\u0438 LAN. \u0412 \u0438\u0433\u0440\u0435 \u043F\u043E \u0441\u0435\u0442\u0438 \u043D\u0435\u0442 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043E\u043A \u0438 \u043E\u0442\u043C\u0435\u043D\u044B \u0445\u043E\u0434\u043E\u0432. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043E\u0432\u0435\u0440\u0435\u043D\u043D\u044B\u0435 \u0441\u0435\u0442\u0438. \u0422\u0440\u0430\u0444\u0438\u043A LAN \u043D\u0435 \u0448\u0438\u0444\u0440\u0443\u0435\u0442\u0441\u044F."]],
+    ["Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.", ["Chessground, Lila material hesablamas\u0131, orijinal oyma fiqurlar, Colin M. L. Burnettin klassik fiqurlar\u0131, Lichess s\u0259sl\u0259ri v\u0259 deb\xFCt m\u0259lumatlar\u0131, uy\u011Funla\u015Fd\u0131r\u0131lm\u0131\u015F Lila-WS tarix\xE7\u0259si, chess.js v\u0259 Stockfish.js 19, 18, 17.1 Lite. Layih\u0259 Lichess-d\u0259n m\xFCst\u0259qildir.", "Chessground, Lila materyal hesab\u0131, \xF6zg\xFCn oyma ta\u015Flar, Colin M. L. Burnett\u2019\u0131n klasik ta\u015Flar\u0131, Lichess sesleri ve a\xE7\u0131l\u0131\u015F verileri, uyarlanm\u0131\u015F Lila-WS ge\xE7mi\u015Fi, chess.js ve Stockfish.js 19, 18, 17.1 Lite. Lichess\u2019ten ba\u011F\u0131ms\u0131zd\u0131r.", "Chessground, \u043E\u0446\u0435\u043D\u043A\u0430 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u0430 Lila, \u043E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0435\u0437\u043D\u044B\u0435 \u0444\u0438\u0433\u0443\u0440\u044B, \u043A\u043B\u0430\u0441\u0441\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0444\u0438\u0433\u0443\u0440\u044B \u041A\u043E\u043B\u0438\u043D\u0430 \u041C. \u041B. \u0411\u0435\u0440\u043D\u0435\u0442\u0442\u0430, \u0437\u0432\u0443\u043A\u0438 \u0438 \u0434\u0435\u0431\u044E\u0442\u044B Lichess, \u0430\u0434\u0430\u043F\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F \u0438\u0441\u0442\u043E\u0440\u0438\u044F Lila-WS, chess.js \u0438 Stockfish.js 19, 18, 17.1 Lite. \u041F\u0440\u043E\u0435\u043A\u0442 \u043D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C \u043E\u0442 Lichess."]]
+  ]);
+  var current = "en";
+  var reasons = {
+    ThreefoldRepetition: "Threefold repetition",
+    FivefoldRepetition: "Fivefold repetition",
+    FiftyMoveRule: "Fifty-move rule",
+    SeventyFiveMoveRule: "Seventy-five-move rule"
+  };
+  function tr(text, locale = current) {
+    if (Object.hasOwn(reasons, text)) text = reasons[text];
+    const index = locales.indexOf(locale);
+    if (index <= 0 || !text) return text;
+    const parts = /^(\d+) min(?: \+ (\d+) sec)?$/.exec(text);
+    if (parts) {
+      const unit = ["", "d\u0259q.", "dk.", "\u043C\u0438\u043D."][index];
+      return parts[1] + " " + unit + (parts[2] ? " + " + parts[2] + ["", " san.", " sn.", " \u0441"][index] : "");
+    }
+    return messages.get(text)?.[index - 1] ?? text;
+  }
+  function moveCount(n, locale = current) {
+    const ru = { one: "\u0445\u043E\u0434", few: "\u0445\u043E\u0434\u0430", many: "\u0445\u043E\u0434\u043E\u0432" };
+    const unit = { az: "gedi\u015F", tr: "hamle", en: n === 1 ? "move" : "moves" };
+    return n + " " + (locale === "ru" ? ru[new Intl.PluralRules("ru").select(n)] : unit[locale]);
+  }
+  var original = /* @__PURE__ */ new WeakMap();
+  function localize(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node2; node2 = walker.nextNode(); ) {
+      const key = original.get(node2) ?? node2.data.trim();
+      if (!messages.has(key) && !/^\d+ min/.test(key)) continue;
+      original.set(node2, key);
+      const parent = node2.parentElement;
+      if (parent.tagName === "OPTION" && !parent.hasAttribute("value")) parent.value = key;
+      node2.data = tr(key);
+    }
+    for (const el of root.querySelectorAll("[title], [aria-label]")) {
+      for (const attr of ["title", "aria-label"]) {
+        const node2 = el.getAttributeNode(attr);
+        if (!node2) continue;
+        const key = original.get(node2) ?? node2.value;
+        if (!messages.has(key)) continue;
+        original.set(node2, key);
+        node2.value = tr(key);
+      }
+    }
+  }
+  function setLocale(locale) {
+    current = locales.includes(locale) ? locale : "en";
+    document.documentElement.lang = current;
+    window.walnut64Translate = tr;
+    localize(document.body);
+    document.dispatchEvent(new CustomEvent("walnut64:language"));
+  }
+
   // node_modules/chess.js/dist/esm/chess.js
   function rootNode(comment) {
     return comment !== null ? { comment, variations: [] } : { variations: [] };
@@ -3505,7 +3815,15 @@
       stamps: moves.map(() => [0, 0])
     };
   }
-  function evaluator() {
+  var categories = ["Best", "Good", "Inaccuracy", "Mistake", "Blunder"];
+  function summarize(grades2) {
+    const buckets = new Map(categories.map((label) => [label, [[], []]]));
+    grades2.forEach((g, ply) => {
+      if (g && ply) buckets.get(g.label)[(ply - 1) % 2].push(ply);
+    });
+    return buckets;
+  }
+  function evaluator(getVersion = () => defaultVersion) {
     let worker2, serial = 0, alarm;
     function cancel4() {
       serial++;
@@ -3543,7 +3861,7 @@
         worker2.postMessage("go depth 12 movetime 180");
       }
       try {
-        worker2 = new Worker("stockfish-17.1-lite-single-03e3232.js");
+        worker2 = new Worker(workerPath(getVersion()));
         worker2.onerror = error;
         worker2.onmessage = ({ data }) => {
           if (serial !== id || typeof data !== "string") return;
@@ -3709,6 +4027,8 @@
   function sanitizePreferences(value, defaults2) {
     const prefs2 = { ...defaults2 };
     if (!object(value)) return prefs2;
+    if (versions.includes(value.engine)) prefs2.engine = value.engine;
+    if (locales.includes(value.locale)) prefs2.locale = value.locale;
     for (const key of booleanPreferences)
       if (typeof value[key] === "boolean") prefs2[key] = value[key];
     if (Number.isInteger(value.level) && value.level >= 1 && value.level <= 10)
@@ -3749,6 +4069,7 @@
       return null;
     return {
       ...value.paused === true && value.mode === "cpu" ? { paused: true } : {},
+      ...versions.includes(value.engine) ? { engine: value.engine } : {},
       mode: value.mode,
       side: value.side,
       pace: value.pace,
@@ -3895,14 +4216,14 @@
     piece
   });
   var closer = (piece, pieces) => pieces.sort((p1, p2) => distanceSq(piece.pos, p1.pos) - distanceSq(piece.pos, p2.pos))[0];
-  function computePlan(prevPieces, current) {
+  function computePlan(prevPieces, current2) {
     const anims = /* @__PURE__ */ new Map(), animedOrigs = [], fadings = /* @__PURE__ */ new Map(), missings = [], news = [], prePieces = /* @__PURE__ */ new Map();
     let curP, preP, vector;
     for (const [k, p] of prevPieces) {
       prePieces.set(k, makePiece(k, p));
     }
     for (const key of allKeys) {
-      curP = current.pieces.get(key);
+      curP = current2.pieces.get(key);
       preP = prePieces.get(key);
       if (curP) {
         if (preP) {
@@ -5384,11 +5705,11 @@
       }
     }
   }
-  function shapeHash({ orig, dest, brush, piece, modifiers, customSvg, label, below }, shorten, current, bounds, pendingErase, angleCountOfDest) {
+  function shapeHash({ orig, dest, brush, piece, modifiers, customSvg, label, below }, shorten, current2, bounds, pendingErase, angleCountOfDest) {
     return [
       bounds.width,
       bounds.height,
-      current,
+      current2,
       pendingErase && "pendingErase",
       angleCountOfDest,
       orig,
@@ -5411,15 +5732,15 @@
     }
     return h.toString();
   }
-  function renderShape2(state2, { shape, current, pendingErase, hash: hash2 }, brushes2, dests, bounds) {
+  function renderShape2(state2, { shape, current: current2, pendingErase, hash: hash2 }, brushes2, dests, bounds) {
     const from = pos2user(orient(key2pos(shape.orig), state2.orientation), bounds), to = shape.dest ? pos2user(orient(key2pos(shape.dest), state2.orientation), bounds) : from, brush = shape.brush && makeCustomBrush(brushes2[shape.brush], shape.modifiers), slots = dests.get(shape.dest), svgs = [];
     if (brush) {
       const el = setAttributes(createElement("g"), { cgHash: hash2 });
       svgs.push({ el });
       if (from[0] !== to[0] || from[1] !== to[1])
-        el.appendChild(renderArrow(shape, brush, from, to, current, isShort(shape.dest, dests), pendingErase));
+        el.appendChild(renderArrow(shape, brush, from, to, current2, isShort(shape.dest, dests), pendingErase));
       else
-        el.appendChild(renderCircle(brushes2[shape.brush], from, current, bounds, pendingErase, shape.modifiers?.hilite));
+        el.appendChild(renderCircle(brushes2[shape.brush], from, current2, bounds, pendingErase, shape.modifiers?.hilite));
     }
     if (shape.label) {
       const label = shape.label;
@@ -5436,14 +5757,14 @@
     }
     return svgs;
   }
-  function renderCircle(brush, at, current, bounds, pendingErase, hiliteColor) {
+  function renderCircle(brush, at, current2, bounds, pendingErase, hiliteColor) {
     const widths = circleWidth(), radius = (bounds.width + bounds.height) / (4 * Math.max(bounds.width, bounds.height));
     function renderOneCircle(isHilite) {
       return setAttributes(createElement("circle"), {
         stroke: isHilite ? hiliteColor : brush.color,
-        "stroke-width": widths[current ? 0 : 1] * (isHilite ? 2 : 1),
+        "stroke-width": widths[current2 ? 0 : 1] * (isHilite ? 2 : 1),
         fill: "none",
-        opacity: hiliteColor && !pendingErase ? 1 : opacity(brush, current, pendingErase),
+        opacity: hiliteColor && !pendingErase ? 1 : opacity(brush, current2, pendingErase),
         cx: at[0],
         cy: at[1],
         r: radius - widths[1] / 2
@@ -5458,16 +5779,16 @@
     g.appendChild(renderOneCircle(false));
     return g;
   }
-  function renderArrow(s, brush, from, to, current, shorten, pendingErase) {
+  function renderArrow(s, brush, from, to, current2, shorten, pendingErase) {
     function renderLine(isHilite) {
-      const m = arrowMargin(shorten && !current), dx = to[0] - from[0], dy = to[1] - from[1], angle = Math.atan2(dy, dx), xo = Math.cos(angle) * m, yo = Math.sin(angle) * m;
+      const m = arrowMargin(shorten && !current2), dx = to[0] - from[0], dy = to[1] - from[1], angle = Math.atan2(dy, dx), xo = Math.cos(angle) * m, yo = Math.sin(angle) * m;
       const hilite = hiliteOf(s);
       return setAttributes(createElement("line"), {
         stroke: isHilite ? hilite.color : brush.color,
-        "stroke-width": lineWidth(brush, current) * (isHilite ? 1.14 : 1),
+        "stroke-width": lineWidth(brush, current2) * (isHilite ? 1.14 : 1),
         "stroke-linecap": "round",
         "marker-end": `url(#arrowhead-${isHilite ? hilite.key : brush.key})`,
-        opacity: s.modifiers?.hilite && !pendingErase ? 1 : opacity(brush, current, pendingErase),
+        opacity: s.modifiers?.hilite && !pendingErase ? 1 : opacity(brush, current2, pendingErase),
         x1: from[0],
         y1: from[1],
         x2: to[0] - xo,
@@ -5546,12 +5867,12 @@
     key: [base.key, modifiers.lineWidth].filter(Boolean).join("")
   };
   var circleWidth = () => [3 / 64, 4 / 64];
-  var lineWidth = (brush, current) => (brush.lineWidth || 10) * (current ? 0.85 : 1) / 64;
+  var lineWidth = (brush, current2) => (brush.lineWidth || 10) * (current2 ? 0.85 : 1) / 64;
   function hiliteOf(shape) {
     const hilite = shape.modifiers?.hilite;
     return { key: hilite && `hilite-${hilite.replace("#", "")}`, color: hilite };
   }
-  var opacity = (brush, current, pendingErase) => (brush.opacity || 1) * (pendingErase ? 0.6 : current ? 0.9 : 1);
+  var opacity = (brush, current2, pendingErase) => (brush.opacity || 1) * (pendingErase ? 0.6 : current2 ? 0.9 : 1);
   var arrowMargin = (shorten) => (shorten ? 20 : 10) / 64;
   function pos2user(pos, bounds) {
     const xScale = Math.min(1, bounds.width / bounds.height);
@@ -5746,6 +6067,14 @@
   }
 
   // engine.js
+  var version = defaultVersion;
+  function selectEngine(next) {
+    if (version === next) return;
+    workerPath(next);
+    cancel3();
+    stopWorker();
+    version = next;
+  }
   var worker;
   var state = "stopped";
   var active;
@@ -5808,7 +6137,7 @@
   function startWorker() {
     if (worker) return;
     try {
-      const w = worker = new Worker("stockfish-17.1-lite-single-03e3232.js");
+      const w = worker = new Worker(workerPath(version));
       state = "starting";
       w.onerror = () => failWorker(w);
       w.onmessage = ({ data }) => {
@@ -5875,8 +6204,7 @@
     };
     const randomChance = [0, 0.88, 0.58, 0.34, 0.16, 0.055, 0, 0, 0, 0, 0][normalizedLevel];
     if (!job.legal.length) return deliver(job, void 0, true);
-    if (Math.random() < randomChance)
-      return deliver(job, sample(job), false);
+    if (Math.random() < randomChance) return deliver(job, sample(job), false);
     job.skill = [0, 0, 0, 0, 1, 3, 6, 9, 13, 17, 20][normalizedLevel];
     job.depth = [0, 1, 1, 2, 3, 4, 6, 8, 11, 15, 24][normalizedLevel];
     job.ms = Math.max(
@@ -5886,9 +6214,12 @@
         [0, 80, 90, 100, 125, 170, 220, 330, 450, 680, 1200][normalizedLevel]
       )
     );
-    job.alarm = setTimeout(() => {
-      if (pending === job) failWorker(worker);
-    }, Math.max(6e3, job.ms + 4e3));
+    job.alarm = setTimeout(
+      () => {
+        if (pending === job) failWorker(worker);
+      },
+      Math.max(6e3, job.ms + 4e3)
+    );
     startWorker();
     if (state === "ready") begin(job);
     else queued = job;
@@ -6211,6 +6542,16 @@
     ["path", { d: "M4 14h6v6" }]
   ];
 
+  // node_modules/lucide/dist/esm/icons/moon.mjs
+  var Moon = [
+    [
+      "path",
+      {
+        d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+      }
+    ]
+  ];
+
   // node_modules/lucide/dist/esm/icons/pause.mjs
   var Pause = [
     ["rect", { x: "14", y: "3", width: "5", height: "18", rx: "1" }],
@@ -6256,6 +6597,19 @@
       }
     ],
     ["circle", { cx: "12", cy: "12", r: "3" }]
+  ];
+
+  // node_modules/lucide/dist/esm/icons/sun.mjs
+  var Sun = [
+    ["circle", { cx: "12", cy: "12", r: "4" }],
+    ["path", { d: "M12 2v2" }],
+    ["path", { d: "M12 20v2" }],
+    ["path", { d: "m4.93 4.93 1.41 1.41" }],
+    ["path", { d: "m17.66 17.66 1.41 1.41" }],
+    ["path", { d: "M2 12h2" }],
+    ["path", { d: "M20 12h2" }],
+    ["path", { d: "m6.34 17.66-1.41 1.41" }],
+    ["path", { d: "m19.07 4.93-1.41 1.41" }]
   ];
 
   // node_modules/lucide/dist/esm/icons/undo-2.mjs
@@ -6361,6 +6715,8 @@
 
   // game.js
   var icons = {
+    Sun,
+    Moon,
     Pause,
     Play,
     History: RotateCcwClock,
@@ -6462,7 +6818,7 @@
   function swatches() {
     for (const key of finishes) {
       const btn = document.createElement("button");
-      btn.title = key;
+      btn.title = tr(key);
       btn.dataset.wood = key;
       const [light, dark, , frame2] = themes2[key];
       btn.style.setProperty("--sw1", light);
@@ -6475,7 +6831,7 @@
   }
   function focusBoard() {
     const on = document.body.classList.toggle("focus");
-    $("focus").title = on ? "Exit focus mode (B)" : "Focus mode (B)";
+    $("focus").title = tr(on ? "Exit focus mode (B)" : "Focus mode (B)");
     $("focus").innerHTML = icon(on ? "Minimize2" : "Maximize2");
     $("focus").setAttribute("aria-pressed", String(on));
     window.scrollTo(0, 0);
@@ -6511,13 +6867,15 @@
   var offer = 0;
   var again = 0;
   var round = 0;
-  var analyzer = evaluator();
-  var drawEngine = evaluator();
+  var analyzer = evaluator(() => prefs.engine);
+  var drawEngine = evaluator(() => prefs.engine);
   var studying = false;
   var analysisKey = "";
   var scores = [];
   var grades = [];
   var prefs = {
+    engine: defaultVersion,
+    locale: "en",
     level: 3,
     premove: true,
     pack: "Wood",
@@ -6605,7 +6963,7 @@
   });
   function tip(t) {
     clearTimeout(tipTimer);
-    $("toast").textContent = t;
+    $("toast").textContent = tr(t);
     $("toast").classList.add("show");
     tipTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
   }
@@ -6628,6 +6986,7 @@
       side,
       pace,
       level: prefs.level,
+      engine: prefs.engine,
       clock: [...clock],
       stamps: [...stamps],
       moves: line.map(uci),
@@ -6658,6 +7017,7 @@
   function modal(title, html, after, locked = false) {
     if (dialog.open) dialog.close();
     dialog.innerHTML = '<div class="row heading"><h2>' + title + "</h2>" + (locked ? "" : '<button class="flat" id="dismiss" title="Close">' + icon("X") + "</button>") + "</div>" + html;
+    localize(dialog);
     if (!locked) click("dismiss", () => dialog.close());
     dialog.oncancel = (e) => {
       if (locked) e.preventDefault();
@@ -6679,7 +7039,7 @@
     v.style.setProperty("--fill", 100 * (n - v.min) / (v.max - v.min) + "%");
   }
   function language(n) {
-    return strengths[n] + " \xB7 " + n + "/10";
+    return tr(strengths[n]) + " \xB7 " + n + "/10";
   }
   function style() {
     const css = document.documentElement.style, colors2 = themes2[prefs.theme];
@@ -6700,24 +7060,27 @@
     document.body.classList.toggle("classic", prefs.pieces === "Classic");
     document.body.classList.toggle("noCoords", !prefs.coords);
     fitBoard();
-    $("finishLabel").textContent = prefs.theme;
+    $("finishLabel").textContent = tr(prefs.theme);
     for (const b of $("swatches").children)
       b.setAttribute("aria-pressed", String(b.dataset.wood === prefs.theme));
-    $("badge").textContent = "Lv " + prefs.level;
+    $("badge").textContent = tr("Lv") + " " + prefs.level;
     $("audio").innerHTML = icon(prefs.sound ? "Volume2" : "VolumeX");
-    $("audio").title = prefs.sound ? "Mute sound" : "Enable sound";
+    $("audio").title = tr(prefs.sound ? "Mute sound" : "Enable sound");
+    $("focus").title = tr(
+      document.body.classList.contains("focus") ? "Exit focus mode (B)" : "Focus mode (B)"
+    );
     $("archive").hidden = !desk;
     drawIcons();
   }
   function updateLevel() {
-    $("badge").textContent = "Lv " + prefs.level;
+    $("badge").textContent = tr("Lv") + " " + prefs.level;
     range("level", prefs.level);
     $("value").textContent = language(prefs.level);
-    document.querySelectorAll(".botLevel").forEach((el) => el.textContent = "Level " + prefs.level);
+    document.querySelectorAll(".botLevel").forEach((el) => el.textContent = tr("Level") + " " + prefs.level);
   }
   function showPlayer(id, c, fen) {
     const bot2 = mode === "cpu" && c !== side;
-    const who = bot2 ? "Stockfish" : mode === "local" || mode === "review" ? name(c) : c === side ? "You" : "Opponent";
+    const who = bot2 ? "Stockfish " + prefs.engine : mode === "local" || mode === "review" ? name(c) : c === side ? "You" : "Opponent";
     const diff2 = getMaterialDiff(fen), delta = getScore(diff2) * (c === "w" ? 1 : -1);
     const captures = document.createElement("div");
     captures.className = "captures";
@@ -6731,8 +7094,8 @@
       for (let count = line.slice(0, cursor).filter((m) => m.color === c && m.captured === p.toLowerCase()).length; count > 0; count--) {
         const piece = document.createElement("img");
         piece.src = pieceDir() + "/" + other(c) + p + ".svg";
-        piece.alt = r;
-        piece.title = "Captured " + r;
+        piece.alt = tr(r[0].toUpperCase() + r.slice(1));
+        piece.title = tr("Captured") + " \xB7 " + piece.alt;
         captures.append(piece);
       }
     if (delta > 0) {
@@ -6752,7 +7115,7 @@
     avatar.append(king2);
     const playerName = document.createElement("div");
     playerName.className = "playerName";
-    playerName.textContent = who;
+    playerName.textContent = tr(who);
     if (bot2) {
       const level = document.createElement("span");
       level.className = "tag botLevel";
@@ -6834,7 +7197,9 @@
     }
     $("opening").textContent = opening;
     $("opening").title = opening;
-    list.innerHTML = str || '<div class="empty">' + icon("ChessKnight") + (mode === "lan" && !ready2 ? "Waiting for players" : "Make your first move") + "</div>";
+    list.innerHTML = str || '<div class="empty">' + icon("ChessKnight") + tr(
+      mode === "lan" && !ready2 ? "Waiting for players" : "Make your first move"
+    ) + "</div>";
     $("first").disabled = $("prev").disabled = cursor === 0;
     $("last").disabled = $("next").disabled = atEnd();
     $("export").disabled = !line.length;
@@ -6859,6 +7224,7 @@
     if (!live || !prefs.premove) cg.cancelPremove();
     document.body.classList.toggle("mate", pos.isCheckmate());
     document.body.classList.toggle("paused", paused);
+    $("surface").dataset.paused = tr("Paused \xB7 Press P to resume");
     const dests = /* @__PURE__ */ new Map();
     if (playable)
       for (const x of pos.moves({ verbose: true })) {
@@ -6886,23 +7252,26 @@
     paintLastMove(m);
     showPlayer("top", other(face), fen);
     showPlayer("bottom", face, fen);
-    $("lastText").textContent = m ? "Last move  " + Math.ceil(cursor / 2) + (m.color === "b" ? "..." : ". ") + m.san : "Starting position";
+    $("lastText").textContent = m ? tr("Last move") + "  " + Math.ceil(cursor / 2) + (m.color === "b" ? "..." : ". ") + m.san : tr("Starting position");
     const advantage = getScore(getMaterialDiff(fen));
-    $("score").textContent = advantage ? (advantage > 0 ? "White" : "Black") + " +" + Math.abs(advantage) : "Even";
+    $("score").textContent = advantage ? tr(advantage > 0 ? "White" : "Black") + " +" + Math.abs(advantage) : tr("Even");
     $("badge").hidden = mode !== "cpu";
-    $("preset").textContent = presets[pace] || pace;
+    $("preset").textContent = tr(presets[pace] || pace);
     $("statusBar").classList.toggle("waiting", !human() || !!result || !atEnd());
-    $("matchTitle").innerHTML = labels[mode] + (desk ? icon("ChevronDown") : "");
-    $("status").textContent = paused ? "Paused" : !atEnd() ? "Review \xB7 " + cursor + " / " + line.length : result ? result.split(" \xB7 ")[0] : mode === "lan" && !ready2 ? network : (mode === "local" ? name(turn()) + " to move" : human() ? "Your move" : mode === "cpu" ? "Thinking\u2026" : "Opponent\u2019s turn") + (game.inCheck() ? " \xB7 Check" : "");
+    $("matchTitle").innerHTML = tr(labels[mode]) + (desk ? icon("ChevronDown") : "");
+    $("status").textContent = paused ? tr("Paused") : !atEnd() ? tr("Review") + " \xB7 " + cursor + " / " + line.length : result ? tr(result.split(" \xB7 ")[0]) : mode === "lan" && !ready2 ? tr(network) : tr(
+      mode === "local" ? name(turn()) + " to move" : human() ? "Your move" : mode === "cpu" ? "Thinking\u2026" : "Opponent\u2019s turn"
+    ) + (game.inCheck() ? " \xB7 " + tr("Check") : "");
     $("mode").disabled = !desk;
     $("difficulty").hidden = mode !== "cpu";
     $("info").replaceChildren();
-    if (mode === "review") $("info").textContent = result;
+    if (mode === "review")
+      $("info").textContent = result.split(" \xB7 ").map((s) => tr(s)).join(" \xB7 ");
     if (mode === "lan") {
-      $("info").textContent = room && !ready2 ? "Send the invitation to a friend on the same Wi-Fi." : "You play " + name(side) + " \xB7 " + (presets[pace] || pace);
+      $("info").textContent = room && !ready2 ? tr("Send the invitation to a friend on the same Wi-Fi.") : tr("You play " + name(side)) + " \xB7 " + tr(presets[pace] || pace);
       if (room) {
         const b = document.createElement("button");
-        b.innerHTML = icon("Copy") + "Invite link";
+        b.innerHTML = icon("Copy") + tr("Invite link");
         b.onclick = invite;
         $("info").append(b);
       }
@@ -6955,7 +7324,7 @@
     const [a, b] = reason.split(" \xB7 ");
     modal(
       a,
-      "<p>" + b + " \xB7 " + Math.ceil(line.length / 2) + (line.length <= 2 ? " move" : " moves") + '</p><div class="actions"><button id="look">Review board</button>' + (line.length ? '<button id="analyzeGame">Analyze</button>' : "") + '<button class="primary" id="again">Rematch</button></div>',
+      "<p>" + tr(b) + " \xB7 " + moveCount(Math.ceil(line.length / 2)) + '</p><div class="actions"><button id="look">Review board</button>' + (line.length ? '<button class="primary" id="analyzeGame">Analyze game</button>' : "") + '<button id="again">Rematch</button></div>',
       () => {
         click("look", () => dialog.close());
         if (line.length)
@@ -7077,7 +7446,7 @@
           { orig: u.slice(0, 2), dest: u.slice(2, 4), brush: "green" }
         ]);
         tip(
-          "Try " + u.slice(0, 2) + " \u2192 " + u.slice(2, 4) + (u[4] ? " = " + u[4].toUpperCase() : "")
+          tr("Try") + " " + u.slice(0, 2) + " \u2192 " + u.slice(2, 4) + (u[4] ? " = " + u[4].toUpperCase() : "")
         );
       },
       320
@@ -7098,7 +7467,7 @@
     sound("Move");
     save();
   }
-  function reset(k, s, t = "0", record = null, nextLevel = prefs.level) {
+  function reset(k, s, t = "0", record = null, nextLevel = prefs.level, nextEngine = prefs.engine) {
     const wantsRecord = !!record;
     clearAnalysis();
     cg.cancelPremove();
@@ -7167,12 +7536,31 @@
       result = outcome();
       storeRecord();
     }
+    if (mode === "cpu")
+      prefs.engine = record ? record.engine || "17.1" : nextEngine;
+    selectEngine(prefs.engine);
     cursor = line.length;
     if (dialog.open) dialog.close();
     render4();
     save();
     bot();
     return !wantsRecord || !!record;
+  }
+  function enginePicker() {
+    return '<label for="engineVersion">Chess engine</label><select id="engineVersion">' + versions.map(
+      (v) => '<option value="' + v + '"' + (v === prefs.engine ? " selected" : "") + ">Stockfish " + v + "</option>"
+    ).join("") + "</select>";
+  }
+  function switchEngine(version2) {
+    if (version2 === prefs.engine || !versions.includes(version2)) return;
+    const resumeStudy = studying;
+    clearAnalysis();
+    prefs.engine = version2;
+    selectEngine(version2);
+    render4();
+    if (resumeStudy) study(true);
+    save();
+    bot();
   }
   function setup() {
     if (!desk) return;
@@ -7185,7 +7573,7 @@
         ["lan", "Wifi", "LAN"]
       ].map(
         ([k, i, text]) => '<button data-v="' + k + '">' + icon(i) + text + "</button>"
-      ).join("") + '</div><div id="cpuSetup"><div class="row"><label for="strength">Difficulty</label><output id="strengthLabel"></output></div><input id="strength" type="range" min="1" max="10"></div><div id="chooseSide"><label>Play as</label><div class="pick" id="sides"><button data-v="w">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div><div id="timeSetup"><label for="pace">Time control</label><select id="pace">' + Object.keys(presets).map((p) => '<option value="' + p + '">' + presets[p] + "</option>").join("") + '<option value="custom">Custom\u2026</option></select><div id="customTime" class="row" hidden><label>Minutes<input id="minutes" type="number" min="1" max="180" required></label><label>Increment (sec)<input id="increment" type="number" min="0" max="120" required></label></div></div><div id="lanSetup"><label for="ip">Host address</label><select id="ip"></select><p id="networkTip">Use a trusted private network. Your friend opens the link in a browser. The host keeps both clocks.</p></div><p id="warning"></p><button class="primary" id="start"></button>',
+      ).join("") + '</div><div id="cpuSetup">' + enginePicker() + '<div class="row"><label for="strength">Difficulty</label><output id="strengthLabel"></output></div><input id="strength" type="range" min="1" max="10"></div><div id="chooseSide"><label>Play as</label><div class="pick" id="sides"><button data-v="w">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div><div id="timeSetup"><label for="pace">Time control</label><select id="pace">' + Object.keys(presets).map((p) => '<option value="' + p + '">' + presets[p] + "</option>").join("") + '<option value="custom">Custom\u2026</option></select><div id="customTime" class="row" hidden><label>Minutes<input id="minutes" type="number" min="1" max="180" required></label><label>Increment (sec)<input id="increment" type="number" min="0" max="120" required></label></div></div><div id="lanSetup"><label for="ip">Host address</label><select id="ip"></select><p id="networkTip">Use a trusted private network. Your friend opens the link in a browser. The host keeps both clocks.</p></div><p id="warning"></p><button class="primary" id="start"></button>',
       () => {
         function group(id, v, change) {
           for (const e of $(id).children) {
@@ -7205,9 +7593,13 @@
           $("lanSetup").hidden = type !== "lan";
           range("strength", n);
           $("strengthLabel").textContent = language(n);
-          $("start").textContent = type === "lan" ? "Create invitation" : "Start game";
+          $("start").textContent = tr(
+            type === "lan" ? "Create invitation" : "Start game"
+          );
           $("start").disabled = type === "lan" && !$("ip").value;
-          $("warning").textContent = mode === "lan" ? "Starting a new game closes the current room." : line.length && !result && mode !== "review" ? "The current position will be kept in My games." : "";
+          $("warning").textContent = tr(
+            mode === "lan" ? "Starting a new game closes the current room." : line.length && !result && mode !== "review" ? "The current position will be kept in My games." : ""
+          );
         }
         $("strength").oninput = (e) => {
           n = +e.target.value;
@@ -7228,7 +7620,9 @@
           );
           for (const ip of list) ips.add(new Option(ip, ip));
           if (!list.length)
-            $("networkTip").textContent = "Connect to a private Wi-Fi or Ethernet network first.";
+            $("networkTip").textContent = tr(
+              "Connect to a private Wi-Fi or Ethernet network first."
+            );
           refresh();
         }).catch(() => {
         });
@@ -7237,7 +7631,9 @@
           if (t === "custom") {
             t = $("minutes").value + "+" + $("increment").value;
             if (!validTime(t)) {
-              $("warning").textContent = "Choose 1\u2013180 whole minutes and 0\u2013120 seconds of increment.";
+              $("warning").textContent = tr(
+                "Choose 1\u2013180 whole minutes and 0\u2013120 seconds of increment."
+              );
               return;
             }
           }
@@ -7254,12 +7650,14 @@
               invite();
             } catch {
               if ($("start")) {
-                $("warning").textContent = "Unable to open this room. Check your network.";
+                $("warning").textContent = tr(
+                  "Unable to open this room. Check your network."
+                );
                 $("start").disabled = false;
               }
             }
           } else {
-            reset(type, color2, t, null, n);
+            reset(type, color2, t, null, n, $("engineVersion").value);
             sound("Confirmation");
           }
         });
@@ -7278,9 +7676,9 @@
           try {
             if (!document.execCommand("copy"))
               await navigator.clipboard.writeText(room);
-            $("copy").textContent = "Copied";
+            $("copy").textContent = tr("Copied");
           } catch {
-            $("copy").textContent = "Press Ctrl+C to copy";
+            $("copy").textContent = tr("Press Ctrl+C to copy");
           }
         });
       }
@@ -7390,7 +7788,7 @@
   function settings() {
     modal(
       "Settings",
-      '<label for="theme">Board theme</label><select id="theme">' + Object.keys(themes2).map((t) => "<option>" + t + "</option>").join("") + '</select><label for="pieceSet">Pieces</label><select id="pieceSet"><option>Carved</option><option>Classic</option><option>Silhouette</option><option>Pewter</option></select><label for="pack">Sound pack</label><select id="pack"><option>Wood</option><option>Felt</option><option>Original</option></select><div class="row"><label for="volume">Sound volume</label><output id="vol"></output></div><input type="range" id="volume" min="0" max="100"><details><summary>Individual volumes</summary>' + Object.entries(channels).map(
+      '<label for="locale">Language</label><select id="locale"><option value="en">English</option><option value="az">Az\u0259rbaycanca</option><option value="tr">T\xFCrk\xE7e</option><option value="ru">\u0420\u0443\u0441\u0441\u043A\u0438\u0439</option></select>' + enginePicker() + '<label for="theme">Board theme</label><select id="theme">' + Object.keys(themes2).map((t) => "<option>" + t + "</option>").join("") + '</select><label for="pieceSet">Pieces</label><select id="pieceSet"><option>Carved</option><option>Classic</option><option>Silhouette</option><option>Pewter</option></select><label for="pack">Sound pack</label><select id="pack"><option>Wood</option><option>Felt</option><option>Original</option></select><div class="row"><label for="volume">Sound volume</label><output id="vol"></output></div><input type="range" id="volume" min="0" max="100"><details><summary>Individual volumes</summary>' + Object.entries(channels).map(
         ([id, title]) => '<label class="row">' + title + '<input type="range" id="mix' + id + '" min="0" max="100"><output id="gain' + id + '"></output></label>'
       ).join("") + "</details>" + [
         ["tick", "Clock ticking"],
@@ -7405,6 +7803,24 @@
         ([id, t]) => '<label class="row option">' + t + '<input type="checkbox" id="' + id + '"></label>'
       ).join("") + '<div class="actions"><button id="done" class="primary">Done</button></div>',
       () => {
+        $("locale").value = prefs.locale;
+        $("locale").onchange = (event) => {
+          prefs.locale = event.target.value;
+          if (!desk) {
+            try {
+              localStorage.setItem("walnut64.locale", prefs.locale);
+            } catch {
+            }
+          }
+          $("breakdown").replaceChildren();
+          setLocale(prefs.locale);
+          style();
+          render4();
+          save();
+          settings();
+          $("locale").focus();
+        };
+        $("engineVersion").onchange = (e) => switchEngine(e.target.value);
         $("pack").value = prefs.pack;
         $("pack").onchange = (e) => {
           prefs.pack = e.target.value;
@@ -7481,7 +7897,7 @@
   function help() {
     modal(
       "Walnut64",
-      '<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Analysis</strong><br>Evaluate shows the current position from White\u2019s side. After a game, Analyze checks every move. Click the graph to jump or the best move to see it on the board. Accuracy estimates how closely moves preserve Stockfish\u2019s winning chances. ?! is an inaccuracy, ? a mistake and ?? a blunder. Import one standard game from My games.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.6.5</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 17.1 Lite. Independent of Lichess.</p><p>\xA9 Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada \xB7 AGPL-3.0-or-later</p><p><a href="/source.zip" download="Walnut64-2.6.5-source.zip">Source code and licenses</a></p>'
+      '<p>\xA9 Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada \xB7 AGPL-3.0-or-later</p><p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Analysis</strong><br>Evaluate shows the position from White\u2019s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import PGNs from My games.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.7.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.</p><p><a href="/source.zip" download="Walnut64-2.7.0-source.zip">Source code and licenses</a></p>'
     );
   }
   function archive() {
@@ -7506,21 +7922,21 @@
             reset("review", "w", "0", item);
             study(true);
           } catch (err) {
-            $("importError").textContent = err.message;
+            $("importError").textContent = tr(err.message);
             e.target.value = "";
           }
         };
         if (!entries.length)
-          root.textContent = "Play a move to save your first game.";
+          root.textContent = tr("Play a move to save your first game.");
         for (const item of entries) {
           const div = document.createElement("div");
           div.className = "archiveRow";
           const text = document.createElement("div"), sub = document.createElement("small"), btn = document.createElement("button");
-          text.textContent = labels[item.mode] + " \xB7 " + (item.result?.split(" \xB7 ")[0] || "Unfinished");
-          sub.textContent = new Date(item.date).toLocaleDateString() + " \xB7 " + Math.ceil(item.moves.length / 2) + " moves";
+          text.textContent = tr(labels[item.mode]) + " \xB7 " + tr(item.result?.split(" \xB7 ")[0] || "Unfinished");
+          sub.textContent = new Date(item.date).toLocaleDateString(prefs.locale) + " \xB7 " + moveCount(Math.ceil(item.moves.length / 2));
           text.append(sub);
           const resume = !item.result && item.mode !== "lan";
-          btn.textContent = resume ? "Resume" : "Review";
+          btn.textContent = tr(resume ? "Resume" : "Review");
           btn.onclick = () => {
             if (mode === "lan" && !result) {
               dialog.close();
@@ -7542,7 +7958,7 @@
   }
   function exportPGN() {
     const m = archived?.mode || mode, ai = m === "cpu";
-    const who = (c) => ai && c !== side ? "Stockfish level " + (archived?.level || prefs.level) : m === "local" ? name(c) : c === side ? "Player" : "Opponent";
+    const who = (c) => ai && c !== side ? "Stockfish " + (archived ? archived.engine || "17.1" : prefs.engine) + " level " + (archived?.level || prefs.level) : m === "local" ? name(c) : c === side ? "Player" : "Opponent";
     const score = result.startsWith("White") ? "1-0" : result.startsWith("Black") ? "0-1" : result.startsWith("Draw") ? "1/2-1/2" : "*";
     const g = new Chess();
     for (const x of line) g.move(decode2(uci(x)));
@@ -7577,7 +7993,7 @@
   click("badge", () => {
     modal(
       "Difficulty",
-      '<div class="row"><label for="quickLevel">Computer level</label><output id="quickLabel"></output></div><input type="range" min="1" max="10" id="quickLevel"><button class="primary" id="applyLevel">Apply</button>',
+      enginePicker() + '<div class="row"><label for="quickLevel">Computer level</label><output id="quickLabel"></output></div><input type="range" min="1" max="10" id="quickLevel"><button class="primary" id="applyLevel">Apply</button>',
       () => {
         const refresh = (n) => {
           range("quickLevel", n);
@@ -7587,6 +8003,11 @@
         $("quickLevel").oninput = (e) => refresh(+e.target.value);
         click("applyLevel", () => {
           prefs.level = +$("quickLevel").value;
+          if (prefs.engine !== $("engineVersion").value) {
+            switchEngine($("engineVersion").value);
+            dialog.close();
+            return;
+          }
           updateLevel();
           save();
           bot();
@@ -7686,19 +8107,23 @@
   function updateActions() {
     const lan = mode === "lan", me = side === "w" ? 1 : 2;
     $("pause").hidden = mode !== "cpu" || !!result;
-    $("pause").title = paused ? "Resume game (P)" : "Pause game (P)";
+    $("pause").title = tr(paused ? "Resume game (P)" : "Pause game (P)");
     $("pause").innerHTML = icon(paused ? "Play" : "Pause");
     $("pause").setAttribute("aria-pressed", String(paused));
     $("pause").disabled = $("pause").hidden;
     $("draw").hidden = !!result;
-    $("draw").textContent = offer === me ? "Draw offered" : offer ? "Accept draw" : "Offer draw";
+    $("draw").textContent = tr(
+      offer === me ? "Draw offered" : offer ? "Accept draw" : "Offer draw"
+    );
     $("draw").disabled = paused || busy || !atEnd() || lan && (!ready2 || offer === me) || mode === "cpu" && !human();
     $("decline").hidden = !!result || !offer || offer === me;
     $("rematch").hidden = !result || mode === "review";
     $("rematch").disabled = lan && (!ready2 || again === me);
-    $("rematch").textContent = again === me ? "Requested" : again ? "Accept rematch" : "Rematch";
+    $("rematch").textContent = tr(
+      again === me ? "Requested" : again ? "Accept rematch" : "Rematch"
+    );
     $("study").hidden = lan && !result || studying;
-    $("study").textContent = result ? "Analyze game" : "Evaluate";
+    $("study").textContent = tr(result ? "Analyze game" : "Evaluate");
     $("matchActions").hidden = [...$("matchActions").children].every(
       (b) => b.hidden
     );
@@ -7783,17 +8208,17 @@
     return (value.cp > 0 ? "+" : "") + (value.cp / 100).toFixed(2);
   }
   function paintStudy() {
-    const previous = grades[cursor], current = scores[cursor];
-    $("evaluation").textContent = scoreText(current);
-    $("whiteShare").style.width = 50 + 50 * Math.tanh((current?.cp || 0) / 500) + "%";
-    $("progress").textContent = result ? Math.max(0, scores.length - 1) + " / " + line.length : "Live \xB7 White\u2019s view";
-    $("verdict").textContent = previous ? line[cursor - 1].san + " \xB7 " + previous.label : current ? cursor ? "Position after " + line[cursor - 1].san : "Starting position" : "Evaluating\u2026";
+    const previous = grades[cursor], current2 = scores[cursor];
+    $("evaluation").textContent = scoreText(current2);
+    $("whiteShare").style.width = 50 + 50 * Math.tanh((current2?.cp || 0) / 500) + "%";
+    $("progress").textContent = result ? scores.length === line.length + 1 ? tr("Complete") : Math.max(0, scores.length - 1) + " / " + line.length : tr("Live \xB7 White\u2019s view");
+    $("verdict").textContent = previous ? line[cursor - 1].san + " \xB7 " + tr(previous.label) + "  " + scoreText(scores[cursor - 1]) + " \u2192 " + scoreText(current2) : current2 ? cursor ? tr("Position after {move}").replace("{move}", line[cursor - 1].san) : tr("Starting position") : tr("Evaluating\u2026");
     $("verdict").dataset.grade = previous?.label || "";
     const at = previous ? cursor - 1 : cursor;
     const pick = scores[at];
     $("best").hidden = !pick?.best;
     if (pick?.best) {
-      $("best").textContent = (previous ? "Best was " : "Best move ") + pick.san + " \u2192";
+      $("best").textContent = tr(previous ? "Best was" : "Best move") + " " + pick.san + " \u2192";
       click("best", () => {
         if (at !== cursor) review(at);
         cg.setAutoShapes([
@@ -7803,7 +8228,7 @@
             brush: "green"
           }
         ]);
-        tip(name(at % 2 ? "b" : "w") + " \xB7 " + pick.san);
+        tip(tr(name(at % 2 ? "b" : "w")) + " \xB7 " + pick.san);
       });
     }
     if (!result) return;
@@ -7811,12 +8236,58 @@
       button.classList.toggle("here", +button.dataset.ply === cursor);
     const stats = ["w", "b"].map((c) => {
       const moves = grades.filter((g, i) => g && line[i - 1].color === c);
-      return name(c) + " " + (moves.length ? (moves.reduce((s, g) => s + g.accuracy, 0) / moves.length).toFixed(
-        1
-      ) + "%" : "\u2014");
+      return tr(name(c)) + " " + (moves.length ? (moves.reduce((s, g) => s + g.accuracy, 0) / moves.length / 100).toLocaleString(prefs.locale, {
+        style: "percent",
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }) : "\u2014");
     });
-    $("accuracy").textContent = "Accuracy \xB7 " + stats.join("   ");
-    $("accuracy").title = "Estimated from average move quality. ? mistake \xB7 ?? blunder \xB7 ?! inaccuracy";
+    $("accuracy").textContent = tr("Accuracy") + " \xB7 " + stats.join("   ");
+    $("accuracy").title = tr("Estimated from average move quality");
+    paintBreakdown();
+  }
+  function paintBreakdown() {
+    const root = $("breakdown");
+    const counts = summarize(grades);
+    if (!root.children.length) {
+      for (const text of ["Jump to move", "White", "Black"]) {
+        const heading = document.createElement("strong");
+        heading.textContent = tr(text);
+        root.append(heading);
+      }
+      for (const [category] of counts) {
+        const label = document.createElement("span");
+        label.textContent = tr(category);
+        label.dataset.grade = category;
+        root.append(label);
+        for (let side2 = 0; side2 < 2; side2++) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.onclick = () => {
+            const plies = summarize(grades).get(category)[side2];
+            if (plies.length) review(plies.find((p) => p > cursor) ?? plies[0]);
+          };
+          root.append(button);
+        }
+      }
+    }
+    let index = 3;
+    for (const [category, sides] of counts) {
+      index++;
+      sides.forEach((plies, side2) => {
+        const b = root.children[index++];
+        b.textContent = plies.length;
+        b.disabled = !plies.length;
+        b.classList.toggle("current", plies.includes(cursor));
+        b.title = [
+          tr("Jump to move"),
+          tr(side2 ? "Black" : "White"),
+          tr(category),
+          plies.length
+        ].join(" \xB7 ");
+        b.setAttribute("aria-label", b.title);
+      });
+    }
   }
   function annotate(i) {
     const g = grades[i];
@@ -7824,10 +8295,12 @@
     const button = $("moves").querySelector('[data-ply="' + i + '"]');
     if (!button) return;
     button.dataset.grade = g.label;
-    button.title = g.label + " \xB7 Best " + scores[i - 1].san;
+    button.title = tr(g.label) + " \xB7 " + tr("Best") + " " + scores[i - 1].san;
   }
   function updateStudy() {
     $("analysis").hidden = !studying;
+    $("analysisEngine").textContent = "Stockfish " + prefs.engine;
+    $("breakdown").hidden = !studying || !result;
     document.body.classList.toggle("studying", studying);
     document.body.classList.toggle("report", studying && !!result);
     if (!studying) {
@@ -7849,6 +8322,7 @@
     scores = [];
     grades = [];
     $("graph").replaceChildren();
+    $("breakdown").replaceChildren();
     const positions = result ? [new Chess().fen(), ...line.map((m) => m.after)] : [fen];
     paintStudy();
     analyzer.run(
@@ -7864,7 +8338,7 @@
           }
           const col = document.createElement("button");
           col.dataset.ply = i;
-          col.title = (i ? line[i - 1].san : "Start") + " \xB7 " + scoreText(data);
+          col.title = (i ? line[i - 1].san : tr("Start")) + " \xB7 " + scoreText(data);
           col.style.setProperty(
             "--share",
             50 + 48 * Math.tanh(data.cp / 500) + "%"
@@ -7903,6 +8377,15 @@
       } catch {
         tip("Local saves unavailable");
       }
+    if (!desk) {
+      try {
+        const locale = localStorage.getItem("walnut64.locale");
+        if (locales.includes(locale)) prefs.locale = locale;
+      } catch {
+      }
+    }
+    setLocale(prefs.locale);
+    selectEngine(prefs.engine);
     loaded = true;
     swatches();
     style();
@@ -7975,12 +8458,14 @@ lucide/dist/esm/icons/lightbulb.mjs:
 lucide/dist/esm/icons/list-ordered.mjs:
 lucide/dist/esm/icons/maximize-2.mjs:
 lucide/dist/esm/icons/minimize-2.mjs:
+lucide/dist/esm/icons/moon.mjs:
 lucide/dist/esm/icons/pause.mjs:
 lucide/dist/esm/icons/play.mjs:
 lucide/dist/esm/icons/plus.mjs:
 lucide/dist/esm/icons/rotate-ccw-clock.mjs:
 lucide/dist/esm/icons/scale.mjs:
 lucide/dist/esm/icons/settings.mjs:
+lucide/dist/esm/icons/sun.mjs:
 lucide/dist/esm/icons/undo-2.mjs:
 lucide/dist/esm/icons/user-round.mjs:
 lucide/dist/esm/icons/users.mjs:

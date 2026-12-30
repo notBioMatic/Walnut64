@@ -1,3 +1,4 @@
+import { defaultVersion, workerPath } from "./engines.js";
 import { Chess } from "chess.js";
 
 // A private UCI worker keeps analysis independent from the opponent's skill,
@@ -68,7 +69,17 @@ export function readGame(text) {
     stamps: moves.map(() => [0, 0]),
   };
 }
-export function evaluator() {
+export const categories = ["Best", "Good", "Inaccuracy", "Mistake", "Blunder"];
+
+// The same buttons show the counts and cycle through matching half-moves.
+export function summarize(grades) {
+  const buckets = new Map(categories.map((label) => [label, [[], []]]));
+  grades.forEach((g, ply) => {
+    if (g && ply) buckets.get(g.label)[(ply - 1) % 2].push(ply);
+  });
+  return buckets;
+}
+export function evaluator(getVersion = () => defaultVersion) {
   let worker,
     serial = 0,
     alarm;
@@ -110,7 +121,7 @@ export function evaluator() {
       worker.postMessage("go depth 12 movetime 180");
     }
     try {
-      worker = new Worker("stockfish-17.1-lite-single-03e3232.js");
+      worker = new Worker(workerPath(getVersion()));
       worker.onerror = error;
       worker.onmessage = ({ data }) => {
         if (serial !== id || typeof data !== "string") return;

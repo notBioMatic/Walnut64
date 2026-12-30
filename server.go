@@ -222,7 +222,7 @@ func (d *desk) handler(addr string, lan *room) http.Handler {
 				http.NotFound(w, r)
 			}
 		case "/source.zip":
-			w.Header().Set("Content-Disposition", "attachment; filename=Walnut64-2.6.5-source.zip")
+			w.Header().Set("Content-Disposition", "attachment; filename=Walnut64-2.7.0-source.zip")
 			http.FileServer(http.FS(assets)).ServeHTTP(w, r)
 		default:
 			if r.Method != "GET" && r.Method != "HEAD" {

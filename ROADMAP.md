@@ -1,5 +1,12 @@
 # Walnut64 roadmap
 
+## 2.7.0
+
+- Switch between Stockfish 19, 18 and 17.1 Lite offline.
+- Review each side’s move quality and jump directly to mistakes, inaccuracies or blunders.
+- Play in Azerbaijani, Turkish, Russian or English.
+- Switch themes with the sun or moon and match the Windows frame. Find copyright information in Help.
+
 ## 2.6.5
 
 Walnut64 branding, Windows packaging and migration of existing games and preferences.
@@ -15,7 +22,7 @@ Walnut64 branding, Windows packaging and migration of existing games and prefere
 
 - Optional Coach Mode, disabled by default for casual and LAN play.
 - Sanitized usernames and bounded LAN chat.
-- Azerbaijani, Turkish and Russian translations, configurable shortcuts and conflict detection.
+- Configurable shortcuts and conflict detection.
 - Versioned save migration with backups.
 
 ## 3.0+ (explicitly deferred)

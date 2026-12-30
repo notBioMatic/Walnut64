@@ -1,3 +1,6 @@
+import { versions } from "./engines.js";
+import { locales } from "./i18n.js";
+
 export function validTime(pace) {
   if (pace === "0") return true;
   if (
@@ -62,6 +65,8 @@ const lanResults = new Set([
 export function sanitizePreferences(value, defaults) {
   const prefs = { ...defaults };
   if (!object(value)) return prefs;
+  if (versions.includes(value.engine)) prefs.engine = value.engine;
+  if (locales.includes(value.locale)) prefs.locale = value.locale;
   for (const key of booleanPreferences)
     if (typeof value[key] === "boolean") prefs[key] = value[key];
   if (Number.isInteger(value.level) && value.level >= 1 && value.level <= 10)
@@ -138,6 +143,7 @@ export function sanitizeRecord(value) {
     return null;
   return {
     ...(value.paused === true && value.mode === "cpu" ? { paused: true } : {}),
+    ...(versions.includes(value.engine) ? { engine: value.engine } : {}),
     mode: value.mode,
     side: value.side,
     pace: value.pace,

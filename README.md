@@ -16,13 +16,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/romn4rch/Walnut64/releases"><img src="docs/readme/walnut64-download.svg" width="800" alt="Download Walnut64 for Windows x64 from GitHub Releases — installer and portable ZIP"></a>
+  <a href="https://github.com/notBioMatic/Walnut64/releases"><img src="docs/readme/walnut64-download.svg" width="800" alt="Download Walnut64 for Windows x64 from GitHub Releases — installer and portable ZIP"></a>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/walnut64-game-dark.webp">
-    <img src="docs/readme/walnut64-game-light.webp" width="800" alt="Walnut64 showing the Ruy Lopez on a walnut board, with both clocks, move history and board finishes">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/walnut64-270-dark.webp">
+    <img src="docs/readme/walnut64-270-light.webp" width="800" alt="Walnut64 showing the Ruy Lopez on a walnut board, with both clocks, move history and board finishes">
   </picture>
 </p>
 
@@ -33,7 +33,7 @@
 
 ## Install
 
-[Get Walnut64 from GitHub Releases](https://github.com/romn4rch/Walnut64/releases). You’ll need Windows 10 or 11 x64 and the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), included with Windows 11.
+[Get Walnut64 from GitHub Releases](https://github.com/notBioMatic/Walnut64/releases). You’ll need Windows 10 or 11 x64 and the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), included with Windows 11.
 
 | Choose | Getting started |
 | --- | --- |
@@ -77,13 +77,13 @@ To invite a different guest, start another game. Closing the host or starting a 
 <details>
 <summary><strong>Computer difficulty</strong></summary>
 
-Stockfish.js 17.1 Lite runs locally in a single thread. Levels change search depth, search time and engine skill. Levels 1–5 sometimes choose random legal moves for easier practice. The levels have no Elo calibration. If the engine fails, Walnut64 displays a warning and plays a random legal move.
+Stockfish 19 is the default. Select 18 or 17.1 in **New game** or **Settings → Chess engine**. The level badge lets you switch during play. All three Stockfish.js Lite engines run offline in a single thread. The selected engine handles computer moves, hints, draw decisions and analysis. Levels change search depth, search time and engine skill. Levels 1–5 sometimes choose random legal moves for easier practice. The levels have no Elo calibration. If the engine fails, Walnut64 displays a warning and plays a random legal move.
 
 </details>
 
 ## Analysis
 
-Select **Evaluate** during a computer or pass-and-play game to see the position from White’s perspective. After a game, select **Analyze game**. Click the graph to jump to a position, then click the suggested move to see it on the board. Live LAN matches disable hints, undo and evaluation.
+Select **Evaluate** during a computer or pass-and-play game to see the position from White’s perspective. After a game, select **Analyze game**. The table counts best moves, good moves, inaccuracies, mistakes and blunders for each player. Select a count to visit the first matching move after the current position. Select it again to cycle through the rest. Each move shows the change in evaluation and the engine’s recommendation. Click the graph to jump to a position, then click the suggested move to see it on the board. Live LAN matches disable hints, undo and evaluation.
 
 **My games → Import PGN** accepts a single game from the normal starting position, up to 250,000 bytes and 1,000 half-moves. Only the main line and result are kept. Open a saved game with **Review** and select **Analyze game** to evaluate it again. Use the download icon beside **Moves** to export a PGN.
 
@@ -96,8 +96,9 @@ Stockfish searches up to depth 12 or 180 ms per position. The accuracy percentag
 
 ## Make it yours
 
+- **Language** · Choose English, Azərbaycanca, Türkçe or Русский in **Settings**. Opening names use the original database labels.
 - **Board** · Pair seven wood finishes, two marbles or flat colors with Carved, Classic, Silhouette or Pewter pieces. Toggle grain, coordinates, legal moves and the last-move arrow in **Settings**.
-- **Display** · Choose Light, Dark or Auto in the header. Adjust interface scale, animation speed, move highlights and arrow colors in **Display**. Desktop preferences travel with your saves. Guests use browser storage.
+- **Display** · Use the moon or sun in the header to switch themes, or enable **Follow system theme** in **Display**. The Windows frame follows the theme where supported. Adjust interface scale, animation speed, move highlights and arrow colors in **Display**. Desktop preferences travel with your saves. Guests use browser storage.
 - **Sound** · Choose Wood, Felt or Original. Mix seven sounds independently, enable clock ticking or turn off the ten-second warning.
 
 | Shortcut | Action | Shortcut | Action |
@@ -146,5 +147,5 @@ Walnut64 source is licensed under GNU AGPL version 3 or later. See [LICENSE](LIC
 <p align="center">
   <img src="icon.svg" width="38" alt=""><br>
   <strong>Walnut64</strong> · © Roman Vahabov &amp; notBioMatic<br>
-  <a href="CREDITS.md">Credits</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/romn4rch/Walnut64/releases">Releases</a>
+  <a href="CREDITS.md">Credits</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/notBioMatic/Walnut64/releases">Releases</a>
 </p>

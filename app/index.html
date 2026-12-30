@@ -16,8 +16,7 @@
     <header><nav>
       <div class="brand"><img src="knight.svg" alt="" />Walnut64</div>
       <div class="span"></div>
-      <label for="appearance">Theme</label>
-      <select id="appearance" aria-label="Appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Auto</option></select>
+      <button id="appearance" type="button" class="flat" title="Switch to dark mode"><span class="moon"><i data-i="Moon"></i></span><span class="sun"><i data-i="Sun"></i></span></button>
       <button id="displayBtn" type="button" class="flat" title="Display settings" aria-haspopup="dialog" aria-controls="displayDialog">Display</button>
       <button id="archive" class="flat" title="My games"><i data-i="History"></i><span>My games</span></button>
       <b class="divider"></b>
@@ -45,10 +44,12 @@
             <button id="study">Analyze</button>
           </div></section>
         <section class="card" id="analysis" hidden>
-          <div class="row"><strong>Stockfish</strong><span id="progress"></span><button id="stopStudy" title="Close analysis"><i data-i="X"></i></button></div>
+          <div class="row"><strong id="analysisEngine">Stockfish</strong><span id="progress"></span><button id="stopStudy" title="Close analysis"><i data-i="X"></i></button></div>
           <div class="row"><div id="meter"><div id="whiteShare"></div></div><output id="evaluation"></output></div>
           <div id="graph" aria-label="Evaluation history"></div>
-          <div id="accuracy"></div><div id="verdict"></div>
+          <div id="accuracy"></div>
+          <div id="breakdown" hidden></div>
+          <div id="verdict" aria-live="polite"></div>
           <button id="best"></button>
         </section>
         <section class="card" id="journal"><div class="row sectionTitle"><strong><i data-i="ListOrdered"></i>Moves</strong><button id="export" title="Export PGN" class="flat"><i data-i="Download"></i></button></div><div id="opening"></div><div id="moves"></div><div id="transport"><button id="first" title="Starting position"><i data-i="ChevronsLeft"></i></button><button id="prev" title="Previous move (←)"><i data-i="ChevronLeft"></i></button><button id="next" title="Next move (→)"><i data-i="ChevronRight"></i></button><button id="last" title="Latest move"><i data-i="ChevronsRight"></i></button></div></section>
@@ -56,10 +57,10 @@
         <section class="card" id="finishes"><div class="row"><strong>Board finish</strong><button id="customize" title="Board and piece settings"><span id="finishLabel"></span><i data-i="ChevronDown"></i></button></div><div id="swatches"></div></section>
       </aside>
     </main>
-    <footer class="walnut64-credit">© Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada · Walnut64</footer>
     <dialog id="dialog"></dialog><div id="toast" role="status"></div>
     <dialog id="displayDialog" aria-labelledby="displayTitle">
       <h2 id="displayTitle">Display</h2>
+      <label class="displayRow">Follow system theme<input type="checkbox" id="followSystem"></label>
       <div class="displayRow"><label for="uiScale">UI scale</label><input id="uiScale" type="range" min="80" max="130" step="5" value="100" /><output id="uiScaleValue">100%</output></div>
       <div class="displayRow"><label for="animationDuration">Animation duration</label><input id="animationDuration" type="range" min="0" max="600" step="10" value="190" /><output id="animationDurationValue">190 ms</output></div>
       <div class="displayRow"><label for="hlColor">Move highlight</label><input id="hlColor" type="color" value="#f8c542" /></div>

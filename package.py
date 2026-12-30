@@ -8,6 +8,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 ROOT_FILES = {
+    "stockfish-18-source.zip", "stockfish-19-source.zip", "frame_windows.go",
+    "i18n.js", "i18n.test.js", "engines.js",
     "analysis.js", "analysis.test.js", "sound.js", "fullscreen_windows.go",
     "BRANDING.md", "CREDITS.md", "LICENSE", "README.md", "RELEASING.md", "ROADMAP.md",
     "app.manifest", "carve.cjs", "check_branding.py", "display-prefs.js",
@@ -24,8 +26,8 @@ README_ASSETS = {
     "docs/readme/analysis.svg",
     "docs/readme/build.svg",
     "docs/readme/walnut64-download.svg",
-    "docs/readme/walnut64-game-dark.webp",
-    "docs/readme/walnut64-game-light.webp",
+    "docs/readme/walnut64-270-dark.webp",
+    "docs/readme/walnut64-270-light.webp",
     "docs/readme/license.svg",
     "docs/readme/play.svg",
     "docs/readme/roadmap.svg",
@@ -44,6 +46,8 @@ APP_FILES = {
     "app/play.css", "app/marble.svg",
     "app/base.css", "app/book.json", "app/bundle.js", "app/dusk.svg",
     "app/grain.png", "app/index.html", "app/inter.woff2", "app/knight.svg",
+    "app/stockfish-18-lite-single.js", "app/stockfish-18-lite-single.wasm",
+    "app/stockfish-19-lite-single.js", "app/stockfish-19-lite-single.wasm",
     "app/mono.woff2", "app/stockfish-17.1-lite-single-03e3232.js",
     "app/stockfish-17.1-lite-single-03e3232.wasm", "app/style.css",
     "app/theme.css", "app/theme.js", "app/theme.test.js",
@@ -66,6 +70,9 @@ VENDOR_ROOTS = {
 VENDOR_SUFFIXES = {".dll", ".go", ".s", ".syso"}
 VENDOR_DOCS = {"AUTHORS", "CONTRIBUTORS", "LICENSE", "PATENTS", "README.md"}
 REQUIRED_FILES = {
+    "stockfish-18-source.zip", "stockfish-19-source.zip",
+    "app/stockfish-18-lite-single.js", "app/stockfish-18-lite-single.wasm",
+    "app/stockfish-19-lite-single.js", "app/stockfish-19-lite-single.wasm",
     "CREDITS.md", "LICENSE", "README.md", "app/bundle.js", "app/index.html",
     "app/theme.css", "app/theme.js", "go.mod", "server.go",
     "stockfish-source.zip", "vendor/modules.txt", "licenses/Copying.txt",

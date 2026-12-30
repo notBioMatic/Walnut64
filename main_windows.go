@@ -61,6 +61,10 @@ func main() {
 		message(err.Error())
 		return
 	}
+	if err := bindFrame(w); err != nil {
+		message(err.Error())
+		return
+	}
 	w.Navigate(url)
 	w.Run()
 }
