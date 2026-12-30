@@ -20,6 +20,18 @@ ROOT_FILES = {
     "stockfish-source.zip", "storage.js", "storage.test.js", "timber.cjs",
     "winres.json",
 }
+README_ASSETS = {
+    "docs/readme/analysis.svg",
+    "docs/readme/build.svg",
+    "docs/readme/download.svg",
+    "docs/readme/game-dark.webp",
+    "docs/readme/game-light.webp",
+    "docs/readme/license.svg",
+    "docs/readme/play.svg",
+    "docs/readme/roadmap.svg",
+    "docs/readme/woodpush-dark.svg",
+    "docs/readme/woodpush-light.svg",
+}
 INSTALLER_FILES = {
     "installer/Woodpush.iss", "installer/build-release.ps1", "installer/sha256sums.py",
 }
@@ -68,6 +80,8 @@ def allowed(path):
     if len(rel.parts) == 1:
         return rel.name in ROOT_FILES
     top = rel.parts[0]
+    if top == "docs":
+        return rel.as_posix() in README_ASSETS
     if top == "app":
         return rel.as_posix() in APP_FILES
     if top == "installer":
@@ -85,7 +99,7 @@ def allowed(path):
 
 
 def archive_paths(root=ROOT):
-    candidates = [root / name for name in ROOT_FILES]
+    candidates = [root / name for name in ROOT_FILES | README_ASSETS]
     for directory in ("app", "installer", "licenses", "vendor"):
         if (root / directory).is_dir():
             candidates.extend((root / directory).rglob("*"))
