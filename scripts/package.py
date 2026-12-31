@@ -11,6 +11,7 @@ PROJECT_FILES = {
     "CREDITS.md", "LICENSE", "README.md", "go.mod", "go.sum",
     "package-lock.json", "package.json", "winres.json", "rsrc_windows_amd64.syso",
     "frame_windows.go", "fullscreen_windows.go", "main_linux.go", "main_windows.go",
+    "portraits.go", "portraits_test.go", "src/board-extras.js", "tests/board-extras.test.js",
     "imports.go", "imports_test.go", "src/online.js", "src/coach.js", "src/graph.js",
     "tests/review.test.js",
     "persistence.go", "server.go", "server_test.go",

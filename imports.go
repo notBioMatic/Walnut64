@@ -15,11 +15,14 @@ import (
 )
 
 const batchSize = 25
+const appAgent = "Walnut64/2.8.1 (+https://github.com/notBioMatic/Walnut64)"
 
 type publicGame struct {
-	ID   string `json:"id"`
-	PGN  string `json:"pgn"`
-	Date int64  `json:"date"`
+	WhiteFlair string `json:"whiteFlair,omitempty"`
+	BlackFlair string `json:"blackFlair,omitempty"`
+	ID         string `json:"id"`
+	PGN        string `json:"pgn"`
+	Date       int64  `json:"date"`
 }
 
 type gameLookup struct {
@@ -39,6 +42,15 @@ func usablePGN(pgn string) bool {
 	return len(pgn) <= 250000 && finishedPGN.MatchString(pgn) && !customStart.MatchString(pgn)
 }
 
+func (s *gameLookup) httpClient() *http.Client {
+	client := http.Client{}
+	if s.client != nil {
+		client.Transport = s.client.Transport
+	}
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return &client
+}
+
 var errUnavailable = errors.New("unavailable")
 
 // Only fixed provider endpoints are contacted. Never follow URLs supplied
@@ -48,17 +60,13 @@ func (s *gameLookup) get(ctx context.Context, site, url string, limit int64, dec
 	if err != nil {
 		return errUnavailable
 	}
-	req.Header.Set("User-Agent", "Walnut64/2.8.0 (+https://github.com/notBioMatic/Walnut64)")
+	req.Header.Set("User-Agent", appAgent)
 	if site == "lichess" {
 		req.Header.Set("Accept", "application/x-ndjson")
 	} else {
 		req.Header.Set("Accept", "application/json")
 	}
-	client := s.client
-	if client == nil {
-		client = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	}
-	res, err := client.Do(req)
+	res, err := s.httpClient().Do(req)
 	if err != nil {
 		return errUnavailable
 	}
@@ -114,6 +122,7 @@ func (s *gameLookup) find(ctx context.Context, site, user, month string) ([]publ
 		err := s.get(ctx, site, url, 8<<20, func(d *json.Decoder) error {
 			for {
 				var g struct {
+					Players          struct{ White, Black lichessPlayer }
 					ID, PGN, Variant string
 					CreatedAt        int64
 				}
@@ -123,7 +132,7 @@ func (s *gameLookup) find(ctx context.Context, site, user, month string) ([]publ
 					return err
 				}
 				if g.Variant == "standard" && lichessID.MatchString(g.ID) && usablePGN(g.PGN) && g.CreatedAt > 0 {
-					games = append(games, publicGame{"li-" + g.ID, g.PGN, g.CreatedAt})
+					games = append(games, publicGame{ID: "li-" + g.ID, PGN: g.PGN, Date: g.CreatedAt, WhiteFlair: g.Players.White.User.Flair, BlackFlair: g.Players.Black.User.Flair})
 					if len(games) == batchSize {
 						return nil
 					}
@@ -166,7 +175,7 @@ func (s *gameLookup) find(ctx context.Context, site, user, month string) ([]publ
 		for _, g := range monthGames.Games {
 			id := chessID.FindStringSubmatch(g.URL)
 			if g.Rules == "chess" && id != nil && g.End > 0 && usablePGN(g.PGN) {
-				games = append(games, publicGame{"cc-" + id[1] + "-" + id[2], g.PGN, g.End * 1000})
+				games = append(games, publicGame{ID: "cc-" + id[1] + "-" + id[2], PGN: g.PGN, Date: g.End * 1000})
 			}
 		}
 		if len(games) > 0 {

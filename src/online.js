@@ -138,7 +138,7 @@ export function connectSearch(request, open, back, dialog, locale) {
         button.textContent = tr("Analyze");
         button.onclick = () => {
           try {
-            open(importOnline(row, info));
+            open(importOnline(row, info), row);
           } catch {
             button.disabled = true;
             details.textContent = tr("This game cannot be imported.");

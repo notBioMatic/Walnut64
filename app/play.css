@@ -419,10 +419,6 @@ body[data-set="Silhouette"] .cg-wrap piece.king.black {
 /* Keep the board stationary while short windows scroll the score sheet. */
 @media (min-width: 823px) {
   aside { overflow-y: auto; min-height: 0; scrollbar-width: thin; }
-  body:not(.focus) {
-    --size: min(808px, calc(100vw - var(--side) - var(--gutter) - 52px),
-      calc(100dvh - var(--head) - var(--space) - var(--bar) - 11px));
-  }
 }
 #breakdown {
   display: grid;
@@ -532,3 +528,101 @@ body[data-set="Silhouette"] .cg-wrap piece.king.black {
 #importOnline, #backToGames { width: 100%; }
 #importOnline { margin-bottom: 16px; }
 #backToGames { margin-top: 12px; }
+
+/* The board itself stays square. Reserve space for the meter and both seats. */
+body { --rail: 0px; --seats: 0px; }
+body.withMeter { --rail: 33px; }
+body.imported { --seats: 84px; }
+#arena { width: calc(var(--size) + var(--rail)); }
+.boardRow { position: relative; padding-left: var(--rail); }
+#boardMeter {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 25px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #302f2c;
+  color: #33291f;
+  box-shadow: 0 0 0 1px var(--line);
+  font: 650 10px/1.2 Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#boardMeter::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--white);
+  background: #fff9e9;
+  transition: height 180ms ease;
+}
+#boardMeter.flipped::before { inset: 0 0 auto; }
+#boardMeter::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid #aa8659;
+}
+#boardMeter span { position: absolute; bottom: 7px; left: 0; right: 0; text-align: center; }
+#boardMeter.blackAhead { color: #fff9e9; }
+#boardMeter.flipped:not(.blackAhead) span,
+#boardMeter.blackAhead:not(.flipped) span { top: 7px; bottom: auto; }
+@media (prefers-reduced-motion: reduce) {
+  #boardMeter::before { transition: none; }
+}
+@media (min-width: 823px) {
+  body:not(.focus) {
+    --size: min(808px, calc(100vw - var(--side) - var(--gutter) - 52px - var(--rail)),
+      calc(100dvh - var(--head) - var(--space) - var(--bar) - 11px - var(--seats)));
+  }
+  aside { height: calc(var(--size) + var(--bar) + 11px + var(--seats)); }
+}
+@media (max-width: 822px) {
+  body:not(.focus) {
+    --size: min(calc(94vw - var(--rail)), calc(100dvh - 152px - var(--seats)));
+    --side: calc(var(--size) + var(--rail));
+  }
+}
+body.focus {
+  --size: min(calc(96vw - var(--rail)), calc(100dvh - var(--bar) - 36px - var(--seats)));
+}
+.imported #match .players { display: none; }
+.nameplate {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  gap: 9px;
+  padding-left: var(--rail);
+  font-size: .89rem;
+  color: var(--ink);
+}
+.nameplate strong { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nameplate small, .nameplate span:not(.profilePic) { color: var(--muted); font-size: .76rem; }
+.nameplate small { margin-left: auto; }
+.profilePic {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: #41624d;
+  color: #fff9e9;
+  flex: none;
+  font: 650 11px Inter, sans-serif;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.profilePic img { width: 100%; height: 100%; position: absolute; border-radius: 50%; object-fit: cover; background: inherit; }
+.profilePic::after {
+  content: "";
+  position: absolute;
+  right: -1px; bottom: -1px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #fff9e9;
+  border: 1px solid #9a9486;
+}
+.profilePic.black::after { background: #221f1c; }
+.profilePair { display: flex; flex: none; margin-right: 5px; }
+.profilePair .profilePic { width: 24px; height: 24px; font-size: 9px; }
+.profilePair .black { margin-left: -4px; }
+.profilePair .profilePic::after { display: none; }

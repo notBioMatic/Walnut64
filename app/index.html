@@ -34,7 +34,12 @@
           <button id="resign" title="Resign"><i data-i="Flag"></i></button><button id="badge" title="Adjust difficulty"></button>
           <button id="focus" title="Focus mode (B)"><i data-i="Maximize2"></i></button>
         </div>
-        <div class="frame"><div id="surface"><svg id="lastArrow" viewBox="0 0 800 800" aria-hidden="true"><path id="shaft" /></svg><div id="board" class="cg-wrap" aria-label="Chessboard"></div></div></div>
+        <div class="nameplate" id="upperPlayer" hidden></div>
+        <div class="boardRow">
+          <div id="boardMeter" role="meter" aria-label="Evaluation bar" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div>
+          <div class="frame"><div id="surface"><svg id="lastArrow" viewBox="0 0 800 800" aria-hidden="true"><path id="shaft" /></svg><div id="board" class="cg-wrap" aria-label="Chessboard"></div></div></div>
+        </div>
+        <div class="nameplate" id="lowerPlayer" hidden></div>
       </section>
       <aside>
         <section class="card" id="match"><div class="row"><button id="mode" title="Game setup"><span id="matchTitle"></span></button><div id="preset"></div></div><div class="players"><div class="player" id="top"></div><div class="player" id="bottom"></div></div><div id="difficulty"><div class="row"><label for="level">Difficulty</label><output id="value"></output></div><input aria-label="Difficulty" type="range" min="1" max="10" id="level" /></div><div id="info"></div>
