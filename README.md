@@ -11,7 +11,7 @@
   <a href="#play"><img src="docs/readme/play.svg" alt="Play"></a>
   <a href="#analysis"><img src="docs/readme/analysis.svg" alt="Analysis"></a>
   <a href="#build"><img src="docs/readme/build.svg" alt="Build"></a>
-  <a href="ROADMAP.md"><img src="docs/readme/roadmap.svg" alt="Roadmap"></a>
+  <a href="docs/ROADMAP.md"><img src="docs/readme/roadmap.svg" alt="Roadmap"></a>
   <a href="LICENSE"><img src="docs/readme/license.svg" alt="License"></a>
 </p>
 
@@ -120,32 +120,34 @@ On first launch, Walnut64 copies games and preferences from the previous desktop
 
 Walnut64 uses Go for the native Windows window, local HTTP service, saves, and two-seat WebSocket host. Chessground renders the board. The client uses chess.js and the LAN server validates moves independently with notnil/chess. The program uses selected Lichess components and ports listed in [CREDITS.md](CREDITS.md). It runs independently of Lichess services.
 
-The UI bundle (`app/bundle.js`), the Windows resource object (`rsrc_windows_amd64.syso`, built from `winres.json`) and the embedded source archive (`source.zip`) are generated files. Run `python package.py` before Go tests or builds on a fresh checkout. CI rebuilds all three on every run. Use Go 1.24.2 or later, Node.js 24 and Python 3, and run these commands from the project folder.
+The game code lives in [src/](src/) and the browser loads files from [app/](app/). JavaScript and Python tests live in [tests/](tests/). Go tests sit alongside the Go package. Build tools and artwork generators live in [scripts/](scripts/), and [assets/](assets/) holds the Windows icons and manifest.
+
+The UI bundle (`app/bundle.js`), the Windows resource object (`rsrc_windows_amd64.syso`, built from `winres.json`) and the embedded source archive (`source.zip`) are generated files. Run `python scripts/package.py` before Go tests or builds on a fresh checkout. CI rebuilds all three on every run. Use Go 1.24.2 or later, Node.js 24 and Python 3, and run these commands from the project folder.
 
     npm ci
     npm run build
     npm test
-    python check_branding.py
+    python scripts/check_branding.py
     go run github.com/tc-hib/go-winres@latest make --in winres.json --arch amd64
-    python package.py
-    python -B -m unittest package_test.py
+    python scripts/package.py
+    python -B -m unittest discover -s tests -p "*_test.py"
     go test -mod=vendor -buildvcs=false ./...
     go build -mod=vendor -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o Walnut64.exe .
 
 On Linux, prefix the final build with GOOS=windows GOARCH=amd64. For local browser tests on Linux, run KS_TEST_DATA=/tmp/ks-test go run -buildvcs=false . and open the printed URL. The Linux test host restricts both seats to loopback. The Windows host binds LAN games to the selected private IPv4 interface.
 
-To build the installer, portable files and checksums on Windows, install Inno Setup 6.3+ and run `installer\build-release.ps1`. [RELEASING.md](RELEASING.md) describes the automated tag-based release, the manual test checklist and code-signing caveats.
+To build the installer, portable files and checksums on Windows, install Inno Setup 6.3+ and run `installer\build-release.ps1`. [RELEASING.md](docs/RELEASING.md) describes the automated tag-based release, the manual test checklist and code-signing caveats.
 
-To regenerate the art with Node.js 24, run `node carve.cjs` for the pieces and `node timber.cjs` for the wood. Source for the bundled chess libraries is included in js-sources.zip.
+To regenerate the art with Node.js 24, run `node scripts/carve.cjs` for the pieces and `node scripts/timber.cjs` for the wood. Source for the bundled chess libraries is included in `third_party/js-sources.zip`.
 
-package.py builds source.zip from an explicit allowlist, so local secrets and build output are never included. The archive is embedded in the executable and offered under Help to both the host and network guest.
+`scripts/package.py` builds `source.zip` from an explicit allowlist, so local secrets and build output are never included. The archive is embedded in the executable and offered under Help to both the host and network guest.
 
 ## License
 
-Walnut64 source is licensed under GNU AGPL version 3 or later. See [LICENSE](LICENSE) and [CREDITS.md](CREDITS.md). Dependencies and assets, including Stockfish (see licenses/ and stockfish-source.zip), retain their respective licenses. This software comes without warranty.
+Walnut64 source is licensed under GNU AGPL version 3 or later. See [LICENSE](LICENSE) and [CREDITS.md](CREDITS.md). Dependencies and assets, including Stockfish (see [licenses/](licenses/) and [third_party/](third_party/)), retain their respective licenses. This software comes without warranty.
 
 <p align="center">
-  <img src="icon.svg" width="38" alt=""><br>
+  <img src="assets/icon.svg" width="38" alt=""><br>
   <strong>Walnut64</strong> · © Roman Vahabov &amp; notBioMatic<br>
-  <a href="CREDITS.md">Credits</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/notBioMatic/Walnut64/releases/latest">Latest release</a>
+  <a href="CREDITS.md">Credits</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="https://github.com/notBioMatic/Walnut64/releases/latest">Latest release</a>
 </p>

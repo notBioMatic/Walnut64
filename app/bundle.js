@@ -1,5 +1,5 @@
 (() => {
-  // engines.js
+  // src/engines.js
   var versions = ["19", "18", "17.1"];
   var defaultVersion = versions[0];
   function workerPath(version2) {
@@ -7,7 +7,7 @@
     return version2 === "17.1" ? "stockfish-17.1-lite-single-03e3232.js" : "stockfish-" + version2 + "-lite-single.js";
   }
 
-  // i18n.js
+  // src/i18n.js
   var locales = ["en", "az", "tr", "ru"];
   var messages = /* @__PURE__ */ new Map([
     ["Paused \xB7 Press P to resume", ["Fasil\u0259 \xB7 Davam etm\u0259k \xFC\xE7\xFCn P d\xFCym\u0259sini bas\u0131n", "Duraklat\u0131ld\u0131 \xB7 Devam etmek i\xE7in P\u2019ye bas\u0131n", "\u041F\u0430\u0443\u0437\u0430 \xB7 \u041D\u0430\u0436\u043C\u0438\u0442\u0435 P, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"]],
@@ -3765,7 +3765,7 @@
     }
   };
 
-  // analysis.js
+  // src/analysis.js
   function scoreLine(line2, turn2) {
     const m = /\bscore (cp|mate) (-?\d+)\b/.exec(line2);
     if (!m || /\b(upperbound|lowerbound)\b/.test(line2)) return null;
@@ -3886,7 +3886,7 @@
     return { run, cancel: cancel4 };
   }
 
-  // sound.js
+  // src/sound.js
   var ctx;
   var samples = /* @__PURE__ */ new Map();
   function unlock() {
@@ -3957,7 +3957,7 @@
     });
   }
 
-  // display-prefs.js
+  // src/display-prefs.js
   var DEFAULT_DISPLAY = Object.freeze({ mode: "light", scale: 100, animation: 190, highlight: "#f8c542", arrow: "#714613" });
   var plain = (x) => x !== null && typeof x === "object" && !Array.isArray(x) && (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null);
   var color = (x) => typeof x === "string" && /^#[0-9a-f]{6}$/i.test(x);
@@ -3972,7 +3972,7 @@
     return out;
   }
 
-  // storage.js
+  // src/storage.js
   function validTime(pace2) {
     if (pace2 === "0") return true;
     if (typeof pace2 !== "string" || !/^([1-9]\d{0,2})\+(0|[1-9]\d{0,2})$/.test(pace2))
@@ -6030,7 +6030,7 @@
     };
   }
 
-  // material.ts
+  // src/material.ts
   var roles2 = {
     p: "pawn",
     n: "knight",
@@ -6066,7 +6066,7 @@
     return (diff2.white.queen - diff2.black.queen) * 9 + (diff2.white.rook - diff2.black.rook) * 5 + (diff2.white.bishop - diff2.black.bishop) * 3 + (diff2.white.knight - diff2.black.knight) * 3 + (diff2.white.pawn - diff2.black.pawn);
   }
 
-  // engine.js
+  // src/engine.js
   var version = defaultVersion;
   function selectEngine(next) {
     if (version === next) return;
@@ -6225,7 +6225,7 @@
     else queued = job;
   }
 
-  // lan-sync.js
+  // src/lan-sync.js
   var validMove = (move3) => typeof move3 === "string" && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move3);
   var decode = (move3) => ({
     from: move3.slice(0, 2),
@@ -6713,7 +6713,7 @@
     }
   };
 
-  // game.js
+  // src/game.js
   var icons = {
     Sun,
     Moon,

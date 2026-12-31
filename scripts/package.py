@@ -6,21 +6,23 @@ build output (dist/, staging/, *.exe) and editor junk can never leak in.
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-ROOT = Path(__file__).resolve().parent
-ROOT_FILES = {
-    "stockfish-18-source.zip", "stockfish-19-source.zip", "frame_windows.go",
-    "i18n.js", "i18n.test.js", "engines.js",
-    "analysis.js", "analysis.test.js", "sound.js", "fullscreen_windows.go",
-    "BRANDING.md", "CREDITS.md", "LICENSE", "README.md", "RELEASING.md", "ROADMAP.md",
-    "app.manifest", "carve.cjs", "check_branding.py", "display-prefs.js",
-    "display-prefs.test.js", "display.js",
-    "engine.js", "engine.test.js", "game.js", "go.mod",
-    "go.sum", "icon.ico", "icon.svg", "js-sources.zip", "main_linux.go",
-    "main_windows.go", "lan-sync.js", "lan-sync.test.js", "material.ts",
-    "package-lock.json", "package.json", "package.py", "package_test.py",
-    "persistence.go", "rsrc_windows_amd64.syso", "server.go", "server_test.go",
-    "stockfish-source.zip", "storage.js", "storage.test.js", "timber.cjs",
-    "winres.json",
+ROOT = Path(__file__).resolve().parents[1]
+PROJECT_FILES = {
+    "CREDITS.md", "LICENSE", "README.md", "go.mod", "go.sum",
+    "package-lock.json", "package.json", "winres.json", "rsrc_windows_amd64.syso",
+    "frame_windows.go", "fullscreen_windows.go", "main_linux.go", "main_windows.go",
+    "persistence.go", "server.go", "server_test.go",
+    "assets/app.manifest", "assets/icon.ico", "assets/icon.svg",
+    "docs/BRANDING.md", "docs/RELEASING.md", "docs/ROADMAP.md",
+    "scripts/carve.cjs", "scripts/check_branding.py", "scripts/package.py", "scripts/timber.cjs",
+    "src/analysis.js", "src/display-prefs.js", "src/display.js", "src/engine.js",
+    "src/engines.js", "src/game.js", "src/i18n.js", "src/lan-sync.js",
+    "src/material.ts", "src/sound.js", "src/storage.js",
+    "tests/analysis.test.js", "tests/display-prefs.test.js", "tests/engine.test.js",
+    "tests/i18n.test.js", "tests/lan-sync.test.js", "tests/package_test.py",
+    "tests/storage.test.js", "tests/theme.test.js",
+    "third_party/js-sources.zip", "third_party/stockfish-source.zip",
+    "third_party/stockfish-18-source.zip", "third_party/stockfish-19-source.zip",
 }
 README_ASSETS = {
     "docs/readme/analysis.svg",
@@ -50,7 +52,7 @@ APP_FILES = {
     "app/stockfish-19-lite-single.js", "app/stockfish-19-lite-single.wasm",
     "app/mono.woff2", "app/stockfish-17.1-lite-single-03e3232.js",
     "app/stockfish-17.1-lite-single-03e3232.wasm", "app/style.css",
-    "app/theme.css", "app/theme.js", "app/theme.test.js",
+    "app/theme.css", "app/theme.js",
 }
 APP_FILES.update(
     f"app/{directory}/{color}{piece}.svg"
@@ -69,13 +71,8 @@ VENDOR_ROOTS = {
 }
 VENDOR_SUFFIXES = {".dll", ".go", ".s", ".syso"}
 VENDOR_DOCS = {"AUTHORS", "CONTRIBUTORS", "LICENSE", "PATENTS", "README.md"}
-REQUIRED_FILES = {
-    "stockfish-18-source.zip", "stockfish-19-source.zip",
-    "app/stockfish-18-lite-single.js", "app/stockfish-18-lite-single.wasm",
-    "app/stockfish-19-lite-single.js", "app/stockfish-19-lite-single.wasm",
-    "CREDITS.md", "LICENSE", "README.md", "app/bundle.js", "app/index.html",
-    "app/theme.css", "app/theme.js", "go.mod", "server.go",
-    "stockfish-source.zip", "vendor/modules.txt", "licenses/Copying.txt",
+REQUIRED_FILES = PROJECT_FILES | README_ASSETS | APP_FILES | INSTALLER_FILES | {
+    "vendor/modules.txt", "licenses/Copying.txt",
 }
 
 
@@ -84,8 +81,8 @@ def allowed(path):
     rel = Path(path)
     if rel.is_absolute() or not rel.parts or any(part.startswith(".") for part in rel.parts):
         return False
-    if len(rel.parts) == 1:
-        return rel.name in ROOT_FILES
+    if rel.as_posix() in PROJECT_FILES:
+        return True
     top = rel.parts[0]
     if top == "docs":
         return rel.as_posix() in README_ASSETS
@@ -106,7 +103,7 @@ def allowed(path):
 
 
 def archive_paths(root=ROOT):
-    candidates = [root / name for name in ROOT_FILES | README_ASSETS]
+    candidates = [root / name for name in PROJECT_FILES | README_ASSETS]
     for directory in ("app", "installer", "licenses", "vendor"):
         if (root / directory).is_dir():
             candidates.extend((root / directory).rglob("*"))

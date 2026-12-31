@@ -32,7 +32,7 @@ Walnut64 branding, Windows packaging and migration of existing games and prefere
 
 ## Compatibility and release requirements
 - Keep legacy game JSON compatible and migrate without overwriting a newer save.
-- Preserve Stockfish attribution, `stockfish-source.zip`, all notices in `licenses/`, and AGPL source-distribution obligations.
+- Preserve Stockfish attribution, `third_party/stockfish-source.zip`, all notices in `licenses/`, and AGPL source-distribution obligations.
 - Never silently change existing chess rules, casual timeout rules or LAN trust boundaries, and do not require online services.
 - Run JavaScript tests, the reproducible UI build, source packaging tests, Go tests and the Windows cross-build before merging a release.
 - Changes are reviewed in a pull request before merging.

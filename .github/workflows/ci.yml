@@ -27,11 +27,11 @@ jobs:
       # from source on every run so a stale committed copy can never ship.
       - run: npm run build
       - run: npm test
-      - run: python check_branding.py
+      - run: python scripts/check_branding.py
       - run: go run github.com/tc-hib/go-winres@latest make --in winres.json --arch amd64
-      - run: python package.py
-      - run: python check_branding.py --zip source.zip
-      - run: python -B -m unittest package_test.py
+      - run: python scripts/package.py
+      - run: python scripts/check_branding.py --zip source.zip
+      - run: python -B -m unittest discover -s tests -p "*_test.py"
       - run: go test -mod=vendor ./...
       - run: go test -race -mod=vendor ./...
       - run: GOOS=windows GOARCH=amd64 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o "$RUNNER_TEMP/Walnut64.exe" .

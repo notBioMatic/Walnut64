@@ -7,5 +7,5 @@ staging/
 .env
 .env.*
 
-# Rebuild the embedded source from this checkout with python package.py.
+# Rebuild the embedded source from this checkout with python scripts/package.py.
 /source.zip

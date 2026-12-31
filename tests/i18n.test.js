@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { locales, messages, moveCount, tr } from "./i18n.js";
-import { sanitizePreferences } from "./storage.js";
+import { locales, messages, moveCount, tr } from "../src/i18n.js";
+import { sanitizePreferences } from "../src/storage.js";
 
 test("each UI message has three nonempty translations and matching placeholders", () => {
   for (const [key, values] of messages) {
@@ -13,7 +13,7 @@ test("each UI message has three nonempty translations and matching placeholders"
     }
   }
   const html = readFileSync(
-    new URL("./app/index.html", import.meta.url),
+    new URL("../app/index.html", import.meta.url),
     "utf8",
   );
   for (const [, key] of html.matchAll(/(?:title|aria-label)="([^"]+)"/g))

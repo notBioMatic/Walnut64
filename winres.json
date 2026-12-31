@@ -1,7 +1,7 @@
 {
   "RT_GROUP_ICON": {
     "#2": {
-      "0000": "icon.ico"
+      "0000": "assets/icon.ico"
     }
   },
   "RT_MANIFEST": {

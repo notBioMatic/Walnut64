@@ -30,11 +30,11 @@ New-Item -ItemType Directory dist | Out-Null
 Invoke-Step npm @("ci")
 Invoke-Step npm @("run", "build")
 if (-not $SkipTests) { Invoke-Step npm @("test") }
-Invoke-Step python @("check_branding.py")
+Invoke-Step python @("scripts/check_branding.py")
 Invoke-Step go @("run", "github.com/tc-hib/go-winres@latest", "make", "--in", "winres.json", "--arch", "amd64")
-Invoke-Step python @("package.py")
-Invoke-Step python @("check_branding.py", "--zip", "source.zip")
-Invoke-Step python @("-B", "-m", "unittest", "package_test.py")
+Invoke-Step python @("scripts/package.py")
+Invoke-Step python @("scripts/check_branding.py", "--zip", "source.zip")
+Invoke-Step python @("-B", "-m", "unittest", "discover", "-s", "tests", "-p", "*_test.py")
 
 $env:GOOS = "windows"; $env:GOARCH = "amd64"
 Invoke-Step go @("build", "-mod=vendor", "-buildvcs=false", "-trimpath", "-ldflags=-s -w -H=windowsgui", "-o", "dist\Walnut64.exe", ".")

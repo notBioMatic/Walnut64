@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DEFAULT_DISPLAY, sanitizeDisplay, resolveMode, rgba} from './display-prefs.js';
+import {DEFAULT_DISPLAY, sanitizeDisplay, resolveMode, rgba} from '../src/display-prefs.js';
 
 test('legacy saves default to light mode', () => assert.deepEqual(sanitizeDisplay(undefined), {...DEFAULT_DISPLAY}));
 test('strict validation rejects malformed values', () => {

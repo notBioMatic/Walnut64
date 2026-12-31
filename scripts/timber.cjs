@@ -62,7 +62,7 @@ for (let tile = 0; tile < 64; tile++) {
   }
 }
 fs.writeFileSync(
-  "app/grain.png",
+  require("node:path").join(__dirname, "..", "app", "grain.png"),
   Buffer.concat([
     Buffer.from("89504e470d0a1a0a", "hex"),
     chunk(
