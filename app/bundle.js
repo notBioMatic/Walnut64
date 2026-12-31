@@ -3591,6 +3591,7 @@
   // src/i18n.js
   var locales = ["en", "az", "tr", "ru"];
   var messages = /* @__PURE__ */ new Map([
+    ["Evaluation bar", ["Qiym\u0259tl\u0259ndirm\u0259 zola\u011F\u0131", "De\u011Ferlendirme \xE7ubu\u011Fu", "\u0428\u043A\u0430\u043B\u0430 \u043E\u0446\u0435\u043D\u043A\u0438"]],
     ["{move} recaptures on {square} after {prior}.", ["{move} gedi\u015Fi il\u0259 {square} xanas\u0131nda cavab z\u0259rb\u0259si endirilir (\u0259vv\u0259lki gedi\u015F {prior}).", "{move} ile {square} karesinde ta\u015F geri al\u0131n\u0131r (\xF6nceki hamle {prior}).", "\u0425\u043E\u0434 {move} \u043E\u0442\u044B\u0433\u0440\u044B\u0432\u0430\u0435\u0442 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B \u043D\u0430 \u043F\u043E\u043B\u0435 {square} \u043F\u043E\u0441\u043B\u0435 {prior}."]],
     ["{side} is still worse, but this line limits further losses.", ["{side} h\u0259l\u0259 d\u0259 z\u0259if m\xF6vqed\u0259dir, amma bu variant \u0259lav\u0259 itkil\u0259ri azald\u0131r.", "{side} h\xE2l\xE2 dezavantajl\u0131 ancak bu devam yolu daha fazla kayb\u0131 s\u0131n\u0131rl\u0131yor.", "{side} \u0432\u0441\u0451 \u0435\u0449\u0451 \u0441\u0442\u043E\u044F\u0442 \u0445\u0443\u0436\u0435, \u043D\u043E \u044D\u0442\u043E\u0442 \u0432\u0430\u0440\u0438\u0430\u043D\u0442 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0438\u0432\u0430\u0435\u0442 \u0434\u0430\u043B\u044C\u043D\u0435\u0439\u0448\u0438\u0435 \u043F\u043E\u0442\u0435\u0440\u0438."]],
     ["After {reply}, the recapture {response} is available.", ["{reply} gedi\u015Find\u0259n sonra {response} il\u0259 fiquru geri almaq olar.", "{reply} sonras\u0131nda {response} ile ta\u015F geri al\u0131nabilir.", "\u041F\u043E\u0441\u043B\u0435 {reply} \u043C\u043E\u0436\u043D\u043E \u043E\u0442\u0432\u0435\u0442\u0438\u0442\u044C \u0432\u0437\u044F\u0442\u0438\u0435\u043C {response}."]],
@@ -3872,7 +3873,7 @@
     ["Shortcuts", ["Q\u0131sayol d\xFCym\u0259l\u0259ri", "K\u0131sayollar", "\u0413\u043E\u0440\u044F\u0447\u0438\u0435 \u043A\u043B\u0430\u0432\u0438\u0448\u0438"]],
     ["Analysis", ["T\u0259hlil", "Analiz", "\u0410\u043D\u0430\u043B\u0438\u0437"]],
     ["Multiplayer", ["\u0130ki n\u0259f\u0259rlik oyun", "\u0130ki ki\u015Filik oyun", "\u0418\u0433\u0440\u0430 \u0432\u0434\u0432\u043E\u0451\u043C"]],
-    ["Open source \xB7 v2.8.0", ["A\xE7\u0131q m\u0259nb\u0259 kodu \xB7 v2.8.0", "A\xE7\u0131k kaynak \xB7 v2.8.0", "\u041E\u0442\u043A\u0440\u044B\u0442\u044B\u0439 \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u043A\u043E\u0434 \xB7 v2.8.0"]],
+    ["Open source \xB7 v2.8.1", ["A\xE7\u0131q m\u0259nb\u0259 kodu \xB7 v2.8.1", "A\xE7\u0131k kaynak \xB7 v2.8.1", "\u041E\u0442\u043A\u0440\u044B\u0442\u044B\u0439 \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u043A\u043E\u0434 \xB7 v2.8.1"]],
     ["Source code and licenses", ["M\u0259nb\u0259 kodu v\u0259 lisenziyalar", "Kaynak kodu ve lisanslar", "\u0418\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u043A\u043E\u0434 \u0438 \u043B\u0438\u0446\u0435\u043D\u0437\u0438\u0438"]],
     ["Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.", ["Gedi\u015F etm\u0259k \xFC\xE7\xFCn fiqura, sonra xanaya klikl\u0259yin v\u0259 ya fiquru s\xFCr\xFC\u015Fd\xFCr\xFCn. Qalaqurma \xFC\xE7\xFCn \u015Fah\u0131 iki xana h\u0259r\u0259k\u0259t etdirin. Ox \xE7\u0259km\u0259k \xFC\xE7\xFCn si\xE7an\u0131n sa\u011F d\xFCym\u0259sini bas\u0131l\u0131 saxlay\u0131b s\xFCr\xFC\u015Fd\xFCr\xFCn. Xanan\u0131 i\u015Far\u0259l\u0259m\u0259k \xFC\xE7\xFCn \xFCz\u0259rin\u0259 sa\u011F d\xFCym\u0259 il\u0259 klikl\u0259yin.", "Hamle yapmak i\xE7in ta\u015Fa ve ard\u0131ndan kareye t\u0131klay\u0131n veya ta\u015F\u0131 s\xFCr\xFCkleyin. Rok yapmak i\xE7in \u015Fah\u0131 iki kare hareket ettirin. Ok \xE7izmek i\xE7in sa\u011F tu\u015Fla s\xFCr\xFCkleyin, kareyi i\u015Faretlemek i\xE7in sa\u011F t\u0131klay\u0131n.", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u0444\u0438\u0433\u0443\u0440\u0443, \u0437\u0430\u0442\u0435\u043C \u043D\u0430 \u043F\u043E\u043B\u0435 \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0442\u0430\u0449\u0438\u0442\u0435 \u0435\u0451. \u0414\u043B\u044F \u0440\u043E\u043A\u0438\u0440\u043E\u0432\u043A\u0438 \u043F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u0435 \u043A\u043E\u0440\u043E\u043B\u044F \u043D\u0430 \u0434\u0432\u0430 \u043F\u043E\u043B\u044F. \u0427\u0442\u043E\u0431\u044B \u043D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u0442\u044C \u0441\u0442\u0440\u0435\u043B\u043A\u0443, \u043F\u0440\u043E\u0442\u044F\u043D\u0438\u0442\u0435 \u043C\u044B\u0448\u044C \u0441 \u0437\u0430\u0436\u0430\u0442\u043E\u0439 \u043F\u0440\u0430\u0432\u043E\u0439 \u043A\u043D\u043E\u043F\u043A\u043E\u0439. \u041F\u0440\u0430\u0432\u044B\u0439 \u0449\u0435\u043B\u0447\u043E\u043A \u043E\u0442\u043C\u0435\u0447\u0430\u0435\u0442 \u043F\u043E\u043B\u0435."]],
     ["F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.", ["F11 tam ekran rejimini d\u0259yi\u015Fir. P komp\xFCterl\u0259 oyuna fasil\u0259 verir. R\u0259qibin n\xF6vb\u0259sind\u0259 gedi\u015Fi \u0259vv\u0259lc\u0259d\u0259n se\xE7\u0259, Esc il\u0259 l\u0259\u011Fv ed\u0259 bil\u0259rsiniz. B diqq\u0259t rejimini d\u0259yi\u015Fir, F taxtan\u0131 \xE7evirir, U gedi\u015Fi geri al\u0131r, H ipucu verir. \u2190 v\u0259 \u2192 il\u0259 gedi\u015Fl\u0259r\u0259 bax\u0131n, End il\u0259 oyuna qay\u0131d\u0131n. Saat a\u011Flar\u0131n ilk gedi\u015Find\u0259n sonra i\u015F\u0259 d\xFC\u015F\xFCr v\u0259 bax\u0131\u015F zaman\u0131 dayanm\u0131r.", "F11 tam ekran\u0131 a\xE7\u0131p kapat\u0131r. P bilgisayara kar\u015F\u0131 oyunu duraklat\u0131r. Rakibinizin s\u0131ras\u0131nda \xF6n hamle yapabilir, Esc ile iptal edebilirsiniz. B odak modunu de\u011Fi\u015Ftirir, F tahtay\u0131 \xE7evirir, U hamleyi geri al\u0131r, H ipucu verir. \u2190 ve \u2192 ile hamleleri inceleyin, End ile oyuna d\xF6n\xFCn. Saat beyaz\u0131n ilk hamlesinden sonra ba\u015Flar ve inceleme s\u0131ras\u0131nda durmaz.", "F11 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u043F\u043E\u043B\u043D\u043E\u044D\u043A\u0440\u0430\u043D\u043D\u044B\u0439 \u0440\u0435\u0436\u0438\u043C. P \u0441\u0442\u0430\u0432\u0438\u0442 \u0438\u0433\u0440\u0443 \u0441 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u043E\u043C \u043D\u0430 \u043F\u0430\u0443\u0437\u0443. \u041D\u0430 \u0445\u043E\u0434\u0443 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u043C\u043E\u0436\u043D\u043E \u0441\u0434\u0435\u043B\u0430\u0442\u044C \u043F\u0440\u0435\u0434\u0445\u043E\u0434, \u0430 \u043A\u043B\u0430\u0432\u0438\u0448\u0435\u0439 Esc \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0435\u0433\u043E. B \u0432\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u0440\u0435\u0436\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0430, F \u0440\u0430\u0437\u0432\u043E\u0440\u0430\u0447\u0438\u0432\u0430\u0435\u0442 \u0434\u043E\u0441\u043A\u0443, U \u043E\u0442\u043C\u0435\u043D\u044F\u0435\u0442 \u0445\u043E\u0434, H \u0434\u0430\u0451\u0442 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0443. \u0414\u043B\u044F \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u2190 \u0438 \u2192, \u0434\u043B\u044F \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430 \u043A \u0438\u0433\u0440\u0435 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 End. \u0427\u0430\u0441\u044B \u0438\u0434\u0443\u0442 \u0441 \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u0445\u043E\u0434\u0430 \u0431\u0435\u043B\u044B\u0445 \u0438 \u043D\u0435 \u043E\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0440\u0438 \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435."]],
@@ -4051,7 +4052,7 @@
           button.textContent = tr("Analyze");
           button.onclick = () => {
             try {
-              open(importOnline(row, info));
+              open(importOnline(row, info), row);
             } catch {
               button.disabled = true;
               details.textContent = tr("This game cannot be imported.");
@@ -4366,6 +4367,137 @@
     return { reason, lines };
   }
 
+  // src/board-extras.js
+  function barAllowed(enabled, mode2, result2) {
+    return enabled && (mode2 !== "lan" || !!result2);
+  }
+  function barState(value, face2) {
+    const cp = value?.cp ?? 0;
+    const white = value?.mate || value?.mated ? cp > 0 ? 100 : 0 : 50 + 48 * Math.tanh(cp / 500);
+    const text = !value ? "\u2026" : value.mated ? cp < 0 ? "0\u20131" : "1\u20130" : value.mate ? "M" + Math.abs(value.mate) : Math.abs(cp / 100).toFixed(1);
+    return {
+      white,
+      flipped: face2 === "b",
+      ahead: cp < 0 ? "b" : "w",
+      text
+    };
+  }
+  function boardMeter(element, engine, format) {
+    let key, timeout, last, face2;
+    function paint(value) {
+      last = value;
+      const state2 = barState(value, face2);
+      element.style.setProperty("--white", state2.white + "%");
+      element.classList.toggle("flipped", state2.flipped);
+      element.classList.toggle("blackAhead", state2.ahead === "b");
+      element.querySelector("span").textContent = state2.text;
+      element.title = tr("Evaluation bar") + " \xB7 " + tr("White") + " " + format(value);
+      element.setAttribute("aria-valuenow", Math.round(state2.white));
+      element.setAttribute("aria-valuetext", element.title);
+    }
+    function stop2() {
+      clearTimeout(timeout);
+      engine.cancel();
+      key = last = void 0;
+    }
+    return ({ enabled, orientation, fen, version: version2, score, liveStudy }) => {
+      element.hidden = !enabled;
+      document.body.classList.toggle("withMeter", enabled);
+      if (!enabled) {
+        if (key) stop2();
+        return;
+      }
+      face2 = orientation;
+      if (score || liveStudy) {
+        if (key) stop2();
+        paint(score);
+        return;
+      }
+      const next = version2 + " " + fen;
+      if (key === next) {
+        paint(last);
+        return;
+      }
+      stop2();
+      key = next;
+      paint();
+      timeout = setTimeout(
+        () => engine.run(
+          [fen],
+          (_, value) => {
+            if (key === next) paint(value);
+          },
+          () => {
+            if (key === next) {
+              element.querySelector("span").textContent = "\u2013";
+              element.title = tr("Stockfish analysis unavailable. Try again.");
+              element.setAttribute("aria-valuetext", element.title);
+            }
+          }
+        ),
+        140
+      );
+    };
+  }
+  function playerBadge(players, color2) {
+    const badge = document.createElement("span");
+    badge.className = "profilePic " + color2;
+    const name2 = players[color2];
+    badge.textContent = name2.slice(0, 2).toUpperCase();
+    badge.setAttribute("aria-hidden", "true");
+    if (players[color2 + "Image"]) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.onerror = () => image.remove();
+      image.src = players[color2 + "Image"];
+      badge.append(image);
+    }
+    return badge;
+  }
+  function nameplate(root, players, color2) {
+    root.hidden = !players;
+    if (!players) {
+      root.replaceChildren();
+      return;
+    }
+    const name2 = document.createElement("strong"), side2 = document.createElement("span"), site = document.createElement("small");
+    name2.textContent = name2.title = players[color2];
+    side2.textContent = tr(color2 === "white" ? "White" : "Black");
+    site.textContent = players.site;
+    root.replaceChildren(playerBadge(players, color2), name2, side2, site);
+  }
+  async function fetchPortraits(players, row, request, ready3) {
+    const site = players.site === "Lichess" ? "lichess" : "chess";
+    for (const color2 of ["white", "black"]) {
+      const flair = row[color2 + "Flair"];
+      if (site === "lichess" && !flair) continue;
+      try {
+        const blob = await request({ site, username: players[color2], flair });
+        if (!blob?.size) continue;
+        const image = await createImageBitmap(blob);
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 64;
+        const size = Math.min(image.width, image.height);
+        canvas.getContext("2d").drawImage(
+          image,
+          (image.width - size) / 2,
+          (image.height - size) / 2,
+          size,
+          size,
+          0,
+          0,
+          64,
+          64
+        );
+        image.close();
+        const data = canvas.toDataURL("image/webp", 0.78);
+        if (data.length <= 8192 && data.startsWith("data:image/webp;base64,"))
+          ready3(color2, data);
+      } catch {
+      }
+    }
+  }
+
   // src/sound.js
   var ctx;
   var samples = /* @__PURE__ */ new Map();
@@ -4476,6 +4608,7 @@
     "Lilac"
   ]);
   var booleanPreferences = [
+    "evalBar",
     "premove",
     "tick",
     "warning",
@@ -4540,6 +4673,9 @@
     prefs2.design = 2;
     return prefs2;
   }
+  function thumbnail(value) {
+    return typeof value === "string" && value.length <= 8192 && /^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+={0,2}$/.test(value);
+  }
   function sanitizeRecord(value) {
     if (!object(value) || !["cpu", "local", "lan", "review"].includes(value.mode) || !["w", "b"].includes(value.side) || !validTime(value.pace) || !Number.isInteger(value.level) || value.level < 1 || value.level > 10 || !Array.isArray(value.moves) || value.moves.length > 1e4 || !value.moves.every(
       (move3) => typeof move3 === "string" && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move3)
@@ -4556,7 +4692,9 @@
         players: {
           white: value.players.white,
           black: value.players.black,
-          site: value.players.site
+          site: value.players.site,
+          ...thumbnail(value.players.whiteImage) ? { whiteImage: value.players.whiteImage } : {},
+          ...thumbnail(value.players.blackImage) ? { blackImage: value.players.blackImage } : {}
         }
       } : {},
       mode: value.mode,
@@ -7367,6 +7505,7 @@
     locale: "en",
     level: 3,
     premove: true,
+    evalBar: true,
     pack: "Wood",
     mix: {},
     tick: false,
@@ -7740,6 +7879,7 @@
       drawable: { autoShapes: [] }
     });
     paintLastMove(m);
+    paintNames();
     showPlayer("top", other(face), fen);
     showPlayer("bottom", face, fen);
     $("lastText").textContent = m ? tr("Last move") + "  " + Math.ceil(cursor / 2) + (m.color === "b" ? "..." : ". ") + m.san : tr("Starting position");
@@ -8278,7 +8418,7 @@
   function settings() {
     modal(
       "Settings",
-      '<label for="locale">Language</label><select id="locale"><option value="en">English</option><option value="az">Az\u0259rbaycanca</option><option value="tr">T\xFCrk\xE7e</option><option value="ru">\u0420\u0443\u0441\u0441\u043A\u0438\u0439</option></select>' + enginePicker() + '<label for="theme">Board theme</label><select id="theme">' + Object.keys(themes2).map((t) => "<option>" + t + "</option>").join("") + '</select><label for="pieceSet">Pieces</label><select id="pieceSet"><option>Carved</option><option>Classic</option><option>Silhouette</option><option>Pewter</option></select><label for="pack">Sound pack</label><select id="pack"><option>Wood</option><option>Felt</option><option>Original</option></select><div class="row"><label for="volume">Sound volume</label><output id="vol"></output></div><input type="range" id="volume" min="0" max="100"><details><summary>Individual volumes</summary>' + Object.entries(channels).map(
+      '<label for="locale">Language</label><select id="locale"><option value="en">English</option><option value="az">Az\u0259rbaycanca</option><option value="tr">T\xFCrk\xE7e</option><option value="ru">\u0420\u0443\u0441\u0441\u043A\u0438\u0439</option></select>' + enginePicker() + '<label class="row option">Evaluation bar<input type="checkbox" id="evalBar"></label><label for="theme">Board theme</label><select id="theme">' + Object.keys(themes2).map((t) => "<option>" + t + "</option>").join("") + '</select><label for="pieceSet">Pieces</label><select id="pieceSet"><option>Carved</option><option>Classic</option><option>Silhouette</option><option>Pewter</option></select><label for="pack">Sound pack</label><select id="pack"><option>Wood</option><option>Felt</option><option>Original</option></select><div class="row"><label for="volume">Sound volume</label><output id="vol"></output></div><input type="range" id="volume" min="0" max="100"><details><summary>Individual volumes</summary>' + Object.entries(channels).map(
         ([id, title]) => '<label class="row">' + title + '<input type="range" id="mix' + id + '" min="0" max="100"><output id="gain' + id + '"></output></label>'
       ).join("") + "</details>" + [
         ["tick", "Clock ticking"],
@@ -8365,6 +8505,7 @@
           "tick",
           "warning",
           "premove",
+          "evalBar",
           "arrow",
           "grain",
           "coords",
@@ -8387,14 +8528,39 @@
   function help() {
     modal(
       "Walnut64",
-      '<p>\xA9 Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada \xB7 AGPL-3.0-or-later</p><p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Analysis</strong><br>Evaluate shows the position from White\u2019s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import a PGN or search Chess.com and Lichess by username in My games.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.8.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.</p><p><a href="/source.zip" download="Walnut64-2.8.0-source.zip">Source code and licenses</a></p>'
+      '<p>\xA9 Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada \xB7 AGPL-3.0-or-later</p><p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Analysis</strong><br>Evaluate shows the position from White\u2019s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import a PGN or search Chess.com and Lichess by username in My games.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.8.1</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.</p><p><a href="/source.zip" download="Walnut64-2.8.1-source.zip">Source code and licenses</a></p>'
     );
   }
-  function openImport(item) {
+  function paintNames() {
+    const players = archived?.players;
+    document.body.classList.toggle("imported", !!players);
+    nameplate($("upperPlayer"), players, full(other(face)));
+    nameplate($("lowerPlayer"), players, full(face));
+  }
+  async function requestPortrait(query) {
+    const response = await fetch("/api?action=portrait", {
+      method: "POST",
+      headers: { "X-Desk": desk },
+      body: JSON.stringify(query)
+    });
+    if (response.ok) return response.blob();
+  }
+  function openImport(item, row) {
     if (mode === "lan" && !result)
       return tip("Finish this LAN game before opening another.");
     library = [item, ...library.filter((g) => g.id !== item.id)].slice(0, 50);
-    if (reset("review", item.side, "0", item)) study(true);
+    if (!reset("review", item.side, "0", item)) return;
+    study(true);
+    if (!item.players || !row) return;
+    fetchPortraits(item.players, row, requestPortrait, (color2, image) => {
+      if (!library.includes(item)) return;
+      item.players[color2 + "Image"] = image;
+      if (archived?.id === item.id) {
+        archived.players[color2 + "Image"] = image;
+        paintNames();
+      }
+      save();
+    });
   }
   function onlineSearch() {
     modal(
@@ -8459,6 +8625,15 @@
               item
             );
           };
+          if (item.players) {
+            const pair = document.createElement("span");
+            pair.className = "profilePair";
+            pair.append(
+              playerBadge(item.players, "white"),
+              playerBadge(item.players, "black")
+            );
+            div.append(pair);
+          }
           div.append(text, btn);
           root.append(div);
         }
@@ -8739,6 +8914,7 @@
     return (value.cp > 0 ? "+" : "") + (value.cp / 100).toFixed(2);
   }
   function paintStudy() {
+    refreshMeter();
     const previous = grades[cursor], current2 = scores[cursor];
     $("evaluation").textContent = scoreText(current2);
     $("whiteShare").style.width = 50 + 50 * Math.tanh((current2?.cp || 0) / 500) + "%";
@@ -8828,6 +9004,23 @@
     button.dataset.grade = g.label;
     button.title = tr(g.label) + " \xB7 " + tr("Best") + " " + scores[i - 1].san;
   }
+  var updateMeter = boardMeter(
+    $("boardMeter"),
+    evaluator(() => prefs.engine),
+    scoreText
+  );
+  function refreshMeter() {
+    const enabled = barAllowed(prefs.evalBar, mode, result);
+    $("meter").hidden = !enabled;
+    updateMeter({
+      enabled,
+      orientation: face,
+      version: prefs.engine,
+      fen: cursor ? line[cursor - 1].after : new Chess().fen(),
+      score: studying ? scores[cursor] : null,
+      liveStudy: studying && !result
+    });
+  }
   function updateStudy() {
     $("analysis").hidden = !studying;
     $("analysisEngine").textContent = "Stockfish " + prefs.engine;
@@ -8835,6 +9028,7 @@
     document.body.classList.toggle("studying", studying);
     document.body.classList.toggle("report", studying && !!result);
     if (!studying) {
+      refreshMeter();
       for (const b of $("moves").querySelectorAll("[data-grade]")) {
         delete b.dataset.grade;
         b.removeAttribute("title");

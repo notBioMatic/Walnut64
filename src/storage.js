@@ -27,6 +27,7 @@ const themes = new Set([
   "Lilac",
 ]);
 const booleanPreferences = [
+  "evalBar",
   "premove",
   "tick",
   "warning",
@@ -107,6 +108,14 @@ export function sanitizePreferences(value, defaults) {
   return prefs;
 }
 
+function thumbnail(value) {
+  return (
+    typeof value === "string" &&
+    value.length <= 8192 &&
+    /^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+={0,2}$/.test(value)
+  );
+}
+
 export function sanitizeRecord(value) {
   if (
     !object(value) ||
@@ -155,6 +164,12 @@ export function sanitizeRecord(value) {
             white: value.players.white,
             black: value.players.black,
             site: value.players.site,
+            ...(thumbnail(value.players.whiteImage)
+              ? { whiteImage: value.players.whiteImage }
+              : {}),
+            ...(thumbnail(value.players.blackImage)
+              ? { blackImage: value.players.blackImage }
+              : {}),
           },
         }
       : {}),

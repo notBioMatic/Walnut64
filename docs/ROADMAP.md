@@ -1,5 +1,10 @@
 # Walnut64 roadmap
 
+## 2.8.1
+
+- Toggle the board evaluation bar in Settings. Live LAN games keep engine assistance disabled.
+- Show usernames, Chess.com avatars and Lichess flair on imported games, with offline thumbnails.
+
 ## 2.8.0
 
 - Find public Chess.com and Lichess games by username and month, then review a selected game offline.

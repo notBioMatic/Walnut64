@@ -120,7 +120,7 @@ func (d *desk) handler(addr string, lan *room) http.Handler {
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://"+addr+"; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://"+addr+"; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
 		switch r.URL.Path {
 		case "/play":
 			rm := lan
@@ -137,6 +137,10 @@ func (d *desk) handler(addr string, lan *room) http.Handler {
 		case "/api":
 			if lan != nil || r.Method != "POST" || !sameToken(r.Header.Get("X-Desk"), d.key) {
 				http.Error(w, "Forbidden", 403)
+				return
+			}
+			if r.URL.Query().Get("action") == "portrait" {
+				d.lookup.portrait(w, r)
 				return
 			}
 			if r.URL.Query().Get("action") == "publicGames" {
@@ -227,7 +231,7 @@ func (d *desk) handler(addr string, lan *room) http.Handler {
 				http.NotFound(w, r)
 			}
 		case "/source.zip":
-			w.Header().Set("Content-Disposition", "attachment; filename=Walnut64-2.8.0-source.zip")
+			w.Header().Set("Content-Disposition", "attachment; filename=Walnut64-2.8.1-source.zip")
 			http.FileServer(http.FS(assets)).ServeHTTP(w, r)
 		default:
 			if r.Method != "GET" && r.Method != "HEAD" {

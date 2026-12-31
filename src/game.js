@@ -1,6 +1,13 @@
 import { connectSearch, searchPanel } from "./online.js";
 import { reviewGraph } from "./graph.js";
 import { explain } from "./coach.js";
+import {
+  barAllowed,
+  boardMeter,
+  nameplate,
+  playerBadge,
+  fetchPortraits,
+} from "./board-extras.js";
 import { defaultVersion, versions } from "./engines.js";
 import { tr, localize, setLocale, moveCount, locales } from "./i18n.js";
 import { evaluator, grade, readGame, summarize } from "./analysis.js";
@@ -243,6 +250,7 @@ let prefs = {
     locale: "en",
     level: 3,
     premove: true,
+    evalBar: true,
     pack: "Wood",
     mix: {},
     tick: false,
@@ -693,6 +701,7 @@ function render() {
     drawable: { autoShapes: [] },
   });
   paintLastMove(m);
+  paintNames();
   showPlayer("top", other(face), fen);
   showPlayer("bottom", face, fen);
   $("lastText").textContent = m
@@ -1401,6 +1410,7 @@ function settings() {
     "Settings",
     '<label for="locale">Language</label><select id="locale"><option value="en">English</option><option value="az">Azərbaycanca</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select>' +
       enginePicker() +
+      '<label class="row option">Evaluation bar<input type="checkbox" id="evalBar"></label>' +
       '<label for="theme">Board theme</label><select id="theme">' +
       Object.keys(themes)
         .map((t) => "<option>" + t + "</option>")
@@ -1514,6 +1524,7 @@ function settings() {
         "tick",
         "warning",
         "premove",
+        "evalBar",
         "arrow",
         "grain",
         "coords",
@@ -1541,15 +1552,41 @@ function help() {
       "<p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent’s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use ← and → to review, then End to return to play. Clocks start after White’s first move and run during review.</p>" +
       "<p><strong>Analysis</strong><br>Evaluate shows the position from White’s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import a PGN or search Chess.com and Lichess by username in My games.</p>" +
       "<p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p>" +
-      "<p><strong>Open source · v2.8.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.</p>" +
-      '<p><a href="/source.zip" download="Walnut64-2.8.0-source.zip">Source code and licenses</a></p>',
+      "<p><strong>Open source · v2.8.1</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.</p>" +
+      '<p><a href="/source.zip" download="Walnut64-2.8.1-source.zip">Source code and licenses</a></p>',
   );
 }
-function openImport(item) {
+function paintNames() {
+  const players = archived?.players;
+  document.body.classList.toggle("imported", !!players);
+  nameplate($("upperPlayer"), players, full(other(face)));
+  nameplate($("lowerPlayer"), players, full(face));
+}
+
+async function requestPortrait(query) {
+  const response = await fetch("/api?action=portrait", {
+    method: "POST",
+    headers: { "X-Desk": desk },
+    body: JSON.stringify(query),
+  });
+  if (response.ok) return response.blob();
+}
+function openImport(item, row) {
   if (mode === "lan" && !result)
     return tip("Finish this LAN game before opening another.");
   library = [item, ...library.filter((g) => g.id !== item.id)].slice(0, 50);
-  if (reset("review", item.side, "0", item)) study(true);
+  if (!reset("review", item.side, "0", item)) return;
+  study(true);
+  if (!item.players || !row) return;
+  fetchPortraits(item.players, row, requestPortrait, (color, image) => {
+    if (!library.includes(item)) return;
+    item.players[color + "Image"] = image;
+    if (archived?.id === item.id) {
+      archived.players[color + "Image"] = image;
+      paintNames();
+    }
+    save();
+  });
 }
 function onlineSearch() {
   modal("Import online", searchPanel, () =>
@@ -1624,6 +1661,15 @@ function archive() {
             item,
           );
         };
+        if (item.players) {
+          const pair = document.createElement("span");
+          pair.className = "profilePair";
+          pair.append(
+            playerBadge(item.players, "white"),
+            playerBadge(item.players, "black"),
+          );
+          div.append(pair);
+        }
         div.append(text, btn);
         root.append(div);
       }
@@ -1953,6 +1999,7 @@ function scoreText(value) {
   return (value.cp > 0 ? "+" : "") + (value.cp / 100).toFixed(2);
 }
 function paintStudy() {
+  refreshMeter();
   const previous = grades[cursor],
     current = scores[cursor];
   $("evaluation").textContent = scoreText(current);
@@ -2071,6 +2118,24 @@ function annotate(i) {
   button.dataset.grade = g.label;
   button.title = tr(g.label) + " · " + tr("Best") + " " + scores[i - 1].san;
 }
+const updateMeter = boardMeter(
+  $("boardMeter"),
+  evaluator(() => prefs.engine),
+  scoreText,
+);
+function refreshMeter() {
+  const enabled = barAllowed(prefs.evalBar, mode, result);
+  $("meter").hidden = !enabled;
+  updateMeter({
+    enabled,
+    orientation: face,
+    version: prefs.engine,
+    fen: cursor ? line[cursor - 1].after : new Chess().fen(),
+    score: studying ? scores[cursor] : null,
+    liveStudy: studying && !result,
+  });
+}
+
 function updateStudy() {
   $("analysis").hidden = !studying;
   $("analysisEngine").textContent = "Stockfish " + prefs.engine;
@@ -2078,6 +2143,7 @@ function updateStudy() {
   document.body.classList.toggle("studying", studying);
   document.body.classList.toggle("report", studying && !!result);
   if (!studying) {
+    refreshMeter();
     for (const b of $("moves").querySelectorAll("[data-grade]")) {
       delete b.dataset.grade;
       b.removeAttribute("title");
