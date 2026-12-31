@@ -16,4 +16,4 @@ Walnut64 is independent chess software, licensed AGPL-3.0-or-later. The original
 - Inter and IBM Plex Mono via Fontsource, licenses/inter.txt and licenses/ibm-plex-mono.txt.
 - Go dependencies and their licenses are in vendor/. Microsoft WebView2Loader terms are in licenses/WebView2Loader.txt. Microsoft WebView2 Runtime is a separate system dependency.
 
-Walnut64 does not connect to Lichess player services. All third-party notices and license texts remain applicable.
+Optional game search uses the [Lichess API](https://lichess.org/api#tag/Games/operation/apiGamesUser) and the [Chess.com Published Data API](https://www.chess.com/news/view/published-data-api). Walnut64 is independent of both services. All third-party notices and license texts remain applicable.

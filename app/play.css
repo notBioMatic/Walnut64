@@ -84,29 +84,6 @@
   width: 100%;
   margin-top: 6px;
 }
-#graph {
-  display: flex;
-  background: var(--tint);
-  height: 52px;
-  margin: 12px 0 6px;
-  border-radius: 5px;
-  overflow: hidden;
-}
-#graph button {
-  min-width: 0;
-  flex: 1;
-  padding: 0;
-  border-radius: 0;
-  background: linear-gradient(
-    to top,
-    #d6e4c8 var(--share),
-    #445d4e var(--share)
-  );
-}
-#graph button:hover,
-#graph .here {
-  box-shadow: inset 0 0 0 2px #e3992f;
-}
 #verdict {
   margin-top: 6px;
   font-size: 0.9rem;
@@ -432,9 +409,7 @@ body[data-set="Silhouette"] .cg-wrap piece.king.black {
 #displayDialog input[type="range"] {
   margin: 0;
 }
-#graph button {
-  overflow: hidden;
-}
+
 @media (max-width: 1000px) and (min-width: 823px) {
   #finishes {
     display: none;
@@ -466,10 +441,6 @@ body[data-set="Silhouette"] .cg-wrap piece.king.black {
   content: ""; display: inline-block; width: 7px; height: 7px;
   border-radius: 50%; background: #63845f; margin-right: 8px;
 }
-#breakdown [data-grade="Best"]::before { background: #3e9689; }
-#breakdown [data-grade="Inaccuracy"]::before { background: #be913e; }
-#breakdown [data-grade="Mistake"]::before { background: #dc7936; }
-#breakdown [data-grade="Blunder"]::before { background: #c34a3d; }
 #accuracy { font-variant-numeric: tabular-nums; }
 #analysis #verdict { font-size: .82rem; }
 #displayDialog input[type="checkbox"] { width: 18px; height: 18px; }
@@ -478,7 +449,7 @@ body[data-set="Silhouette"] .cg-wrap piece.king.black {
 #matchActions button, .actions button, .pick button { height: auto; padding-block: 6px; }
 #statusBar, .playerName, #matchTitle { min-width: 0; }
 @media (max-height: 800px) {
-  .report #graph { height: 36px; margin-top: 5px; }
+  .report #graph { height: 66px; margin-top: 5px; }
   .report #breakdown { margin-block: 4px; }
   .report #tools { display: none; }
 }
@@ -497,3 +468,67 @@ body[data-set="Silhouette"] .cg-wrap piece.king.black {
 @media (max-width: 720px) {
   #appearance { width: 28px; }
 }
+
+/* The graph and its legend share the exact same move colors. */
+#analysis {
+  --Best: #238b91;
+  --Good: #618839;
+  --Inaccuracy: #bf9214;
+  --Mistake: #d46b1e;
+  --Blunder: #ca3a40;
+}
+:root[data-theme="dark"] #analysis {
+  --Best: #59c9cf;
+  --Good: #94c77d;
+  --Inaccuracy: #e8bd49;
+  --Mistake: #f18b46;
+  --Blunder: #ff666c;
+}
+#breakdown [data-grade="Best"]::before { background: var(--Best); }
+#breakdown [data-grade="Good"]::before { background: var(--Good); }
+#breakdown [data-grade="Inaccuracy"]::before { background: var(--Inaccuracy); }
+#breakdown [data-grade="Mistake"]::before { background: var(--Mistake); }
+#breakdown [data-grade="Blunder"]::before { background: var(--Blunder); }
+#graph {
+  position: relative;
+  background: var(--tint);
+  margin: 10px 0 4px;
+  height: 80px;
+  border-radius: 6px;
+}
+#graph canvas { display: block; width: 100%; height: 100%; cursor: crosshair; border-radius: inherit; }
+#graph canvas:focus-visible { outline: 2px solid var(--Best); }
+#graph output {
+  position: absolute;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--panel);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: .75rem;
+  line-height: 1.5;
+  font-weight: 550;
+  white-space: nowrap;
+}
+#coach { color: var(--muted); font-size: .8rem; line-height: 1.42; overflow-wrap: anywhere; }
+#coach:not(:empty) { margin-block: 4px; }
+#coach div { display: flex; justify-content: space-between; gap: 6px; margin-top: 3px; }
+#coach b { font-size: .77rem; text-align: right; font-weight: 600; color: var(--ink); }
+#coach div:first-of-type { margin-top: 6px; }
+.report #verdict { border-top: 1px solid var(--line); padding-top: 6px; }
+#dialog:has(#onlineGames) { width: min(480px,94vw); }
+#onlineGames .pick { margin-bottom: 12px; }
+#onlineGames label { font-size: .83rem; font-weight: 550; }
+.searchLine, .monthLine { display:flex; gap: 8px; align-items: center; }
+.searchLine { margin: 6px 0 10px; }
+#username { flex: 1 1 0; min-width: 0; margin: 0; }
+#findGames { width: auto; max-width: 50%; min-height: 42px; padding-inline: 12px; }
+.monthLine { justify-content: space-between; flex-wrap: wrap; }
+#gameMonth { padding: 6px; color: var(--ink); background: var(--tint); border: 1px solid var(--line); border-radius: 6px; }
+#onlineGames p, #lookupStatus { color: var(--muted); font-size: .8rem; line-height: 1.5; }
+#results { max-height: 40dvh; overflow-y: auto; scrollbar-width: thin; }
+.archiveRow > div { min-width: 0; overflow-wrap: anywhere; font-size: .86rem; }
+.archiveRow button, #backToGames { color: var(--ink); background: var(--tint); flex-shrink: 0; }
+#importOnline, #backToGames { width: 100%; }
+#importOnline { margin-bottom: 16px; }
+#backToGames { margin-top: 12px; }

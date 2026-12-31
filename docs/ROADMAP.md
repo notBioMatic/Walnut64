@@ -1,5 +1,11 @@
 # Walnut64 roadmap
 
+## 2.8.0
+
+- Find public Chess.com and Lichess games by username and month, then review a selected game offline.
+- Explore a color-coded evaluation graph with space above and below extreme scores.
+- See move explanations, likely replies and alternative lines in all four languages.
+
 ## 2.7.0
 
 - Switch between Stockfish 19, 18 and 17.1 Lite offline.

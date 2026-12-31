@@ -7,308 +7,6 @@
     return version2 === "17.1" ? "stockfish-17.1-lite-single-03e3232.js" : "stockfish-" + version2 + "-lite-single.js";
   }
 
-  // src/i18n.js
-  var locales = ["en", "az", "tr", "ru"];
-  var messages = /* @__PURE__ */ new Map([
-    ["Paused \xB7 Press P to resume", ["Fasil\u0259 \xB7 Davam etm\u0259k \xFC\xE7\xFCn P d\xFCym\u0259sini bas\u0131n", "Duraklat\u0131ld\u0131 \xB7 Devam etmek i\xE7in P\u2019ye bas\u0131n", "\u041F\u0430\u0443\u0437\u0430 \xB7 \u041D\u0430\u0436\u043C\u0438\u0442\u0435 P, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"]],
-    ["Switch to dark mode", ["T\xFCnd rejim\u0259 ke\xE7", "Koyu moda ge\xE7", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0442\u0451\u043C\u043D\u0443\u044E \u0442\u0435\u043C\u0443"]],
-    ["Switch to light mode", ["A\xE7\u0131q rejim\u0259 ke\xE7", "A\xE7\u0131k moda ge\xE7", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0441\u0432\u0435\u0442\u043B\u0443\u044E \u0442\u0435\u043C\u0443"]],
-    ["Follow system theme", ["Sistemin m\xF6vzusundan istifad\u0259 et", "Sistem temas\u0131n\u0131 kullan", "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C \u0441\u0438\u0441\u0442\u0435\u043C\u043D\u0443\u044E \u0442\u0435\u043C\u0443"]],
-    ["Display", ["Ekran", "G\xF6r\xFCn\xFCm", "\u042D\u043A\u0440\u0430\u043D"]],
-    ["Display settings", ["Ekran parametrl\u0259ri", "G\xF6r\xFCn\xFCm ayarlar\u0131", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u044D\u043A\u0440\u0430\u043D\u0430"]],
-    ["My games", ["Partiyalar\u0131m", "Oyunlar\u0131m", "\u041C\u043E\u0438 \u043F\u0430\u0440\u0442\u0438\u0438"]],
-    ["Settings", ["Parametrl\u0259r", "Ayarlar", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438"]],
-    ["Help & credits", ["K\xF6m\u0259k v\u0259 m\xFC\u0259llifl\u0259r", "Yard\u0131m ve katk\u0131da bulunanlar", "\u0421\u043F\u0440\u0430\u0432\u043A\u0430 \u0438 \u0430\u0432\u0442\u043E\u0440\u044B"]],
-    ["New game", ["Yeni partiya", "Yeni oyun", "\u041D\u043E\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"]],
-    ["Mute sound", ["S\u0259si s\xF6nd\xFCr", "Sesi kapat", "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A"]],
-    ["Enable sound", ["S\u0259si yand\u0131r", "Sesi a\xE7", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A"]],
-    ["Your move", ["Gedi\u015F sizindir", "S\u0131ra sizde", "\u0412\u0430\u0448 \u0445\u043E\u0434"]],
-    ["Opponent\u2019s turn", ["Gedi\u015F r\u0259qibindir", "S\u0131ra rakibinizde", "\u0425\u043E\u0434 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430"]],
-    ["Clock of the side to move", ["Gedi\u015F n\xF6vb\u0259si olan t\u0259r\u0259fin saat\u0131", "S\u0131radaki oyuncunun saati", "\u0427\u0430\u0441\u044B \u0438\u0433\u0440\u043E\u043A\u0430, \u0447\u0435\u0439 \u0441\u0435\u0439\u0447\u0430\u0441 \u0445\u043E\u0434"]],
-    ["Material balance", ["Fiqurlar\u0131n d\u0259y\u0259r f\u0259rqi", "Materyal dengesi", "\u0411\u0430\u043B\u0430\u043D\u0441 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u0430"]],
-    ["Even", ["B\u0259rab\u0259r", "E\u015Fit", "\u0420\u0430\u0432\u0435\u043D\u0441\u0442\u0432\u043E"]],
-    ["Pause game (P)", ["Fasil\u0259 ver (P)", "Duraklat (P)", "\u041F\u0430\u0443\u0437\u0430 (P)"]],
-    ["Resume game (P)", ["Davam et (P)", "Devam et (P)", "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C (P)"]],
-    ["Resign", ["T\u0259slim ol", "Terk et", "\u0421\u0434\u0430\u0442\u044C\u0441\u044F"]],
-    ["Adjust difficulty", ["\xC7\u0259tinlik s\u0259viyy\u0259sini d\u0259yi\u015F", "Zorluk seviyesini de\u011Fi\u015Ftir", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u044C"]],
-    ["Focus mode (B)", ["Diqq\u0259t rejimi (B)", "Odak modu (B)", "\u0420\u0435\u0436\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0430 (B)"]],
-    ["Exit focus mode (B)", ["Diqq\u0259t rejimind\u0259n \xE7\u0131x (B)", "Odak modundan \xE7\u0131k (B)", "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0440\u0435\u0436\u0438\u043C\u0430 \u0444\u043E\u043A\u0443\u0441\u0430 (B)"]],
-    ["Chessboard", ["\u015Eahmat taxtas\u0131", "Satran\xE7 tahtas\u0131", "\u0428\u0430\u0445\u043C\u0430\u0442\u043D\u0430\u044F \u0434\u043E\u0441\u043A\u0430"]],
-    ["Game setup", ["Partiya parametrl\u0259ri", "Oyun ayarlar\u0131", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u0430\u0440\u0442\u0438\u0438"]],
-    ["Difficulty", ["\xC7\u0259tinlik", "Zorluk", "\u0421\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u044C"]],
-    ["Offer draw", ["He\xE7-he\xE7\u0259 t\u0259klif et", "Beraberlik teklif et", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u043D\u0438\u0447\u044C\u044E"]],
-    ["Decline", ["R\u0259dd et", "Reddet", "\u041E\u0442\u043A\u043B\u043E\u043D\u0438\u0442\u044C"]],
-    ["Rematch", ["T\u0259krar oyna", "R\xF6van\u015F", "\u0420\u0435\u0432\u0430\u043D\u0448"]],
-    ["Draw offered", ["He\xE7-he\xE7\u0259 t\u0259klif edildi", "Beraberlik teklif edildi", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0430 \u043D\u0438\u0447\u044C\u044F"]],
-    ["Accept draw", ["He\xE7-he\xE7\u0259ni q\u0259bul et", "Beraberli\u011Fi kabul et", "\u041F\u0440\u0438\u043D\u044F\u0442\u044C \u043D\u0438\u0447\u044C\u044E"]],
-    ["Accept rematch", ["T\u0259krar oyuna raz\u0131la\u015F", "R\xF6van\u015F\u0131 kabul et", "\u041F\u0440\u0438\u043D\u044F\u0442\u044C \u0440\u0435\u0432\u0430\u043D\u0448"]],
-    ["Requested", ["T\u0259klif g\xF6nd\u0259rildi", "Teklif g\xF6nderildi", "\u0417\u0430\u043F\u0440\u043E\u0441 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D"]],
-    ["Analyze", ["T\u0259hlil et", "Analiz et", "\u0410\u043D\u0430\u043B\u0438\u0437"]],
-    ["Analyze game", ["Partiyan\u0131 t\u0259hlil et", "Oyunu analiz et", "\u0410\u043D\u0430\u043B\u0438\u0437 \u043F\u0430\u0440\u0442\u0438\u0438"]],
-    ["Evaluate", ["Qiym\u0259tl\u0259ndir", "De\u011Ferlendir", "\u041E\u0446\u0435\u043D\u0438\u0442\u044C"]],
-    ["Close analysis", ["T\u0259hlili ba\u011Fla", "Analizi kapat", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u0430\u043D\u0430\u043B\u0438\u0437"]],
-    ["Evaluation history", ["Qiym\u0259tl\u0259ndirm\u0259 qrafiki", "De\u011Ferlendirme grafi\u011Fi", "\u0413\u0440\u0430\u0444\u0438\u043A \u043E\u0446\u0435\u043D\u043A\u0438"]],
-    ["Moves", ["Gedi\u015Fl\u0259r", "Hamleler", "\u0425\u043E\u0434\u044B"]],
-    ["Export PGN", ["PGN fayl\u0131n\u0131 ixrac et", "PGN olarak d\u0131\u015Fa aktar", "\u042D\u043A\u0441\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0432 PGN"]],
-    ["Starting position", ["Ba\u015Flan\u011F\u0131c m\xF6vqeyi", "Ba\u015Flang\u0131\xE7 konumu", "\u041D\u0430\u0447\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u043E\u0437\u0438\u0446\u0438\u044F"]],
-    ["Previous move (\u2190)", ["\u018Fvv\u0259lki gedi\u015F (\u2190)", "\xD6nceki hamle (\u2190)", "\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0439 \u0445\u043E\u0434 (\u2190)"]],
-    ["Next move (\u2192)", ["N\xF6vb\u0259ti gedi\u015F (\u2192)", "Sonraki hamle (\u2192)", "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0445\u043E\u0434 (\u2192)"]],
-    ["Latest move", ["Son gedi\u015F", "Son hamle", "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0445\u043E\u0434"]],
-    ["Last move", ["Son gedi\u015F", "Son hamle", "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0445\u043E\u0434"]],
-    ["Undo", ["Geri al", "Geri al", "\u041E\u0442\u043C\u0435\u043D\u0430"]],
-    ["Undo (U)", ["Gedi\u015Fi geri al (U)", "Hamleyi geri al (U)", "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0445\u043E\u0434 (U)"]],
-    ["Hint", ["\u0130pucu", "\u0130pucu", "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430"]],
-    ["Hint (H)", ["\u0130pucu (H)", "\u0130pucu (H)", "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430 (H)"]],
-    ["Flip", ["\xC7evir", "\xC7evir", "\u041F\u043E\u0432\u043E\u0440\u043E\u0442"]],
-    ["Flip board (F)", ["Taxtan\u0131 \xE7evir (F)", "Tahtay\u0131 \xE7evir (F)", "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0434\u043E\u0441\u043A\u0443 (F)"]],
-    ["Board finish", ["Taxtan\u0131n r\u0259ngi", "Tahta rengi", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435"]],
-    ["Board and piece settings", ["Taxta v\u0259 fiqur parametrl\u0259ri", "Tahta ve ta\u015F ayarlar\u0131", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0434\u043E\u0441\u043A\u0438 \u0438 \u0444\u0438\u0433\u0443\u0440"]],
-    ["UI scale", ["\u0130nterfeys miqyas\u0131", "Aray\xFCz \xF6l\xE7e\u011Fi", "\u041C\u0430\u0441\u0448\u0442\u0430\u0431 \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430"]],
-    ["Animation duration", ["Animasiya m\xFCdd\u0259ti", "Animasyon s\xFCresi", "\u0414\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C \u0430\u043D\u0438\u043C\u0430\u0446\u0438\u0438"]],
-    ["Move highlight", ["Gedi\u015Fin r\u0259ngi", "Hamle vurgusu", "\u041F\u043E\u0434\u0441\u0432\u0435\u0442\u043A\u0430 \u0445\u043E\u0434\u0430"]],
-    ["Last-move arrow", ["Son gedi\u015Fin oxu", "Son hamle oku", "\u0421\u0442\u0440\u0435\u043B\u043A\u0430 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0433\u043E \u0445\u043E\u0434\u0430"]],
-    ["Fullscreen (F11)", ["Tam ekran (F11)", "Tam ekran (F11)", "\u0412\u043E \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D (F11)"]],
-    ["Exit fullscreen (F11)", ["Tam ekrandan \xE7\u0131x (F11)", "Tam ekrandan \xE7\u0131k (F11)", "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u043F\u043E\u043B\u043D\u043E\u044D\u043A\u0440\u0430\u043D\u043D\u043E\u0433\u043E \u0440\u0435\u0436\u0438\u043C\u0430 (F11)"]],
-    ["Reset colors", ["\u0130lkin r\u0259ngl\u0259ri b\u0259rpa et", "Renkleri s\u0131f\u0131rla", "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0446\u0432\u0435\u0442\u0430"]],
-    ["Done", ["Haz\u0131rd\u0131r", "Bitti", "\u0413\u043E\u0442\u043E\u0432\u043E"]],
-    ["Close", ["Ba\u011Fla", "Kapat", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C"]],
-    ["vs Computer", ["Komp\xFCter\u0259 qar\u015F\u0131", "Bilgisayara kar\u015F\u0131", "\u0421 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u043E\u043C"]],
-    ["Pass & play", ["N\xF6vb\u0259 il\u0259", "S\u0131rayla oyna", "\u041D\u0430 \u043E\u0434\u043D\u043E\u043C \u044D\u043A\u0440\u0430\u043D\u0435"]],
-    ["LAN match", ["Lokal \u015F\u0259b\u0259k\u0259", "Yerel a\u011F", "\u041F\u043E \u0441\u0435\u0442\u0438"]],
-    ["Game review", ["Partiyaya bax\u0131\u015F", "Oyun incelemesi", "\u0420\u0430\u0437\u0431\u043E\u0440 \u043F\u0430\u0440\u0442\u0438\u0438"]],
-    ["Computer", ["Komp\xFCter", "Bilgisayar", "\u041A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440"]],
-    ["Chess engine", ["\u015Eahmat m\xFCh\u0259rriki", "Satran\xE7 motoru", "\u0428\u0430\u0445\u043C\u0430\u0442\u043D\u044B\u0439 \u0434\u0432\u0438\u0436\u043E\u043A"]],
-    ["Play as", ["R\u0259ng se\xE7in", "Renk se\xE7in", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0446\u0432\u0435\u0442"]],
-    ["White", ["A\u011Flar", "Beyaz", "\u0411\u0435\u043B\u044B\u0435"]],
-    ["Black", ["Qaralar", "Siyah", "\u0427\u0451\u0440\u043D\u044B\u0435"]],
-    ["Random", ["T\u0259sad\xFCfi", "Rastgele", "\u0421\u043B\u0443\u0447\u0430\u0439\u043D\u043E"]],
-    ["You", ["Siz", "Siz", "\u0412\u044B"]],
-    ["Opponent", ["R\u0259qib", "Rakip", "\u0421\u043E\u043F\u0435\u0440\u043D\u0438\u043A"]],
-    ["Time control", ["Vaxt n\u0259zar\u0259ti", "Zaman kontrol\xFC", "\u041A\u043E\u043D\u0442\u0440\u043E\u043B\u044C \u0432\u0440\u0435\u043C\u0435\u043D\u0438"]],
-    ["Unlimited", ["Limitsiz", "S\xFCresiz", "\u0411\u0435\u0437 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F"]],
-    ["Custom\u2026", ["Dig\u0259r\u2026", "\xD6zel\u2026", "\u0414\u0440\u0443\u0433\u043E\u0439\u2026"]],
-    ["Minutes", ["D\u0259qiq\u0259", "Dakika", "\u041C\u0438\u043D\u0443\u0442\u044B"]],
-    ["Increment (sec)", ["\u018Flav\u0259 vaxt (san.)", "Ek s\xFCre (sn.)", "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u0435 (\u0441)"]],
-    ["Host address", ["Hostun \xFCnvan\u0131", "Sunucu adresi", "\u0410\u0434\u0440\u0435\u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u0430"]],
-    ["Use a trusted private network. Your friend opens the link in a browser. The host keeps both clocks.", ["Etibarl\u0131 \u015F\u0259xsi \u015F\u0259b\u0259k\u0259d\u0259n istifad\u0259 edin. Dostunuz ke\xE7idi brauzerd\u0259 a\xE7\u0131r. H\u0259r iki saat\u0131 oyunu yaradan komp\xFCter idar\u0259 edir.", "G\xFCvendi\u011Finiz \xF6zel bir a\u011F kullan\u0131n. Arkada\u015F\u0131n\u0131z ba\u011Flant\u0131y\u0131 taray\u0131c\u0131da a\xE7ar. Her iki saati de oyunu kuran bilgisayar y\xF6netir.", "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0434\u043E\u0432\u0435\u0440\u0435\u043D\u043D\u0443\u044E \u0447\u0430\u0441\u0442\u043D\u0443\u044E \u0441\u0435\u0442\u044C. \u0414\u0440\u0443\u0433 \u043E\u0442\u043A\u0440\u043E\u0435\u0442 \u0441\u0441\u044B\u043B\u043A\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435. \u041E\u0431\u043E\u0438\u043C\u0438 \u0447\u0430\u0441\u0430\u043C\u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0442\u043E\u0440\u0430."]],
-    ["Start game", ["Ba\u015Fla", "Oyuna ba\u015Fla", "\u041D\u0430\u0447\u0430\u0442\u044C \u043F\u0430\u0440\u0442\u0438\u044E"]],
-    ["Create invitation", ["D\u0259v\u0259t yarat", "Davet olu\u015Ftur", "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435"]],
-    ["Starting a new game closes the current room.", ["Yeni partiya ba\u015Flayanda bu otaq ba\u011Flanacaq.", "Yeni bir oyun ba\u015Flatt\u0131\u011F\u0131n\u0131zda bu oda kapan\u0131r.", "\u041F\u0440\u0438 \u043D\u0430\u0447\u0430\u043B\u0435 \u043D\u043E\u0432\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438 \u044D\u0442\u0430 \u043A\u043E\u043C\u043D\u0430\u0442\u0430 \u0437\u0430\u043A\u0440\u043E\u0435\u0442\u0441\u044F."]],
-    ["The current position will be kept in My games.", ["Haz\u0131rk\u0131 m\xF6vqe \u201CPartiyalar\u0131m\u201D b\xF6lm\u0259sind\u0259 saxlanacaq.", "Mevcut konum Oyunlar\u0131m b\xF6l\xFCm\xFCne kaydedilecek.", "\u0422\u0435\u043A\u0443\u0449\u0430\u044F \u043F\u043E\u0437\u0438\u0446\u0438\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u041C\u043E\u0438 \u043F\u0430\u0440\u0442\u0438\u0438\xBB."]],
-    ["Connect to a private Wi-Fi or Ethernet network first.", ["\u018Fvv\u0259lc\u0259 \u015F\u0259xsi Wi-Fi v\u0259 ya Ethernet \u015F\u0259b\u0259k\u0259sin\u0259 qo\u015Fulun.", "\xD6nce \xF6zel bir Wi-Fi veya Ethernet a\u011F\u0131na ba\u011Flan\u0131n.", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u0441\u044C \u043A \u0447\u0430\u0441\u0442\u043D\u043E\u0439 \u0441\u0435\u0442\u0438 Wi-Fi \u0438\u043B\u0438 Ethernet."]],
-    ["Choose 1\u2013180 whole minutes and 0\u2013120 seconds of increment.", ["Vaxt\u0131 1\u2013180 tam d\u0259qiq\u0259, \u0259lav\u0259ni is\u0259 0\u2013120 saniy\u0259 aral\u0131\u011F\u0131nda se\xE7in.", "S\xFCreyi 1\u2013180 tam dakika, ek s\xFCreyi 0\u2013120 saniye aras\u0131nda se\xE7in.", "\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u043E\u0442 1 \u0434\u043E 180 \u0446\u0435\u043B\u044B\u0445 \u043C\u0438\u043D\u0443\u0442 \u0438 \u043E\u0442 0 \u0434\u043E 120 \u0441\u0435\u043A\u0443\u043D\u0434 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u044F."]],
-    ["Unable to open this room. Check your network.", ["Ota\u011F\u0131 a\xE7maq m\xFCmk\xFCn olmad\u0131. \u015E\u0259b\u0259k\u0259ni yoxlay\u0131n.", "Oda a\xE7\u0131lamad\u0131. A\u011F\u0131n\u0131z\u0131 kontrol edin.", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u043D\u0430\u0442\u0443. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u0435\u0442\u044C."]],
-    ["Invite a friend", ["Dostunu d\u0259v\u0259t et", "Arkada\u015F\u0131n\u0131 davet et", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C \u0434\u0440\u0443\u0433\u0430"]],
-    ["Open this link on a second device connected to the same private network. Keep Walnut64 running on this PC.", ["Ke\xE7idi eyni \u015F\u0259xsi \u015F\u0259b\u0259k\u0259y\u0259 qo\u015Fulmu\u015F dig\u0259r cihazda a\xE7\u0131n. Bu komp\xFCterd\u0259 Walnut64 t\u0259tbiqini ba\u011Flamay\u0131n.", "Ba\u011Flant\u0131y\u0131 ayn\u0131 \xF6zel a\u011Fa ba\u011Fl\u0131 di\u011Fer cihazda a\xE7\u0131n. Bu bilgisayarda Walnut64 a\xE7\u0131k kals\u0131n.", "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u0434\u0440\u0443\u0433\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435 \u0432 \u0442\u043E\u0439 \u0436\u0435 \u0447\u0430\u0441\u0442\u043D\u043E\u0439 \u0441\u0435\u0442\u0438. \u041D\u0435 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0439\u0442\u0435 Walnut64 \u043D\u0430 \u044D\u0442\u043E\u043C \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0435."]],
-    ["The first browser to join gets the other seat. Share only with your opponent.", ["\u0130lk qo\u015Fulan \u015F\u0259xs r\u0259qibiniz olacaq. Ke\xE7idi yaln\u0131z r\u0259qibinizl\u0259 payla\u015F\u0131n.", "\u0130lk ba\u011Flanan ki\u015Fi rakibiniz olur. Ba\u011Flant\u0131y\u0131 yaln\u0131zca rakibinizle payla\u015F\u0131n.", "\u041C\u0435\u0441\u0442\u043E \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u0437\u0430\u0439\u043C\u0451\u0442 \u043F\u0435\u0440\u0432\u044B\u0439 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0432\u0448\u0438\u0439\u0441\u044F. \u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u0442\u043E\u043B\u044C\u043A\u043E \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0443."]],
-    ["Invitation link", ["D\u0259v\u0259t ke\xE7idi", "Davet ba\u011Flant\u0131s\u0131", "\u0421\u0441\u044B\u043B\u043A\u0430 \u0434\u043B\u044F \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044F"]],
-    ["Invite link", ["D\u0259v\u0259t ke\xE7idi", "Davet ba\u011Flant\u0131s\u0131", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C"]],
-    ["Copy link", ["Ke\xE7idi kopyala", "Ba\u011Flant\u0131y\u0131 kopyala", "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443"]],
-    ["Copied", ["Kopyaland\u0131", "Kopyaland\u0131", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E"]],
-    ["Press Ctrl+C to copy", ["Kopyalamaq \xFC\xE7\xFCn Ctrl+C bas\u0131n", "Kopyalamak i\xE7in Ctrl+C tu\u015Flar\u0131na bas\u0131n", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 Ctrl+C \u0434\u043B\u044F \u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F"]],
-    ["Connecting\u2026", ["Ba\u011Flant\u0131 qurulur\u2026", "Ba\u011Flan\u0131yor\u2026", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435\u2026"]],
-    ["Reconnecting\u2026", ["Ba\u011Flant\u0131 b\u0259rpa olunur\u2026", "Yeniden ba\u011Flan\u0131yor\u2026", "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u043E\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435\u2026"]],
-    ["Waiting for opponent", ["R\u0259qib g\xF6zl\u0259nilir", "Rakip bekleniyor", "\u041E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430"]],
-    ["Waiting for players", ["Oyun\xE7ular g\xF6zl\u0259nilir", "Oyuncular bekleniyor", "\u041E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u0438\u0433\u0440\u043E\u043A\u043E\u0432"]],
-    ["Seat already taken", ["Yer art\u0131q tutulub", "Yer dolu", "\u041C\u0435\u0441\u0442\u043E \u0437\u0430\u043D\u044F\u0442\u043E"]],
-    ["Room closed", ["Otaq ba\u011Flan\u0131b", "Oda kapand\u0131", "\u041A\u043E\u043C\u043D\u0430\u0442\u0430 \u0437\u0430\u043A\u0440\u044B\u0442\u0430"]],
-    ["Send the invitation to a friend on the same Wi-Fi.", ["D\u0259v\u0259ti eyni Wi-Fi \u015F\u0259b\u0259k\u0259sind\u0259ki dostunuza g\xF6nd\u0259rin.", "Daveti ayn\u0131 Wi-Fi a\u011F\u0131na ba\u011Fl\u0131 arkada\u015F\u0131n\u0131za g\xF6nderin.", "\u041E\u0442\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0434\u0440\u0443\u0433\u0443 \u0432 \u0442\u043E\u0439 \u0436\u0435 \u0441\u0435\u0442\u0438 Wi-Fi."]],
-    ["You play White", ["A\u011Flarla oynay\u0131rs\u0131n\u0131z", "Beyazlarla oynuyorsunuz", "\u0412\u044B \u0438\u0433\u0440\u0430\u0435\u0442\u0435 \u0431\u0435\u043B\u044B\u043C\u0438"]],
-    ["You play Black", ["Qaralarla oynay\u0131rs\u0131n\u0131z", "Siyahlarla oynuyorsunuz", "\u0412\u044B \u0438\u0433\u0440\u0430\u0435\u0442\u0435 \u0447\u0451\u0440\u043D\u044B\u043C\u0438"]],
-    ["Rookie", ["Yeni ba\u015Flayan", "Yeni ba\u015Flayan", "\u0414\u0435\u0431\u044E\u0442\u0430\u043D\u0442"]],
-    ["Novice", ["Ba\u015Flan\u011F\u0131c", "Ba\u015Flang\u0131\xE7", "\u041D\u043E\u0432\u0438\u0447\u043E\u043A"]],
-    ["Casual", ["H\u0259v\u0259skar", "Amat\xF6r", "\u041B\u044E\u0431\u0438\u0442\u0435\u043B\u044C"]],
-    ["Club", ["Klub oyun\xE7usu", "Kul\xFCp oyuncusu", "\u041A\u043B\u0443\u0431\u043D\u044B\u0439"]],
-    ["Skilled", ["Bacar\u0131ql\u0131", "Becerikli", "\u0423\u043C\u0435\u043B\u044B\u0439"]],
-    ["Advanced", ["T\u0259cr\xFCb\u0259li", "\u0130leri", "\u041F\u0440\u043E\u0434\u0432\u0438\u043D\u0443\u0442\u044B\u0439"]],
-    ["Expert", ["Ekspert", "Uzman", "\u042D\u043A\u0441\u043F\u0435\u0440\u0442"]],
-    ["Master", ["Usta", "Usta", "\u041C\u0430\u0441\u0442\u0435\u0440"]],
-    ["Elite", ["Elit", "Elit", "\u042D\u043B\u0438\u0442\u0430"]],
-    ["Maximum", ["Maksimum", "En y\xFCksek", "\u041C\u0430\u043A\u0441\u0438\u043C\u0443\u043C"]],
-    ["Lv", ["S\u0259v.", "Sv.", "\u0423\u0440."]],
-    ["Level", ["S\u0259viyy\u0259", "Seviye", "\u0423\u0440\u043E\u0432\u0435\u043D\u044C"]],
-    ["Computer level", ["Komp\xFCterin s\u0259viyy\u0259si", "Bilgisayar seviyesi", "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0430"]],
-    ["Apply", ["T\u0259tbiq et", "Uygula", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"]],
-    ["Make your first move", ["\u0130lk gedi\u015Finizi edin", "\u0130lk hamlenizi yap\u0131n", "\u0421\u0434\u0435\u043B\u0430\u0439\u0442\u0435 \u043F\u0435\u0440\u0432\u044B\u0439 \u0445\u043E\u0434"]],
-    ["White to move", ["Gedi\u015F a\u011Flar\u0131nd\u0131r", "S\u0131ra beyazda", "\u0425\u043E\u0434 \u0431\u0435\u043B\u044B\u0445"]],
-    ["Black to move", ["Gedi\u015F qaralar\u0131nd\u0131r", "S\u0131ra siyahta", "\u0425\u043E\u0434 \u0447\u0451\u0440\u043D\u044B\u0445"]],
-    ["Thinking\u2026", ["D\xFC\u015F\xFCn\xFCr\u2026", "D\xFC\u015F\xFCn\xFCyor\u2026", "\u0414\u0443\u043C\u0430\u0435\u0442\u2026"]],
-    ["Paused", ["Fasil\u0259", "Duraklat\u0131ld\u0131", "\u041F\u0430\u0443\u0437\u0430"]],
-    ["Check", ["\u015Eah", "\u015Eah", "\u0428\u0430\u0445"]],
-    ["Checkmate", ["Mat", "Mat", "\u041C\u0430\u0442"]],
-    ["Stalemate", ["Pat", "Pat", "\u041F\u0430\u0442"]],
-    ["Insufficient material", ["Mat \xFC\xE7\xFCn kifay\u0259t q\u0259d\u0259r fiqur yoxdur", "Yetersiz materyal", "\u041D\u0435\u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u0430"]],
-    ["White wins", ["A\u011Flar qalib g\u0259ldi", "Beyaz kazand\u0131", "\u0411\u0435\u043B\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u0438\u043B\u0438"]],
-    ["Black wins", ["Qaralar qalib g\u0259ldi", "Siyah kazand\u0131", "\u0427\u0451\u0440\u043D\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u0438\u043B\u0438"]],
-    ["Draw", ["He\xE7-he\xE7\u0259", "Beraberlik", "\u041D\u0438\u0447\u044C\u044F"]],
-    ["Resignation", ["T\u0259slim olma", "Terk", "\u0421\u0434\u0430\u0447\u0430 \u043F\u0430\u0440\u0442\u0438\u0438"]],
-    ["Time expired", ["Vaxt bitdi", "S\xFCre doldu", "\u0412\u0440\u0435\u043C\u044F \u0438\u0441\u0442\u0435\u043A\u043B\u043E"]],
-    ["Time expired against a lone king", ["Vaxt bitdi, r\u0259qibin yaln\u0131z \u015Fah\u0131 qald\u0131", "S\xFCre doldu, rakibin yaln\u0131zca \u015Fah\u0131 kald\u0131", "\u0412\u0440\u0435\u043C\u044F \u0438\u0441\u0442\u0435\u043A\u043B\u043E, \u0443 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u043E\u0441\u0442\u0430\u043B\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043A\u043E\u0440\u043E\u043B\u044C"]],
-    ["Agreement", ["Qar\u015F\u0131l\u0131ql\u0131 raz\u0131l\u0131q", "Anla\u015Fma", "\u041F\u043E \u0441\u043E\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E"]],
-    ["Threefold repetition", ["M\xF6vqe \xFC\xE7 d\u0259f\u0259 t\u0259krarland\u0131", "\xDC\xE7 kez konum tekrar\u0131", "\u0422\u0440\u043E\u0435\u043A\u0440\u0430\u0442\u043D\u043E\u0435 \u043F\u043E\u0432\u0442\u043E\u0440\u0435\u043D\u0438\u0435"]],
-    ["Fifty-move rule", ["50 gedi\u015F qaydas\u0131", "50 hamle kural\u0131", "\u041F\u0440\u0430\u0432\u0438\u043B\u043E 50 \u0445\u043E\u0434\u043E\u0432"]],
-    ["Fivefold repetition", ["M\xF6vqe be\u015F d\u0259f\u0259 t\u0259krarland\u0131", "Be\u015F kez konum tekrar\u0131", "\u041F\u044F\u0442\u0438\u043A\u0440\u0430\u0442\u043D\u043E\u0435 \u043F\u043E\u0432\u0442\u043E\u0440\u0435\u043D\u0438\u0435"]],
-    ["Seventy-five-move rule", ["75 gedi\u015F qaydas\u0131", "75 hamle kural\u0131", "\u041F\u0440\u0430\u0432\u0438\u043B\u043E 75 \u0445\u043E\u0434\u043E\u0432"]],
-    ["Game ended", ["Partiya bitdi", "Oyun bitti", "\u041F\u0430\u0440\u0442\u0438\u044F \u043E\u043A\u043E\u043D\u0447\u0435\u043D\u0430"]],
-    ["Result unavailable", ["N\u0259tic\u0259 m\u0259lum deyil", "Sonu\xE7 al\u0131namad\u0131", "\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D"]],
-    ["Review board", ["Taxtaya bax", "Tahtay\u0131 incele", "\u041A \u0434\u043E\u0441\u043A\u0435"]],
-    ["Promote pawn", ["Piyadan\u0131 d\u0259yi\u015F", "Piyon terfisi", "\u041F\u0440\u0435\u0432\u0440\u0430\u0449\u0435\u043D\u0438\u0435 \u043F\u0435\u0448\u043A\u0438"]],
-    ["Pawn", ["Piyada", "Piyon", "\u041F\u0435\u0448\u043A\u0430"]],
-    ["Queen", ["V\u0259zir", "Vezir", "\u0424\u0435\u0440\u0437\u044C"]],
-    ["Rook", ["Top", "Kale", "\u041B\u0430\u0434\u044C\u044F"]],
-    ["Bishop", ["Fil", "Fil", "\u0421\u043B\u043E\u043D"]],
-    ["Knight", ["At", "At", "\u041A\u043E\u043D\u044C"]],
-    ["Captured", ["G\xF6t\xFCr\xFCl\u0259n fiqur", "Al\u0131nan ta\u015F", "\u0412\u0437\u044F\u0442\u0430\u044F \u0444\u0438\u0433\u0443\u0440\u0430"]],
-    ["Resign game?", ["T\u0259slim olursunuz?", "Oyunu terk etmek istiyor musunuz?", "\u0421\u0434\u0430\u0442\u044C\u0441\u044F?"]],
-    ["White will win by resignation.", ["T\u0259slim olsan\u0131z, a\u011Flar qalib g\u0259l\u0259c\u0259k.", "Terk ederseniz beyaz kazanacak.", "\u0415\u0441\u043B\u0438 \u0432\u044B \u0441\u0434\u0430\u0434\u0438\u0442\u0435\u0441\u044C, \u0431\u0435\u043B\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u044F\u0442."]],
-    ["Black will win by resignation.", ["T\u0259slim olsan\u0131z, qaralar qalib g\u0259l\u0259c\u0259k.", "Terk ederseniz siyah kazanacak.", "\u0415\u0441\u043B\u0438 \u0432\u044B \u0441\u0434\u0430\u0434\u0438\u0442\u0435\u0441\u044C, \u0447\u0451\u0440\u043D\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u044F\u0442."]],
-    ["Keep playing", ["Davam et", "Devam et", "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"]],
-    ["White, accept a draw?", ["A\u011Flar, he\xE7-he\xE7\u0259y\u0259 raz\u0131s\u0131n\u0131z?", "Beyaz, beraberli\u011Fi kabul ediyor musunuz?", "\u0411\u0435\u043B\u044B\u0435, \u043F\u0440\u0438\u043D\u044F\u0442\u044C \u043D\u0438\u0447\u044C\u044E?"]],
-    ["Black, accept a draw?", ["Qaralar, he\xE7-he\xE7\u0259y\u0259 raz\u0131s\u0131n\u0131z?", "Siyah, beraberli\u011Fi kabul ediyor musunuz?", "\u0427\u0451\u0440\u043D\u044B\u0435, \u043F\u0440\u0438\u043D\u044F\u0442\u044C \u043D\u0438\u0447\u044C\u044E?"]],
-    ["Language", ["Dil", "Dil", "\u042F\u0437\u044B\u043A"]],
-    ["Board theme", ["Taxtan\u0131n m\xF6vzusu", "Tahta temas\u0131", "\u0422\u0435\u043C\u0430 \u0434\u043E\u0441\u043A\u0438"]],
-    ["Pieces", ["Fiqurlar", "Ta\u015Flar", "\u0424\u0438\u0433\u0443\u0440\u044B"]],
-    ["Carved", ["Oyma", "Oyma", "\u0420\u0435\u0437\u043D\u044B\u0435"]],
-    ["Classic", ["Klassik", "Klasik", "\u041A\u043B\u0430\u0441\u0441\u0438\u0447\u0435\u0441\u043A\u0438\u0435"]],
-    ["Silhouette", ["Siluet", "Siluet", "\u0421\u0438\u043B\u0443\u044D\u0442\u044B"]],
-    ["Pewter", ["Qalay", "Kalay", "\u041E\u043B\u043E\u0432\u044F\u043D\u043D\u044B\u0435"]],
-    ["Walnut", ["Qoz", "Ceviz", "\u041E\u0440\u0435\u0445"]],
-    ["Maple", ["A\u011Fcaqay\u0131n", "Ak\xE7aa\u011Fa\xE7", "\u041A\u043B\u0451\u043D"]],
-    ["Rosewood", ["Palisandr", "Pelesenk", "\u041F\u0430\u043B\u0438\u0441\u0430\u043D\u0434\u0440"]],
-    ["Olive", ["Zeytun", "Zeytin", "\u041E\u043B\u0438\u0432\u0430"]],
-    ["Ebony", ["Abanoz", "Abanoz", "\u042D\u0431\u0435\u043D"]],
-    ["Cherry", ["Gilas", "Kiraz", "\u0412\u0438\u0448\u043D\u044F"]],
-    ["Teak", ["Tik a\u011Fac\u0131", "Tik a\u011Fac\u0131", "\u0422\u0438\u043A"]],
-    ["Carrara", ["Karrara", "Carrara", "\u041A\u0430\u0440\u0440\u0430\u0440\u0430"]],
-    ["Onyx", ["Oniks", "Oniks", "\u041E\u043D\u0438\u043A\u0441"]],
-    ["Midnight", ["Gec\u0259 yar\u0131s\u0131", "Gece yar\u0131s\u0131", "\u041F\u043E\u043B\u043D\u043E\u0447\u044C"]],
-    ["Forest", ["Me\u015F\u0259", "Orman", "\u041B\u0435\u0441"]],
-    ["Glacier", ["Buzlaq", "Buzul", "\u041B\u0435\u0434\u043D\u0438\u043A"]],
-    ["Lilac", ["Yas\u0259m\u0259n", "Leylak", "\u0421\u0438\u0440\u0435\u043D\u044C"]],
-    ["Sound pack", ["S\u0259s d\u0259sti", "Ses paketi", "\u041D\u0430\u0431\u043E\u0440 \u0437\u0432\u0443\u043A\u043E\u0432"]],
-    ["Wood", ["Taxta", "Ah\u015Fap", "\u0414\u0435\u0440\u0435\u0432\u043E"]],
-    ["Felt", ["Ke\xE7\u0259", "Ke\xE7e", "\u0412\u043E\u0439\u043B\u043E\u043A"]],
-    ["Original", ["Orijinal", "\xD6zg\xFCn", "\u041E\u0440\u0438\u0433\u0438\u043D\u0430\u043B"]],
-    ["Sound volume", ["S\u0259s s\u0259viyy\u0259si", "Ses d\xFCzeyi", "\u0413\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C"]],
-    ["Individual volumes", ["Ayr\u0131-ayr\u0131 s\u0259sl\u0259rin s\u0259viyy\u0259si", "Her sesin d\xFCzeyi", "\u0413\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0445 \u0437\u0432\u0443\u043A\u043E\u0432"]],
-    ["Move", ["Gedi\u015F", "Hamle", "\u0425\u043E\u0434"]],
-    ["Capture", ["Fiqurun g\xF6t\xFCr\xFClm\u0259si", "Ta\u015F alma", "\u0412\u0437\u044F\u0442\u0438\u0435"]],
-    ["Game end", ["Partiyan\u0131n sonu", "Oyun sonu", "\u041A\u043E\u043D\u0435\u0446 \u043F\u0430\u0440\u0442\u0438\u0438"]],
-    ["Low time", ["Vaxt azal\u0131r", "S\xFCre azal\u0131yor", "\u041D\u0435\u0445\u0432\u0430\u0442\u043A\u0430 \u0432\u0440\u0435\u043C\u0435\u043D\u0438"]],
-    ["Start", ["Ba\u015Flan\u011F\u0131c", "Ba\u015Flang\u0131\xE7", "\u041D\u0430\u0447\u0430\u043B\u043E"]],
-    ["Clock", ["Saat", "Saat", "\u0427\u0430\u0441\u044B"]],
-    ["Clock ticking", ["Saat\u0131n t\u0131qq\u0131lt\u0131s\u0131", "Saatin tik tak sesi", "\u0422\u0438\u043A\u0430\u043D\u044C\u0435 \u0447\u0430\u0441\u043E\u0432"]],
-    ["Ten-second warning", ["10 saniy\u0259 qalanda x\u0259b\u0259rdarl\u0131q et", "10 saniye kala uyar", "\u041F\u0440\u0435\u0434\u0443\u043F\u0440\u0435\u0436\u0434\u0430\u0442\u044C \u0437\u0430 10 \u0441\u0435\u043A\u0443\u043D\u0434"]],
-    ["Allow premoves", ["\xD6nc\u0259d\u0259n gedi\u015F etm\u0259y\u0259 icaz\u0259 ver", "\xD6n hamlelere izin ver", "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u043F\u0440\u0435\u0434\u0445\u043E\u0434\u044B"]],
-    ["Wood grain on wooden boards", ["Taxtan\u0131n a\u011Fac nax\u0131\u015F\u0131n\u0131 g\xF6st\u0259r", "Ah\u015Fap dokusunu g\xF6ster", "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0442\u0435\u043A\u0441\u0442\u0443\u0440\u0443 \u0434\u0435\u0440\u0435\u0432\u0430"]],
-    ["Coordinates", ["Koordinatlar", "Koordinatlar", "\u041A\u043E\u043E\u0440\u0434\u0438\u043D\u0430\u0442\u044B"]],
-    ["Show legal moves", ["M\xFCmk\xFCn gedi\u015Fl\u0259ri g\xF6st\u0259r", "Ge\xE7erli hamleleri g\xF6ster", "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u044B\u0435 \u0445\u043E\u0434\u044B"]],
-    ["Rotate board in pass & play", ["N\xF6vb\u0259 il\u0259 oynayark\u0259n taxtan\u0131 \xE7evir", "S\u0131rayla oynarken tahtay\u0131 \xE7evir", "\u041F\u043E\u0432\u043E\u0440\u0430\u0447\u0438\u0432\u0430\u0442\u044C \u0434\u043E\u0441\u043A\u0443 \u043F\u0440\u0438 \u0438\u0433\u0440\u0435 \u043D\u0430 \u043E\u0434\u043D\u043E\u043C \u044D\u043A\u0440\u0430\u043D\u0435"]],
-    ["Up to 50 games are kept on this PC. Finished games open in review mode.", ["Bu komp\xFCterd\u0259 50-d\u0259k partiya saxlan\u0131l\u0131r. Bitmi\u015F partiyalar bax\u0131\u015F rejimind\u0259 a\xE7\u0131l\u0131r.", "Bu bilgisayarda en fazla 50 oyun saklan\u0131r. Biten oyunlar inceleme modunda a\xE7\u0131l\u0131r.", "\u041D\u0430 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0435 \u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u0434\u043E 50 \u043F\u0430\u0440\u0442\u0438\u0439. \u0417\u0430\u0432\u0435\u0440\u0448\u0451\u043D\u043D\u044B\u0435 \u043F\u0430\u0440\u0442\u0438\u0438 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0432 \u0440\u0435\u0436\u0438\u043C\u0435 \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430."]],
-    ["Import PGN", ["PGN fayl\u0131n\u0131 idxal et", "PGN i\xE7e aktar", "\u0418\u043C\u043F\u043E\u0440\u0442 PGN"]],
-    ["Imported PGN", ["\u0130dxal edilmi\u015F PGN", "\u0130\xE7e aktar\u0131lan PGN", "\u0418\u043C\u043F\u043E\u0440\u0442 \u0438\u0437 PGN"]],
-    ["Play a move to save your first game.", ["\u0130lk partiyan\u0131z\u0131 saxlamaq \xFC\xE7\xFCn gedi\u015F edin.", "\u0130lk oyununuzu kaydetmek i\xE7in bir hamle yap\u0131n.", "\u0421\u0434\u0435\u043B\u0430\u0439\u0442\u0435 \u0445\u043E\u0434, \u0447\u0442\u043E\u0431\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0435\u0440\u0432\u0443\u044E \u043F\u0430\u0440\u0442\u0438\u044E."]],
-    ["Unfinished", ["Yar\u0131m\xE7\u0131q", "Tamamlanmad\u0131", "\u041D\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0430"]],
-    ["Saved position", ["Saxlanm\u0131\u015F m\xF6vqe", "Kay\u0131tl\u0131 konum", "\u0421\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u0430\u044F \u043F\u043E\u0437\u0438\u0446\u0438\u044F"]],
-    ["Resume", ["Davam et", "Devam et", "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"]],
-    ["Review", ["Bax\u0131\u015F", "\u0130ncele", "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440"]],
-    ["Finish this LAN game before opening another.", ["Ba\u015Fqa partiya a\xE7mazdan \u0259vv\u0259l \u015F\u0259b\u0259k\u0259 oyununu bitirin.", "Ba\u015Fka bir oyun a\xE7madan \xF6nce a\u011F oyununu bitirin.", "\u041F\u0440\u0435\u0436\u0434\u0435 \u0447\u0435\u043C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0434\u0440\u0443\u0433\u0443\u044E \u043F\u0430\u0440\u0442\u0438\u044E, \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0441\u0435\u0442\u0435\u0432\u0443\u044E \u0438\u0433\u0440\u0443."]],
-    ["Select one PGN under 250 KB.", ["250 KB-dan ki\xE7ik bir PGN fayl\u0131 se\xE7in.", "250 KB\u2019tan k\xFC\xE7\xFCk bir PGN dosyas\u0131 se\xE7in.", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043E\u0434\u0438\u043D PGN-\u0444\u0430\u0439\u043B \u0440\u0430\u0437\u043C\u0435\u0440\u043E\u043C \u0434\u043E 250 \u041A\u0411."]],
-    ["Import one game at a time.", ["H\u0259r d\u0259f\u0259 yaln\u0131z bir partiya idxal edin.", "Her seferinde tek bir oyun i\xE7e aktar\u0131n.", "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u0443\u0439\u0442\u0435 \u043F\u043E \u043E\u0434\u043D\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438."]],
-    ["Invalid PGN. Check the headers and move notation.", ["PGN fayl\u0131nda x\u0259ta var. Ba\u015Fl\u0131qlar\u0131 v\u0259 gedi\u015Fl\u0259rin yaz\u0131l\u0131\u015F\u0131n\u0131 yoxlay\u0131n.", "Ge\xE7ersiz PGN. Ba\u015Fl\u0131klar\u0131 ve hamle yaz\u0131m\u0131n\u0131 kontrol edin.", "\u041E\u0448\u0438\u0431\u043A\u0430 PGN. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0438 \u0438 \u0437\u0430\u043F\u0438\u0441\u044C \u0445\u043E\u0434\u043E\u0432."]],
-    ["Use a game with 1\u20131,000 half-moves.", ["1\u20131000 yar\u0131mgedi\u015Fd\u0259n ibar\u0259t partiya se\xE7in.", "1\u20131000 yar\u0131m hamle i\xE7eren bir oyun se\xE7in.", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043F\u0430\u0440\u0442\u0438\u044E \u043E\u0442 1 \u0434\u043E 1000 \u043F\u043E\u043B\u0443\u0445\u043E\u0434\u043E\u0432."]],
-    ["Use a PGN starting from the standard opening position.", ["Standart ba\u015Flan\u011F\u0131c m\xF6vqeyind\u0259n ba\u015Flayan PGN fayl\u0131 se\xE7in.", "Standart ba\u015Flang\u0131\xE7 konumundan ba\u015Flayan bir PGN se\xE7in.", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 PGN \u0441\u043E \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E\u0439 \u043D\u0430\u0447\u0430\u043B\u044C\u043D\u043E\u0439 \u043F\u043E\u0437\u0438\u0446\u0438\u0435\u0439."]],
-    ["Local saves unavailable", ["Yerli yadda\u015Fa giri\u015F yoxdur", "Yerel kay\u0131tlara eri\u015Filemiyor", "\u041B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B"]],
-    ["Could not save to this PC", ["Bu komp\xFCterd\u0259 saxlamaq m\xFCmk\xFCn olmad\u0131", "Bu bilgisayara kaydedilemedi", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043D\u0430 \u044D\u0442\u043E\u043C \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0435"]],
-    ["Resumed your last game", ["Son partiyan\u0131z b\u0259rpa edildi", "Son oyununuz devam ediyor", "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u044F\u044F \u043F\u0430\u0440\u0442\u0438\u044F \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0430"]],
-    ["Saved game could not be restored. Started a new game.", ["Saxlanm\u0131\u015F partiya b\u0259rpa edilm\u0259di. Yeni partiya ba\u015Flad\u0131.", "Kay\u0131tl\u0131 oyun geri y\xFCklenemedi. Yeni bir oyun ba\u015Flad\u0131.", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0430\u0440\u0442\u0438\u044E. \u041D\u0430\u0447\u0430\u0442\u0430 \u043D\u043E\u0432\u0430\u044F \u0438\u0433\u0440\u0430."]],
-    ["Restart the app to close the room.", ["Ota\u011F\u0131 ba\u011Flamaq \xFC\xE7\xFCn t\u0259tbiqi yenid\u0259n ba\u015Flad\u0131n.", "Oday\u0131 kapatmak i\xE7in uygulamay\u0131 yeniden ba\u015Flat\u0131n.", "\u0427\u0442\u043E\u0431\u044B \u0437\u0430\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u043D\u0430\u0442\u0443, \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435."]],
-    ["Engine unavailable. Played a random legal move.", ["M\xFCh\u0259rrik i\u015Fl\u0259mir. M\xFCmk\xFCn gedi\u015Fl\u0259rd\u0259n biri t\u0259sad\xFCfi se\xE7ildi.", "Motor kullan\u0131lam\u0131yor. Rastgele bir ge\xE7erli hamle yap\u0131ld\u0131.", "\u0414\u0432\u0438\u0436\u043E\u043A \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D. \u0421\u0434\u0435\u043B\u0430\u043D \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u044B\u0439 \u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0439 \u0445\u043E\u0434."]],
-    ["The engine could not find a hint.", ["M\xFCh\u0259rrik ipucu tapa bilm\u0259di.", "Motor ipucu bulamad\u0131.", "\u0414\u0432\u0438\u0436\u043E\u043A \u043D\u0435 \u0441\u043C\u043E\u0433 \u043D\u0430\u0439\u0442\u0438 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0443."]],
-    ["Try", ["S\u0131nay\u0131n", "Deneyin", "\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435"]],
-    ["Stockfish considers draws after move 10.", ["Stockfish he\xE7-he\xE7\u0259 t\u0259klifin\u0259 10-cu gedi\u015Fd\u0259n sonra bax\u0131r.", "Stockfish beraberlik tekliflerini 10. hamleden sonra de\u011Ferlendirir.", "Stockfish \u0440\u0430\u0441\u0441\u043C\u0430\u0442\u0440\u0438\u0432\u0430\u0435\u0442 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F \u043D\u0438\u0447\u044C\u0435\u0439 \u043F\u043E\u0441\u043B\u0435 10-\u0433\u043E \u0445\u043E\u0434\u0430."]],
-    ["Stockfish declined the draw.", ["Stockfish he\xE7-he\xE7\u0259 t\u0259klifini r\u0259dd etdi.", "Stockfish beraberlik teklifini reddetti.", "Stockfish \u043E\u0442\u043A\u043B\u043E\u043D\u0438\u043B \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043D\u0438\u0447\u044C\u0435\u0439."]],
-    ["Draw evaluation unavailable.", ["He\xE7-he\xE7\u0259 t\u0259klifini qiym\u0259tl\u0259ndirm\u0259k m\xFCmk\xFCn deyil.", "Beraberlik teklifi de\u011Ferlendirilemiyor.", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0446\u0435\u043D\u0438\u0442\u044C \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043D\u0438\u0447\u044C\u0435\u0439."]],
-    ["Stockfish analysis unavailable. Try again.", ["Stockfish t\u0259hlili \u0259l\xE7atan deyil. Yenid\u0259n c\u0259hd edin.", "Stockfish analizi kullan\u0131lam\u0131yor. Tekrar deneyin.", "\u0410\u043D\u0430\u043B\u0438\u0437 Stockfish \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430."]],
-    ["Best", ["\u018Fn yax\u015F\u0131", "En iyi", "\u041B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434"]],
-    ["Good", ["Yax\u015F\u0131", "\u0130yi", "\u0425\u043E\u0440\u043E\u0448\u0438\u0439 \u0445\u043E\u0434"]],
-    ["Inaccuracy", ["Qeyri-d\u0259qiqlik", "\u0130sabetsizlik", "\u041D\u0435\u0442\u043E\u0447\u043D\u043E\u0441\u0442\u044C"]],
-    ["Mistake", ["S\u0259hv", "Hata", "\u041E\u0448\u0438\u0431\u043A\u0430"]],
-    ["Blunder", ["Kobud s\u0259hv", "B\xFCy\xFCk hata", "\u0417\u0435\u0432\u043E\u043A"]],
-    ["Complete", ["Haz\u0131rd\u0131r", "Tamamland\u0131", "\u0413\u043E\u0442\u043E\u0432\u043E"]],
-    ["Live \xB7 White\u2019s view", ["Canl\u0131 \xB7 A\u011Flar\u0131n bax\u0131\u015F\u0131ndan", "Canl\u0131 \xB7 Beyaz a\xE7\u0131s\u0131ndan", "\u0412 \u0438\u0433\u0440\u0435 \xB7 \u0417\u0430 \u0431\u0435\u043B\u044B\u0445"]],
-    ["Evaluating\u2026", ["Qiym\u0259tl\u0259ndirilir\u2026", "De\u011Ferlendiriliyor\u2026", "\u041E\u0446\u0435\u043D\u043A\u0430\u2026"]],
-    ["Position after {move}", ["{move} gedi\u015Find\u0259n sonrak\u0131 m\xF6vqe", "{move} sonras\u0131 konum", "\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u043F\u043E\u0441\u043B\u0435 {move}"]],
-    ["Best was", ["\u018Fn yax\u015F\u0131 gedi\u015F", "En iyi hamle", "\u041B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434"]],
-    ["Best move", ["\u018Fn yax\u015F\u0131 gedi\u015F", "En iyi hamle", "\u041B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434"]],
-    ["Accuracy", ["D\u0259qiqlik", "Do\u011Fruluk", "\u0422\u043E\u0447\u043D\u043E\u0441\u0442\u044C"]],
-    ["Estimated from average move quality", ["Gedi\u015Fl\u0259rin orta keyfiyy\u0259tin\u0259 \u0259saslanan t\u0259xmini g\xF6st\u0259rici", "Ortalama hamle kalitesine dayal\u0131 tahmin", "\u041E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E \u0441\u0440\u0435\u0434\u043D\u0435\u043C\u0443 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0443 \u0445\u043E\u0434\u043E\u0432"]],
-    ["Jump to move", ["Gedi\u015F\u0259 ke\xE7", "Hamleye git", "\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0445\u043E\u0434\u0443"]],
-    ["Playing", ["Oyun", "Oynan\u0131\u015F", "\u041A\u0430\u043A \u0438\u0433\u0440\u0430\u0442\u044C"]],
-    ["Shortcuts", ["Q\u0131sayol d\xFCym\u0259l\u0259ri", "K\u0131sayollar", "\u0413\u043E\u0440\u044F\u0447\u0438\u0435 \u043A\u043B\u0430\u0432\u0438\u0448\u0438"]],
-    ["Analysis", ["T\u0259hlil", "Analiz", "\u0410\u043D\u0430\u043B\u0438\u0437"]],
-    ["Multiplayer", ["\u0130ki n\u0259f\u0259rlik oyun", "\u0130ki ki\u015Filik oyun", "\u0418\u0433\u0440\u0430 \u0432\u0434\u0432\u043E\u0451\u043C"]],
-    ["Open source \xB7 v2.7.0", ["A\xE7\u0131q m\u0259nb\u0259 kodu \xB7 v2.7.0", "A\xE7\u0131k kaynak \xB7 v2.7.0", "\u041E\u0442\u043A\u0440\u044B\u0442\u044B\u0439 \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u043A\u043E\u0434 \xB7 v2.7.0"]],
-    ["Source code and licenses", ["M\u0259nb\u0259 kodu v\u0259 lisenziyalar", "Kaynak kodu ve lisanslar", "\u0418\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u043A\u043E\u0434 \u0438 \u043B\u0438\u0446\u0435\u043D\u0437\u0438\u0438"]],
-    ["Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.", ["Gedi\u015F etm\u0259k \xFC\xE7\xFCn fiqura, sonra xanaya klikl\u0259yin v\u0259 ya fiquru s\xFCr\xFC\u015Fd\xFCr\xFCn. Qalaqurma \xFC\xE7\xFCn \u015Fah\u0131 iki xana h\u0259r\u0259k\u0259t etdirin. Ox \xE7\u0259km\u0259k \xFC\xE7\xFCn si\xE7an\u0131n sa\u011F d\xFCym\u0259sini bas\u0131l\u0131 saxlay\u0131b s\xFCr\xFC\u015Fd\xFCr\xFCn. Xanan\u0131 i\u015Far\u0259l\u0259m\u0259k \xFC\xE7\xFCn \xFCz\u0259rin\u0259 sa\u011F d\xFCym\u0259 il\u0259 klikl\u0259yin.", "Hamle yapmak i\xE7in ta\u015Fa ve ard\u0131ndan kareye t\u0131klay\u0131n veya ta\u015F\u0131 s\xFCr\xFCkleyin. Rok yapmak i\xE7in \u015Fah\u0131 iki kare hareket ettirin. Ok \xE7izmek i\xE7in sa\u011F tu\u015Fla s\xFCr\xFCkleyin, kareyi i\u015Faretlemek i\xE7in sa\u011F t\u0131klay\u0131n.", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u0444\u0438\u0433\u0443\u0440\u0443, \u0437\u0430\u0442\u0435\u043C \u043D\u0430 \u043F\u043E\u043B\u0435 \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0442\u0430\u0449\u0438\u0442\u0435 \u0435\u0451. \u0414\u043B\u044F \u0440\u043E\u043A\u0438\u0440\u043E\u0432\u043A\u0438 \u043F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u0435 \u043A\u043E\u0440\u043E\u043B\u044F \u043D\u0430 \u0434\u0432\u0430 \u043F\u043E\u043B\u044F. \u0427\u0442\u043E\u0431\u044B \u043D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u0442\u044C \u0441\u0442\u0440\u0435\u043B\u043A\u0443, \u043F\u0440\u043E\u0442\u044F\u043D\u0438\u0442\u0435 \u043C\u044B\u0448\u044C \u0441 \u0437\u0430\u0436\u0430\u0442\u043E\u0439 \u043F\u0440\u0430\u0432\u043E\u0439 \u043A\u043D\u043E\u043F\u043A\u043E\u0439. \u041F\u0440\u0430\u0432\u044B\u0439 \u0449\u0435\u043B\u0447\u043E\u043A \u043E\u0442\u043C\u0435\u0447\u0430\u0435\u0442 \u043F\u043E\u043B\u0435."]],
-    ["F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.", ["F11 tam ekran rejimini d\u0259yi\u015Fir. P komp\xFCterl\u0259 oyuna fasil\u0259 verir. R\u0259qibin n\xF6vb\u0259sind\u0259 gedi\u015Fi \u0259vv\u0259lc\u0259d\u0259n se\xE7\u0259, Esc il\u0259 l\u0259\u011Fv ed\u0259 bil\u0259rsiniz. B diqq\u0259t rejimini d\u0259yi\u015Fir, F taxtan\u0131 \xE7evirir, U gedi\u015Fi geri al\u0131r, H ipucu verir. \u2190 v\u0259 \u2192 il\u0259 gedi\u015Fl\u0259r\u0259 bax\u0131n, End il\u0259 oyuna qay\u0131d\u0131n. Saat a\u011Flar\u0131n ilk gedi\u015Find\u0259n sonra i\u015F\u0259 d\xFC\u015F\xFCr v\u0259 bax\u0131\u015F zaman\u0131 dayanm\u0131r.", "F11 tam ekran\u0131 a\xE7\u0131p kapat\u0131r. P bilgisayara kar\u015F\u0131 oyunu duraklat\u0131r. Rakibinizin s\u0131ras\u0131nda \xF6n hamle yapabilir, Esc ile iptal edebilirsiniz. B odak modunu de\u011Fi\u015Ftirir, F tahtay\u0131 \xE7evirir, U hamleyi geri al\u0131r, H ipucu verir. \u2190 ve \u2192 ile hamleleri inceleyin, End ile oyuna d\xF6n\xFCn. Saat beyaz\u0131n ilk hamlesinden sonra ba\u015Flar ve inceleme s\u0131ras\u0131nda durmaz.", "F11 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u043F\u043E\u043B\u043D\u043E\u044D\u043A\u0440\u0430\u043D\u043D\u044B\u0439 \u0440\u0435\u0436\u0438\u043C. P \u0441\u0442\u0430\u0432\u0438\u0442 \u0438\u0433\u0440\u0443 \u0441 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u043E\u043C \u043D\u0430 \u043F\u0430\u0443\u0437\u0443. \u041D\u0430 \u0445\u043E\u0434\u0443 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u043C\u043E\u0436\u043D\u043E \u0441\u0434\u0435\u043B\u0430\u0442\u044C \u043F\u0440\u0435\u0434\u0445\u043E\u0434, \u0430 \u043A\u043B\u0430\u0432\u0438\u0448\u0435\u0439 Esc \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0435\u0433\u043E. B \u0432\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u0440\u0435\u0436\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0430, F \u0440\u0430\u0437\u0432\u043E\u0440\u0430\u0447\u0438\u0432\u0430\u0435\u0442 \u0434\u043E\u0441\u043A\u0443, U \u043E\u0442\u043C\u0435\u043D\u044F\u0435\u0442 \u0445\u043E\u0434, H \u0434\u0430\u0451\u0442 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0443. \u0414\u043B\u044F \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u2190 \u0438 \u2192, \u0434\u043B\u044F \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430 \u043A \u0438\u0433\u0440\u0435 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 End. \u0427\u0430\u0441\u044B \u0438\u0434\u0443\u0442 \u0441 \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u0445\u043E\u0434\u0430 \u0431\u0435\u043B\u044B\u0445 \u0438 \u043D\u0435 \u043E\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0440\u0438 \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435."]],
-    ["Evaluate shows the position from White\u2019s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import PGNs from My games.", ["\u201CQiym\u0259tl\u0259ndir\u201D m\xF6vqeyi a\u011Flar\u0131n bax\u0131\u015F\u0131ndan g\xF6st\u0259rir. Oyundan sonra \u201CPartiyan\u0131 t\u0259hlil et\u201D d\xFCym\u0259sini se\xE7in. Eyni kateqoriyadak\u0131 gedi\u015Fl\u0259r\u0259 n\xF6vb\u0259 il\u0259 baxmaq \xFC\xE7\xFCn say\u0131n \xFCz\u0259rin\u0259 klikl\u0259yin. \u018Fn yax\u015F\u0131 gedi\u015Fi taxtada g\xF6rm\u0259k \xFC\xE7\xFCn onu se\xE7in. D\u0259qiqlik q\u0259l\u0259b\u0259 \u015Fans\u0131n\u0131z\u0131 n\u0259 d\u0259r\u0259c\u0259d\u0259 qorudu\u011Funuzu t\u0259xmini g\xF6st\u0259rir. PGN fayllar\u0131n\u0131 \u201CPartiyalar\u0131m\u201D b\xF6lm\u0259sind\u0259n idxal edin.", "De\u011Ferlendir, konumu beyaz a\xE7\u0131s\u0131ndan g\xF6sterir. Oyun bitince Oyunu analiz et se\xE7ene\u011Fini kullan\u0131n. Ayn\u0131 t\xFCrdeki hamleleri s\u0131rayla g\xF6rmek i\xE7in say\u0131ya, en iyi hamleyi tahtada g\xF6rmek i\xE7in \xF6neriye t\u0131klay\u0131n. Do\u011Fruluk, kazanma \u015Fans\u0131n\u0131z\u0131 ne kadar korudu\u011Funuzu tahmin eder. PGN dosyalar\u0131n\u0131 Oyunlar\u0131m b\xF6l\xFCm\xFCnden i\xE7e aktar\u0131n.", "\xAB\u041E\u0446\u0435\u043D\u0438\u0442\u044C\xBB \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u043F\u043E\u0437\u0438\u0446\u0438\u044E \u0441 \u0442\u043E\u0447\u043A\u0438 \u0437\u0440\u0435\u043D\u0438\u044F \u0431\u0435\u043B\u044B\u0445. \u041F\u043E\u0441\u043B\u0435 \u0438\u0433\u0440\u044B \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \xAB\u0410\u043D\u0430\u043B\u0438\u0437 \u043F\u0430\u0440\u0442\u0438\u0438\xBB. \u041D\u0430\u0436\u0438\u043C\u0430\u0439\u0442\u0435 \u043D\u0430 \u0447\u0438\u0441\u043B\u043E, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0445\u043E\u0434\u044B \u044D\u0442\u043E\u0439 \u043A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0438 \u043F\u043E \u043E\u0447\u0435\u0440\u0435\u0434\u0438. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0435\u0433\u043E \u043D\u0430 \u0434\u043E\u0441\u043A\u0435. \u0422\u043E\u0447\u043D\u043E\u0441\u0442\u044C \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442, \u043D\u0430\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0445\u043E\u0440\u043E\u0448\u043E \u0432\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u043B\u0438 \u0448\u0430\u043D\u0441\u044B \u043D\u0430 \u043F\u043E\u0431\u0435\u0434\u0443. \u0418\u043C\u043F\u043E\u0440\u0442 PGN \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u041C\u043E\u0438 \u043F\u0430\u0440\u0442\u0438\u0438\xBB."]],
-    ["Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.", ["\u201CYeni partiya\u201D b\xF6lm\u0259sind\u0259 \u201CN\xF6vb\u0259 il\u0259\u201D v\u0259 ya LAN se\xE7in. \u015E\u0259b\u0259k\u0259 oyunlar\u0131nda ipucu almaq v\u0259 gedi\u015Fi geri qaytarmaq olmur. Yaln\u0131z etibarl\u0131 \u015F\u0259b\u0259k\u0259l\u0259rd\u0259n istifad\u0259 edin. LAN trafiki \u015Fifr\u0259l\u0259nmir.", "Yeni oyun b\xF6l\xFCm\xFCnde S\u0131rayla oyna veya LAN se\xE7ene\u011Fini kullan\u0131n. A\u011F oyunlar\u0131nda ipucu ve geri alma kapal\u0131d\u0131r. Yaln\u0131zca g\xFCvenilir a\u011Flar\u0131 kullan\u0131n. LAN trafi\u011Fi \u015Fifrelenmez.", "\u0412 \u043C\u0435\u043D\u044E \xAB\u041D\u043E\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F\xBB \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \xAB\u041D\u0430 \u043E\u0434\u043D\u043E\u043C \u044D\u043A\u0440\u0430\u043D\u0435\xBB \u0438\u043B\u0438 LAN. \u0412 \u0438\u0433\u0440\u0435 \u043F\u043E \u0441\u0435\u0442\u0438 \u043D\u0435\u0442 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043E\u043A \u0438 \u043E\u0442\u043C\u0435\u043D\u044B \u0445\u043E\u0434\u043E\u0432. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043E\u0432\u0435\u0440\u0435\u043D\u043D\u044B\u0435 \u0441\u0435\u0442\u0438. \u0422\u0440\u0430\u0444\u0438\u043A LAN \u043D\u0435 \u0448\u0438\u0444\u0440\u0443\u0435\u0442\u0441\u044F."]],
-    ["Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.", ["Chessground, Lila material hesablamas\u0131, orijinal oyma fiqurlar, Colin M. L. Burnettin klassik fiqurlar\u0131, Lichess s\u0259sl\u0259ri v\u0259 deb\xFCt m\u0259lumatlar\u0131, uy\u011Funla\u015Fd\u0131r\u0131lm\u0131\u015F Lila-WS tarix\xE7\u0259si, chess.js v\u0259 Stockfish.js 19, 18, 17.1 Lite. Layih\u0259 Lichess-d\u0259n m\xFCst\u0259qildir.", "Chessground, Lila materyal hesab\u0131, \xF6zg\xFCn oyma ta\u015Flar, Colin M. L. Burnett\u2019\u0131n klasik ta\u015Flar\u0131, Lichess sesleri ve a\xE7\u0131l\u0131\u015F verileri, uyarlanm\u0131\u015F Lila-WS ge\xE7mi\u015Fi, chess.js ve Stockfish.js 19, 18, 17.1 Lite. Lichess\u2019ten ba\u011F\u0131ms\u0131zd\u0131r.", "Chessground, \u043E\u0446\u0435\u043D\u043A\u0430 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u0430 Lila, \u043E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0435\u0437\u043D\u044B\u0435 \u0444\u0438\u0433\u0443\u0440\u044B, \u043A\u043B\u0430\u0441\u0441\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0444\u0438\u0433\u0443\u0440\u044B \u041A\u043E\u043B\u0438\u043D\u0430 \u041C. \u041B. \u0411\u0435\u0440\u043D\u0435\u0442\u0442\u0430, \u0437\u0432\u0443\u043A\u0438 \u0438 \u0434\u0435\u0431\u044E\u0442\u044B Lichess, \u0430\u0434\u0430\u043F\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F \u0438\u0441\u0442\u043E\u0440\u0438\u044F Lila-WS, chess.js \u0438 Stockfish.js 19, 18, 17.1 Lite. \u041F\u0440\u043E\u0435\u043A\u0442 \u043D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C \u043E\u0442 Lichess."]]
-  ]);
-  var current = "en";
-  var reasons = {
-    ThreefoldRepetition: "Threefold repetition",
-    FivefoldRepetition: "Fivefold repetition",
-    FiftyMoveRule: "Fifty-move rule",
-    SeventyFiveMoveRule: "Seventy-five-move rule"
-  };
-  function tr(text, locale = current) {
-    if (Object.hasOwn(reasons, text)) text = reasons[text];
-    const index = locales.indexOf(locale);
-    if (index <= 0 || !text) return text;
-    const parts = /^(\d+) min(?: \+ (\d+) sec)?$/.exec(text);
-    if (parts) {
-      const unit = ["", "d\u0259q.", "dk.", "\u043C\u0438\u043D."][index];
-      return parts[1] + " " + unit + (parts[2] ? " + " + parts[2] + ["", " san.", " sn.", " \u0441"][index] : "");
-    }
-    return messages.get(text)?.[index - 1] ?? text;
-  }
-  function moveCount(n, locale = current) {
-    const ru = { one: "\u0445\u043E\u0434", few: "\u0445\u043E\u0434\u0430", many: "\u0445\u043E\u0434\u043E\u0432" };
-    const unit = { az: "gedi\u015F", tr: "hamle", en: n === 1 ? "move" : "moves" };
-    return n + " " + (locale === "ru" ? ru[new Intl.PluralRules("ru").select(n)] : unit[locale]);
-  }
-  var original = /* @__PURE__ */ new WeakMap();
-  function localize(root) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let node2; node2 = walker.nextNode(); ) {
-      const key = original.get(node2) ?? node2.data.trim();
-      if (!messages.has(key) && !/^\d+ min/.test(key)) continue;
-      original.set(node2, key);
-      const parent = node2.parentElement;
-      if (parent.tagName === "OPTION" && !parent.hasAttribute("value")) parent.value = key;
-      node2.data = tr(key);
-    }
-    for (const el of root.querySelectorAll("[title], [aria-label]")) {
-      for (const attr of ["title", "aria-label"]) {
-        const node2 = el.getAttributeNode(attr);
-        if (!node2) continue;
-        const key = original.get(node2) ?? node2.value;
-        if (!messages.has(key)) continue;
-        original.set(node2, key);
-        node2.value = tr(key);
-      }
-    }
-  }
-  function setLocale(locale) {
-    current = locales.includes(locale) ? locale : "en";
-    document.documentElement.lang = current;
-    window.walnut64Translate = tr;
-    localize(document.body);
-    document.dispatchEvent(new CustomEvent("walnut64:language"));
-  }
-
   // node_modules/chess.js/dist/esm/chess.js
   function rootNode(comment) {
     return comment !== null ? { comment, variations: [] } : { variations: [] };
@@ -3856,7 +3554,7 @@
         chess = new Chess(positions[i]);
         if (chess.isCheckmate())
           return done({ cp: chess.turn() === "w" ? -1e4 : 1e4, mated: true });
-        if (chess.isDraw()) return done({ cp: 0 });
+        if (chess.isDraw()) return done({ cp: 0, draw: true });
         worker2.postMessage("position fen " + chess.fen());
         worker2.postMessage("go depth 12 movetime 180");
       }
@@ -3869,9 +3567,13 @@
             worker2.postMessage("setoption name Hash value 16");
             worker2.postMessage("isready");
           } else if (data === "readyok") next();
-          else if (data.startsWith("info ") && chess)
-            score = scoreLine(data, chess.turn()) || score;
-          else if (data.startsWith("bestmove ")) {
+          else if (data.startsWith("info ") && chess) {
+            const nextScore = scoreLine(data, chess.turn());
+            if (nextScore) {
+              nextScore.pv = data.split(" pv ")[1]?.trim().split(/\s+/).slice(0, 5);
+              score = nextScore;
+            }
+          } else if (data.startsWith("bestmove ")) {
             const best = data.split(" ")[1], m = chess.moves({ verbose: true }).find((v) => v.lan === best);
             if (!score || !m) return error();
             done({ ...score, best, san: m.san });
@@ -3884,6 +3586,784 @@
       }
     }
     return { run, cancel: cancel4 };
+  }
+
+  // src/i18n.js
+  var locales = ["en", "az", "tr", "ru"];
+  var messages = /* @__PURE__ */ new Map([
+    ["{move} recaptures on {square} after {prior}.", ["{move} gedi\u015Fi il\u0259 {square} xanas\u0131nda cavab z\u0259rb\u0259si endirilir (\u0259vv\u0259lki gedi\u015F {prior}).", "{move} ile {square} karesinde ta\u015F geri al\u0131n\u0131r (\xF6nceki hamle {prior}).", "\u0425\u043E\u0434 {move} \u043E\u0442\u044B\u0433\u0440\u044B\u0432\u0430\u0435\u0442 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B \u043D\u0430 \u043F\u043E\u043B\u0435 {square} \u043F\u043E\u0441\u043B\u0435 {prior}."]],
+    ["{side} is still worse, but this line limits further losses.", ["{side} h\u0259l\u0259 d\u0259 z\u0259if m\xF6vqed\u0259dir, amma bu variant \u0259lav\u0259 itkil\u0259ri azald\u0131r.", "{side} h\xE2l\xE2 dezavantajl\u0131 ancak bu devam yolu daha fazla kayb\u0131 s\u0131n\u0131rl\u0131yor.", "{side} \u0432\u0441\u0451 \u0435\u0449\u0451 \u0441\u0442\u043E\u044F\u0442 \u0445\u0443\u0436\u0435, \u043D\u043E \u044D\u0442\u043E\u0442 \u0432\u0430\u0440\u0438\u0430\u043D\u0442 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0438\u0432\u0430\u0435\u0442 \u0434\u0430\u043B\u044C\u043D\u0435\u0439\u0448\u0438\u0435 \u043F\u043E\u0442\u0435\u0440\u0438."]],
+    ["After {reply}, the recapture {response} is available.", ["{reply} gedi\u015Find\u0259n sonra {response} il\u0259 fiquru geri almaq olar.", "{reply} sonras\u0131nda {response} ile ta\u015F geri al\u0131nabilir.", "\u041F\u043E\u0441\u043B\u0435 {reply} \u043C\u043E\u0436\u043D\u043E \u043E\u0442\u0432\u0435\u0442\u0438\u0442\u044C \u0432\u0437\u044F\u0442\u0438\u0435\u043C {response}."]],
+    ["Import online", ["\u0130nternetd\u0259n idxal et", "\xC7evrimi\xE7i i\xE7e aktar", "\u0418\u043C\u043F\u043E\u0440\u0442 \u0441 \u0441\u0430\u0439\u0442\u0430"]],
+    ["Username", ["\u0130stifad\u0259\xE7i ad\u0131", "Kullan\u0131c\u0131 ad\u0131", "\u0418\u043C\u044F \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044F"]],
+    ["Find games", ["Partiyalar\u0131 tap", "Oyunlar\u0131 bul", "\u041D\u0430\u0439\u0442\u0438 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Month (optional)", ["Ay (ist\u0259y\u0259 g\xF6r\u0259)", "Ay (iste\u011Fe ba\u011Fl\u0131)", "\u041C\u0435\u0441\u044F\u0446 (\u043D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E)"]],
+    ["Search up to 25 public standard games. Only the game you choose is saved.", ["Ham\u0131ya a\xE7\u0131q olan \u0259n \xE7ox 25 standart partiya g\xF6st\u0259rilir. Yaln\u0131z se\xE7diyiniz partiya saxlan\u0131l\u0131r.", "Herkese a\xE7\u0131k en fazla 25 standart oyun g\xF6sterilir. Yaln\u0131zca se\xE7ti\u011Finiz oyun kaydedilir.", "\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u0434\u043E 25 \u043E\u0431\u0449\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0445 \u043F\u0430\u0440\u0442\u0438\u0439 \u0432 \u043A\u043B\u0430\u0441\u0441\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0448\u0430\u0445\u043C\u0430\u0442\u044B. \u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F."]],
+    ["Back to My games", ["Partiyalar\u0131ma qay\u0131t", "Oyunlar\u0131ma d\xF6n", "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u043C\u043E\u0438\u043C \u043F\u0430\u0440\u0442\u0438\u044F\u043C"]],
+    ["Player or archive not found. Check the username and month.", ["Oyun\xE7u v\u0259 ya arxiv tap\u0131lmad\u0131. \u0130stifad\u0259\xE7i ad\u0131n\u0131 v\u0259 ay\u0131 yoxlay\u0131n.", "Oyuncu veya ar\u015Fiv bulunamad\u0131. Kullan\u0131c\u0131 ad\u0131n\u0131 ve ay\u0131 kontrol edin.", "\u0418\u0433\u0440\u043E\u043A \u0438\u043B\u0438 \u0430\u0440\u0445\u0438\u0432 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0438\u043C\u044F \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044F \u0438 \u043C\u0435\u0441\u044F\u0446."]],
+    ["Check the username and month.", ["\u0130stifad\u0259\xE7i ad\u0131n\u0131 v\u0259 ay\u0131 yoxlay\u0131n.", "Kullan\u0131c\u0131 ad\u0131n\u0131 ve ay\u0131 kontrol edin.", "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0438\u043C\u044F \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044F \u0438 \u043C\u0435\u0441\u044F\u0446."]],
+    ["Too many requests. Wait a minute and try again.", ["H\u0259ddind\u0259n art\u0131q sor\u011Fu g\xF6nd\u0259rilib. Bir d\u0259qiq\u0259 g\xF6zl\u0259yib yenid\u0259n c\u0259hd edin.", "\xC7ok fazla istek g\xF6nderildi. Bir dakika bekleyip tekrar deneyin.", "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u043D\u043E\u0433\u043E \u0437\u0430\u043F\u0440\u043E\u0441\u043E\u0432. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443 \u0447\u0435\u0440\u0435\u0437 \u043C\u0438\u043D\u0443\u0442\u0443."]],
+    ["A search is already running.", ["Axtar\u0131\u015F art\u0131q gedir.", "Arama zaten s\xFCr\xFCyor.", "\u041F\u043E\u0438\u0441\u043A \u0443\u0436\u0435 \u0438\u0434\u0451\u0442."]],
+    ["Finding games\u2026", ["Partiyalar axtar\u0131l\u0131r\u2026", "Oyunlar aran\u0131yor\u2026", "\u041F\u043E\u0438\u0441\u043A \u043F\u0430\u0440\u0442\u0438\u0439\u2026"]],
+    ["Could not reach the chess site. Try again later.", ["\u015Eahmat sayt\u0131na qo\u015Fulmaq m\xFCmk\xFCn olmad\u0131. Daha sonra yenid\u0259n c\u0259hd edin.", "Satran\xE7 sitesine ba\u011Flan\u0131lamad\u0131. Daha sonra tekrar deneyin.", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043A \u0441\u0430\u0439\u0442\u0443. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0436\u0435."]],
+    ["This game cannot be imported.", ["Bu partiyan\u0131 idxal etm\u0259k m\xFCmk\xFCn deyil.", "Bu oyun i\xE7e aktar\u0131lam\u0131yor.", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u044D\u0442\u0443 \u043F\u0430\u0440\u0442\u0438\u044E."]],
+    ["No finished standard games found. Try another month.", ["Ba\u015Fa \xE7atm\u0131\u015F standart partiya tap\u0131lmad\u0131. Ba\u015Fqa ay se\xE7in.", "Tamamlanm\u0131\u015F standart oyun bulunamad\u0131. Ba\u015Fka bir ay se\xE7in.", "\u0417\u0430\u0432\u0435\u0440\u0448\u0451\u043D\u043D\u044B\u0445 \u043F\u0430\u0440\u0442\u0438\u0439 \u0432 \u043E\u0431\u044B\u0447\u043D\u044B\u0435 \u0448\u0430\u0445\u043C\u0430\u0442\u044B \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E. \u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0439 \u043C\u0435\u0441\u044F\u0446."]],
+    ["Possible reply", ["M\xFCmk\xFCn cavab", "Olas\u0131 yan\u0131t", "\u0412\u043E\u0437\u043C\u043E\u0436\u043D\u044B\u0439 \u043E\u0442\u0432\u0435\u0442"]],
+    ["Best line", ["\u018Fn yax\u015F\u0131 variant", "En iyi devam yolu", "\u041B\u0443\u0447\u0448\u0438\u0439 \u0432\u0430\u0440\u0438\u0430\u043D\u0442"]],
+    ["{move} is checkmate.", ["{move} gedi\u015Fi il\u0259 mat verilir.", "{move} ile mat.", "{move} \u0441\u0442\u0430\u0432\u0438\u0442 \u043C\u0430\u0442."]],
+    ["{move} promotes the pawn.", ["{move} gedi\u015Fi il\u0259 piyada ba\u015Fqa fiqura \xE7evrilir.", "{move} ile piyon terfi eder.", "\u041F\u043E\u0441\u043B\u0435 {move} \u043F\u0435\u0448\u043A\u0430 \u043F\u0440\u0435\u0432\u0440\u0430\u0449\u0430\u0435\u0442\u0441\u044F \u0432 \u0444\u0438\u0433\u0443\u0440\u0443."]],
+    ["Castling moves the king off the center files and brings the rook into play.", ["Qalaqurma \u015Fah\u0131 m\u0259rk\u0259zd\u0259n uzaqla\u015Fd\u0131r\u0131r v\u0259 topu oyuna daxil edir.", "Rok, \u015Fah\u0131 merkezden uzakla\u015Ft\u0131r\u0131r ve kaleyi oyuna sokar.", "\u0420\u043E\u043A\u0438\u0440\u043E\u0432\u043A\u0430 \u0443\u0432\u043E\u0434\u0438\u0442 \u043A\u043E\u0440\u043E\u043B\u044F \u0438\u0437 \u0446\u0435\u043D\u0442\u0440\u0430 \u0438 \u0432\u0432\u043E\u0434\u0438\u0442 \u043B\u0430\u0434\u044C\u044E \u0432 \u0438\u0433\u0440\u0443."]],
+    ["{move} takes the piece on {square}.", ["{move} gedi\u015Fi il\u0259 {square} xanas\u0131ndak\u0131 fiqur vurulur.", "{move} ile {square} karesindeki ta\u015F al\u0131n\u0131r.", "\u0425\u043E\u0434 {move} \u0437\u0430\u0431\u0438\u0440\u0430\u0435\u0442 \u0444\u0438\u0433\u0443\u0440\u0443 \u043D\u0430 \u043F\u043E\u043B\u0435 {square}."]],
+    ["{move} forces a response to check.", ["{move} \u015Fah verir v\u0259 r\u0259qibi \u015Fah\u0131 m\xFCdafi\u0259 etm\u0259y\u0259 m\u0259cbur edir.", "{move} \u015Fah \xE7eker ve rakibi \u015Fah tehdidini gidermeye zorlar.", "\u041F\u043E\u0441\u043B\u0435 {move} \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A \u043E\u0431\u044F\u0437\u0430\u043D \u0437\u0430\u0449\u0438\u0442\u0438\u0442\u044C\u0441\u044F \u043E\u0442 \u0448\u0430\u0445\u0430."]],
+    ["{move} attacks both {a} and {b}.", ["{move} h\u0259m {a}, h\u0259m d\u0259 {b} xanalar\u0131na h\xFCcum edir.", "{move} hem {a} hem de {b} karesine sald\u0131r\u0131r.", "\u0425\u043E\u0434 {move} \u043E\u0434\u043D\u043E\u0432\u0440\u0435\u043C\u0435\u043D\u043D\u043E \u0430\u0442\u0430\u043A\u0443\u0435\u0442 \u043F\u043E\u043B\u044F {a} \u0438 {b}."]],
+    ["{move} attacks the piece on {square}.", ["{move} gedi\u015Fi {square} xanas\u0131ndak\u0131 fiqura h\xFCcum edir.", "{move} hamlesi {square} karesindeki ta\u015Fa sald\u0131r\u0131r.", "\u0425\u043E\u0434 {move} \u043D\u0430\u043F\u0430\u0434\u0430\u0435\u0442 \u043D\u0430 \u0444\u0438\u0433\u0443\u0440\u0443 \u043D\u0430 \u043F\u043E\u043B\u0435 {square}."]],
+    ["{move} develops a piece off the back rank.", ["{move} gedi\u015Fi il\u0259 fiqur arxa s\u0131radan oyuna \xE7\u0131x\u0131r.", "{move} ile arka s\u0131radaki ta\u015F oyuna girer.", "\u0425\u043E\u0434 {move} \u0432\u044B\u0432\u043E\u0434\u0438\u0442 \u0444\u0438\u0433\u0443\u0440\u0443 \u0441 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0439 \u0433\u043E\u0440\u0438\u0437\u043E\u043D\u0442\u0430\u043B\u0438."]],
+    ["{move} occupies the center.", ["{move} gedi\u015Fi il\u0259 m\u0259rk\u0259zd\u0259 yer tutulur.", "{move} ile merkezde yer kazan\u0131l\u0131r.", "\u0425\u043E\u0434 {move} \u0437\u0430\u043D\u0438\u043C\u0430\u0435\u0442 \u0446\u0435\u043D\u0442\u0440."]],
+    ["{move} controls {square} in the center.", ["{move} gedi\u015Fi m\u0259rk\u0259zd\u0259 {square} sah\u0259sin\u0259 n\u0259zar\u0259t edir.", "{move} merkezde {square} karesini kontrol eder.", "\u0425\u043E\u0434 {move} \u0431\u0435\u0440\u0451\u0442 \u043F\u043E\u0434 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u044C \u0446\u0435\u043D\u0442\u0440 ({square})."]],
+    ["{move} moves an attacked piece out of danger.", ["{move} gedi\u015Fi il\u0259 fiqur h\xFCcumdan yay\u0131n\u0131r.", "{move} tehdit alt\u0131ndaki ta\u015F\u0131 kurtar\u0131r.", "\u0425\u043E\u0434 {move} \u0443\u0432\u043E\u0434\u0438\u0442 \u0444\u0438\u0433\u0443\u0440\u0443 \u0438\u0437-\u043F\u043E\u0434 \u0443\u0434\u0430\u0440\u0430."]],
+    ["This move ends the game in a draw.", ["Bu gedi\u015Fl\u0259 partiya he\xE7-he\xE7\u0259 ba\u015Fa \xE7at\u0131r.", "Bu hamleyle oyun berabere biter.", "\u042D\u0442\u043E\u0442 \u0445\u043E\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0430\u0435\u0442 \u043F\u0430\u0440\u0442\u0438\u044E \u0432\u043D\u0438\u0447\u044C\u044E."]],
+    ["{move} allows forced mate. It starts with {reply}.", ["{move} gedi\u015Find\u0259n sonra r\u0259qib m\u0259cburi mat ver\u0259 bil\u0259r. \u0130lk gedi\u015F {reply} olur.", "{move} zorunlu mata izin verir. Mat dizisi {reply} ile ba\u015Flar.", "\u041F\u043E\u0441\u043B\u0435 {move} \u0443 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u0435\u0441\u0442\u044C \u0444\u043E\u0440\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0439 \u043C\u0430\u0442, \u043D\u0430\u0447\u0438\u043D\u0430\u044F \u0441 {reply}."]],
+    ["Stockfish finds a forced mate even against the best defense.", ["Stockfish \u0259n yax\u015F\u0131 m\xFCdafi\u0259y\u0259 qar\u015F\u0131 bel\u0259 m\u0259cburi mat tap\u0131r.", "Stockfish en iyi savunmaya kar\u015F\u0131 bile zorunlu mat buluyor.", "Stockfish \u043D\u0430\u0448\u0451\u043B \u0444\u043E\u0440\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0439 \u043C\u0430\u0442 \u0434\u0430\u0436\u0435 \u043F\u0440\u0438 \u043B\u0443\u0447\u0448\u0435\u0439 \u0437\u0430\u0449\u0438\u0442\u0435."]],
+    ["Stockfish saw a forced mate with {best}. It no longer sees one after {move}.", ["Stockfish {best} il\u0259 m\u0259cburi mat tapm\u0131\u015Fd\u0131. {move} gedi\u015Find\u0259n sonra bel\u0259 mat g\xF6rm\xFCr.", "Stockfish {best} ile zorunlu mat bulmu\u015Ftu. {move} sonras\u0131nda art\u0131k mat g\xF6remiyor.", "Stockfish \u0432\u0438\u0434\u0435\u043B \u0444\u043E\u0440\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0439 \u043C\u0430\u0442 \u043F\u043E\u0441\u043B\u0435 {best}. \u041F\u043E\u0441\u043B\u0435 {move} \u0434\u0432\u0438\u0436\u043E\u043A \u0435\u0433\u043E \u0443\u0436\u0435 \u043D\u0435 \u0432\u0438\u0434\u0438\u0442."]],
+    ["Estimated winning chances fell by {loss} percentage points.", ["T\u0259xmini q\u0259l\u0259b\u0259 ehtimal\u0131 {loss} faiz b\u0259ndi azald\u0131.", "Tahmini kazanma olas\u0131l\u0131\u011F\u0131 {loss} y\xFCzde puan d\xFC\u015Ft\xFC.", "\u0428\u0430\u043D\u0441\u044B \u043D\u0430 \u043F\u043E\u0431\u0435\u0434\u0443 \u0441\u043D\u0438\u0437\u0438\u043B\u0438\u0441\u044C \u043F\u0440\u0438\u043C\u0435\u0440\u043D\u043E \u043D\u0430 {loss} \u043F. \u043F."]],
+    ["The opponent already had a forced mate.", ["R\u0259qibin art\u0131q m\u0259cburi mat imkan\u0131 var idi.", "Rakibin zaten zorunlu mat\u0131 vard\u0131.", "\u0423 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u0443\u0436\u0435 \u0431\u044B\u043B \u0444\u043E\u0440\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0439 \u043C\u0430\u0442."]],
+    ["{piece} on {square} can be taken with {reply}.", ["{piece} ({square}) r\u0259qibin {reply} gedi\u015Fi il\u0259 vurula bil\u0259r.", "{piece} ({square}), {reply} ile al\u0131nabilir.", "{piece} \u043D\u0430 \u043F\u043E\u043B\u0435 {square} \u043F\u043E\u0434 \u0443\u0434\u0430\u0440\u043E\u043C. \u0421\u043E\u043F\u0435\u0440\u043D\u0438\u043A \u043C\u043E\u0436\u0435\u0442 \u0441\u044B\u0433\u0440\u0430\u0442\u044C {reply}."]],
+    ["Stockfish preferred {best}. The move played allows {reply}.", ["Stockfish {best} gedi\u015Fin\u0259 \xFCst\xFCnl\xFCk verirdi. Oynan\u0131lan gedi\u015F {reply} cavab\u0131na imkan yarad\u0131r.", "Stockfish {best} hamlesini tercih etti. Oynanan hamle {reply} yan\u0131t\u0131na izin veriyor.", "Stockfish \u043F\u0440\u0435\u0434\u043F\u043E\u0447\u0438\u0442\u0430\u0435\u0442 {best}. \u041D\u0430 \u0441\u044B\u0433\u0440\u0430\u043D\u043D\u044B\u0439 \u0445\u043E\u0434 \u043C\u043E\u0436\u043D\u043E \u043E\u0442\u0432\u0435\u0442\u0438\u0442\u044C {reply}."]],
+    ["Stockfish ranks this move first.", ["Stockfish bu gedi\u015Fi \u0259n yax\u015F\u0131 hesab edir.", "Stockfish bu hamleyi en iyi se\xE7enek olarak g\xF6r\xFCyor.", "Stockfish \u0441\u0447\u0438\u0442\u0430\u0435\u0442 \u044D\u0442\u043E\u0442 \u0445\u043E\u0434 \u043B\u0443\u0447\u0448\u0438\u043C."]],
+    ["Estimated winning chances drop by less than five percentage points.", ["T\u0259xmini q\u0259l\u0259b\u0259 ehtimal\u0131nda itki be\u015F faiz b\u0259ndind\u0259n azd\u0131r.", "Tahmini kazanma olas\u0131l\u0131\u011F\u0131ndaki kay\u0131p be\u015F y\xFCzde puan\u0131n alt\u0131nda.", "\u041F\u043E\u0442\u0435\u0440\u044F \u0448\u0430\u043D\u0441\u043E\u0432 \u043D\u0430 \u043F\u043E\u0431\u0435\u0434\u0443 \u0441\u043E\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442 \u043C\u0435\u043D\u0435\u0435 \u043F\u044F\u0442\u0438 \u043F\u0440\u043E\u0446\u0435\u043D\u0442\u043D\u044B\u0445 \u043F\u0443\u043D\u043A\u0442\u043E\u0432."]],
+    ["The position still gives {side} a clear advantage.", ["A\u015Fkar \xFCst\xFCnl\xFCk qal\u0131r ({side}).", "Belirgin \xFCst\xFCnl\xFCk s\xFCr\xFCyor ({side}).", "\u042F\u0432\u043D\u044B\u0439 \u043F\u0435\u0440\u0435\u0432\u0435\u0441 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F ({side})."]],
+    ["The position is close to equal.", ["M\xF6vqe t\u0259xmin\u0259n b\u0259rab\u0259rdir.", "Konum dengeli say\u0131l\u0131r.", "\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0431\u043B\u0438\u0437\u043A\u0430 \u043A \u0440\u0430\u0432\u043D\u043E\u0439."]],
+    ["The line shown gains {points} points of material.", ["G\xF6st\u0259ril\u0259n variantda material qazanc\u0131 {points} xald\u0131r.", "G\xF6sterilen devam yolunda {points} puanl\u0131k materyal kazan\u0131l\u0131r.", "\u0412 \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043D\u043E\u043C \u0432\u0430\u0440\u0438\u0430\u043D\u0442\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0432\u044B\u0438\u0433\u0440\u044B\u0448 \u0441\u043E\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442 {points} \u043E\u0447\u043A."]],
+    ["Paused \xB7 Press P to resume", ["Fasil\u0259 \xB7 Davam etm\u0259k \xFC\xE7\xFCn P d\xFCym\u0259sini bas\u0131n", "Duraklat\u0131ld\u0131 \xB7 Devam etmek i\xE7in P\u2019ye bas\u0131n", "\u041F\u0430\u0443\u0437\u0430 \xB7 \u041D\u0430\u0436\u043C\u0438\u0442\u0435 P, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"]],
+    ["Switch to dark mode", ["T\xFCnd rejim\u0259 ke\xE7", "Koyu moda ge\xE7", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0442\u0451\u043C\u043D\u0443\u044E \u0442\u0435\u043C\u0443"]],
+    ["Switch to light mode", ["A\xE7\u0131q rejim\u0259 ke\xE7", "A\xE7\u0131k moda ge\xE7", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0441\u0432\u0435\u0442\u043B\u0443\u044E \u0442\u0435\u043C\u0443"]],
+    ["Follow system theme", ["Sistemin m\xF6vzusundan istifad\u0259 et", "Sistem temas\u0131n\u0131 kullan", "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C \u0441\u0438\u0441\u0442\u0435\u043C\u043D\u0443\u044E \u0442\u0435\u043C\u0443"]],
+    ["Display", ["Ekran", "G\xF6r\xFCn\xFCm", "\u042D\u043A\u0440\u0430\u043D"]],
+    ["Display settings", ["Ekran parametrl\u0259ri", "G\xF6r\xFCn\xFCm ayarlar\u0131", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u044D\u043A\u0440\u0430\u043D\u0430"]],
+    ["My games", ["Partiyalar\u0131m", "Oyunlar\u0131m", "\u041C\u043E\u0438 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Settings", ["Parametrl\u0259r", "Ayarlar", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438"]],
+    ["Help & credits", ["K\xF6m\u0259k v\u0259 m\xFC\u0259llifl\u0259r", "Yard\u0131m ve katk\u0131da bulunanlar", "\u0421\u043F\u0440\u0430\u0432\u043A\u0430 \u0438 \u0430\u0432\u0442\u043E\u0440\u044B"]],
+    ["New game", ["Yeni partiya", "Yeni oyun", "\u041D\u043E\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"]],
+    ["Mute sound", ["S\u0259si s\xF6nd\xFCr", "Sesi kapat", "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A"]],
+    ["Enable sound", ["S\u0259si yand\u0131r", "Sesi a\xE7", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A"]],
+    ["Your move", ["Gedi\u015F sizindir", "S\u0131ra sizde", "\u0412\u0430\u0448 \u0445\u043E\u0434"]],
+    ["Opponent\u2019s turn", ["Gedi\u015F r\u0259qibindir", "S\u0131ra rakibinizde", "\u0425\u043E\u0434 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430"]],
+    ["Clock of the side to move", ["Gedi\u015F n\xF6vb\u0259si olan t\u0259r\u0259fin saat\u0131", "S\u0131radaki oyuncunun saati", "\u0427\u0430\u0441\u044B \u0438\u0433\u0440\u043E\u043A\u0430, \u0447\u0435\u0439 \u0441\u0435\u0439\u0447\u0430\u0441 \u0445\u043E\u0434"]],
+    ["Material balance", ["Fiqurlar\u0131n d\u0259y\u0259r f\u0259rqi", "Materyal dengesi", "\u0411\u0430\u043B\u0430\u043D\u0441 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u0430"]],
+    ["Even", ["B\u0259rab\u0259r", "E\u015Fit", "\u0420\u0430\u0432\u0435\u043D\u0441\u0442\u0432\u043E"]],
+    ["Pause game (P)", ["Fasil\u0259 ver (P)", "Duraklat (P)", "\u041F\u0430\u0443\u0437\u0430 (P)"]],
+    ["Resume game (P)", ["Davam et (P)", "Devam et (P)", "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C (P)"]],
+    ["Resign", ["T\u0259slim ol", "Terk et", "\u0421\u0434\u0430\u0442\u044C\u0441\u044F"]],
+    ["Adjust difficulty", ["\xC7\u0259tinlik s\u0259viyy\u0259sini d\u0259yi\u015F", "Zorluk seviyesini de\u011Fi\u015Ftir", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u044C"]],
+    ["Focus mode (B)", ["Diqq\u0259t rejimi (B)", "Odak modu (B)", "\u0420\u0435\u0436\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0430 (B)"]],
+    ["Exit focus mode (B)", ["Diqq\u0259t rejimind\u0259n \xE7\u0131x (B)", "Odak modundan \xE7\u0131k (B)", "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0440\u0435\u0436\u0438\u043C\u0430 \u0444\u043E\u043A\u0443\u0441\u0430 (B)"]],
+    ["Chessboard", ["\u015Eahmat taxtas\u0131", "Satran\xE7 tahtas\u0131", "\u0428\u0430\u0445\u043C\u0430\u0442\u043D\u0430\u044F \u0434\u043E\u0441\u043A\u0430"]],
+    ["Game setup", ["Partiya parametrl\u0259ri", "Oyun ayarlar\u0131", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Difficulty", ["\xC7\u0259tinlik", "Zorluk", "\u0421\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u044C"]],
+    ["Offer draw", ["He\xE7-he\xE7\u0259 t\u0259klif et", "Beraberlik teklif et", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u043D\u0438\u0447\u044C\u044E"]],
+    ["Decline", ["R\u0259dd et", "Reddet", "\u041E\u0442\u043A\u043B\u043E\u043D\u0438\u0442\u044C"]],
+    ["Rematch", ["T\u0259krar oyna", "R\xF6van\u015F", "\u0420\u0435\u0432\u0430\u043D\u0448"]],
+    ["Draw offered", ["He\xE7-he\xE7\u0259 t\u0259klif edildi", "Beraberlik teklif edildi", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0430 \u043D\u0438\u0447\u044C\u044F"]],
+    ["Accept draw", ["He\xE7-he\xE7\u0259ni q\u0259bul et", "Beraberli\u011Fi kabul et", "\u041F\u0440\u0438\u043D\u044F\u0442\u044C \u043D\u0438\u0447\u044C\u044E"]],
+    ["Accept rematch", ["T\u0259krar oyuna raz\u0131la\u015F", "R\xF6van\u015F\u0131 kabul et", "\u041F\u0440\u0438\u043D\u044F\u0442\u044C \u0440\u0435\u0432\u0430\u043D\u0448"]],
+    ["Requested", ["T\u0259klif g\xF6nd\u0259rildi", "Teklif g\xF6nderildi", "\u0417\u0430\u043F\u0440\u043E\u0441 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D"]],
+    ["Analyze", ["T\u0259hlil et", "Analiz et", "\u0410\u043D\u0430\u043B\u0438\u0437"]],
+    ["Analyze game", ["Partiyan\u0131 t\u0259hlil et", "Oyunu analiz et", "\u0410\u043D\u0430\u043B\u0438\u0437 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Evaluate", ["Qiym\u0259tl\u0259ndir", "De\u011Ferlendir", "\u041E\u0446\u0435\u043D\u0438\u0442\u044C"]],
+    ["Close analysis", ["T\u0259hlili ba\u011Fla", "Analizi kapat", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u0430\u043D\u0430\u043B\u0438\u0437"]],
+    ["Evaluation history", ["Qiym\u0259tl\u0259ndirm\u0259 qrafiki", "De\u011Ferlendirme grafi\u011Fi", "\u0413\u0440\u0430\u0444\u0438\u043A \u043E\u0446\u0435\u043D\u043A\u0438"]],
+    ["Moves", ["Gedi\u015Fl\u0259r", "Hamleler", "\u0425\u043E\u0434\u044B"]],
+    ["Export PGN", ["PGN fayl\u0131n\u0131 ixrac et", "PGN olarak d\u0131\u015Fa aktar", "\u042D\u043A\u0441\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0432 PGN"]],
+    ["Starting position", ["Ba\u015Flan\u011F\u0131c m\xF6vqeyi", "Ba\u015Flang\u0131\xE7 konumu", "\u041D\u0430\u0447\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u043E\u0437\u0438\u0446\u0438\u044F"]],
+    ["Previous move (\u2190)", ["\u018Fvv\u0259lki gedi\u015F (\u2190)", "\xD6nceki hamle (\u2190)", "\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0439 \u0445\u043E\u0434 (\u2190)"]],
+    ["Next move (\u2192)", ["N\xF6vb\u0259ti gedi\u015F (\u2192)", "Sonraki hamle (\u2192)", "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0445\u043E\u0434 (\u2192)"]],
+    ["Latest move", ["Son gedi\u015F", "Son hamle", "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Last move", ["Son gedi\u015F", "Son hamle", "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Undo", ["Geri al", "Geri al", "\u041E\u0442\u043C\u0435\u043D\u0430"]],
+    ["Undo (U)", ["Gedi\u015Fi geri al (U)", "Hamleyi geri al (U)", "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0445\u043E\u0434 (U)"]],
+    ["Hint", ["\u0130pucu", "\u0130pucu", "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430"]],
+    ["Hint (H)", ["\u0130pucu (H)", "\u0130pucu (H)", "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430 (H)"]],
+    ["Flip", ["\xC7evir", "\xC7evir", "\u041F\u043E\u0432\u043E\u0440\u043E\u0442"]],
+    ["Flip board (F)", ["Taxtan\u0131 \xE7evir (F)", "Tahtay\u0131 \xE7evir (F)", "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0434\u043E\u0441\u043A\u0443 (F)"]],
+    ["Board finish", ["Taxtan\u0131n r\u0259ngi", "Tahta rengi", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435"]],
+    ["Board and piece settings", ["Taxta v\u0259 fiqur parametrl\u0259ri", "Tahta ve ta\u015F ayarlar\u0131", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0434\u043E\u0441\u043A\u0438 \u0438 \u0444\u0438\u0433\u0443\u0440"]],
+    ["UI scale", ["\u0130nterfeys miqyas\u0131", "Aray\xFCz \xF6l\xE7e\u011Fi", "\u041C\u0430\u0441\u0448\u0442\u0430\u0431 \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430"]],
+    ["Animation duration", ["Animasiya m\xFCdd\u0259ti", "Animasyon s\xFCresi", "\u0414\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C \u0430\u043D\u0438\u043C\u0430\u0446\u0438\u0438"]],
+    ["Move highlight", ["Gedi\u015Fin r\u0259ngi", "Hamle vurgusu", "\u041F\u043E\u0434\u0441\u0432\u0435\u0442\u043A\u0430 \u0445\u043E\u0434\u0430"]],
+    ["Last-move arrow", ["Son gedi\u015Fin oxu", "Son hamle oku", "\u0421\u0442\u0440\u0435\u043B\u043A\u0430 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0433\u043E \u0445\u043E\u0434\u0430"]],
+    ["Fullscreen (F11)", ["Tam ekran (F11)", "Tam ekran (F11)", "\u0412\u043E \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D (F11)"]],
+    ["Exit fullscreen (F11)", ["Tam ekrandan \xE7\u0131x (F11)", "Tam ekrandan \xE7\u0131k (F11)", "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u043F\u043E\u043B\u043D\u043E\u044D\u043A\u0440\u0430\u043D\u043D\u043E\u0433\u043E \u0440\u0435\u0436\u0438\u043C\u0430 (F11)"]],
+    ["Reset colors", ["\u0130lkin r\u0259ngl\u0259ri b\u0259rpa et", "Renkleri s\u0131f\u0131rla", "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0446\u0432\u0435\u0442\u0430"]],
+    ["Done", ["Haz\u0131rd\u0131r", "Bitti", "\u0413\u043E\u0442\u043E\u0432\u043E"]],
+    ["Close", ["Ba\u011Fla", "Kapat", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C"]],
+    ["vs Computer", ["Komp\xFCter\u0259 qar\u015F\u0131", "Bilgisayara kar\u015F\u0131", "\u0421 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u043E\u043C"]],
+    ["Pass & play", ["N\xF6vb\u0259 il\u0259", "S\u0131rayla oyna", "\u041D\u0430 \u043E\u0434\u043D\u043E\u043C \u044D\u043A\u0440\u0430\u043D\u0435"]],
+    ["LAN match", ["Lokal \u015F\u0259b\u0259k\u0259", "Yerel a\u011F", "\u041F\u043E \u0441\u0435\u0442\u0438"]],
+    ["Game review", ["Partiyaya bax\u0131\u015F", "Oyun incelemesi", "\u0420\u0430\u0437\u0431\u043E\u0440 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Computer", ["Komp\xFCter", "Bilgisayar", "\u041A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440"]],
+    ["Chess engine", ["\u015Eahmat m\xFCh\u0259rriki", "Satran\xE7 motoru", "\u0428\u0430\u0445\u043C\u0430\u0442\u043D\u044B\u0439 \u0434\u0432\u0438\u0436\u043E\u043A"]],
+    ["Play as", ["R\u0259ng se\xE7in", "Renk se\xE7in", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0446\u0432\u0435\u0442"]],
+    ["White", ["A\u011Flar", "Beyaz", "\u0411\u0435\u043B\u044B\u0435"]],
+    ["Black", ["Qaralar", "Siyah", "\u0427\u0451\u0440\u043D\u044B\u0435"]],
+    ["Random", ["T\u0259sad\xFCfi", "Rastgele", "\u0421\u043B\u0443\u0447\u0430\u0439\u043D\u043E"]],
+    ["You", ["Siz", "Siz", "\u0412\u044B"]],
+    ["Opponent", ["R\u0259qib", "Rakip", "\u0421\u043E\u043F\u0435\u0440\u043D\u0438\u043A"]],
+    ["Time control", ["Vaxt n\u0259zar\u0259ti", "Zaman kontrol\xFC", "\u041A\u043E\u043D\u0442\u0440\u043E\u043B\u044C \u0432\u0440\u0435\u043C\u0435\u043D\u0438"]],
+    ["Unlimited", ["Limitsiz", "S\xFCresiz", "\u0411\u0435\u0437 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F"]],
+    ["Custom\u2026", ["Dig\u0259r\u2026", "\xD6zel\u2026", "\u0414\u0440\u0443\u0433\u043E\u0439\u2026"]],
+    ["Minutes", ["D\u0259qiq\u0259", "Dakika", "\u041C\u0438\u043D\u0443\u0442\u044B"]],
+    ["Increment (sec)", ["\u018Flav\u0259 vaxt (san.)", "Ek s\xFCre (sn.)", "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u0435 (\u0441)"]],
+    ["Host address", ["Hostun \xFCnvan\u0131", "Sunucu adresi", "\u0410\u0434\u0440\u0435\u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u0430"]],
+    ["Use a trusted private network. Your friend opens the link in a browser. The host keeps both clocks.", ["Etibarl\u0131 \u015F\u0259xsi \u015F\u0259b\u0259k\u0259d\u0259n istifad\u0259 edin. Dostunuz ke\xE7idi brauzerd\u0259 a\xE7\u0131r. H\u0259r iki saat\u0131 oyunu yaradan komp\xFCter idar\u0259 edir.", "G\xFCvendi\u011Finiz \xF6zel bir a\u011F kullan\u0131n. Arkada\u015F\u0131n\u0131z ba\u011Flant\u0131y\u0131 taray\u0131c\u0131da a\xE7ar. Her iki saati de oyunu kuran bilgisayar y\xF6netir.", "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0434\u043E\u0432\u0435\u0440\u0435\u043D\u043D\u0443\u044E \u0447\u0430\u0441\u0442\u043D\u0443\u044E \u0441\u0435\u0442\u044C. \u0414\u0440\u0443\u0433 \u043E\u0442\u043A\u0440\u043E\u0435\u0442 \u0441\u0441\u044B\u043B\u043A\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435. \u041E\u0431\u043E\u0438\u043C\u0438 \u0447\u0430\u0441\u0430\u043C\u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0442\u043E\u0440\u0430."]],
+    ["Start game", ["Ba\u015Fla", "Oyuna ba\u015Fla", "\u041D\u0430\u0447\u0430\u0442\u044C \u043F\u0430\u0440\u0442\u0438\u044E"]],
+    ["Create invitation", ["D\u0259v\u0259t yarat", "Davet olu\u015Ftur", "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435"]],
+    ["Starting a new game closes the current room.", ["Yeni partiya ba\u015Flayanda bu otaq ba\u011Flanacaq.", "Yeni bir oyun ba\u015Flatt\u0131\u011F\u0131n\u0131zda bu oda kapan\u0131r.", "\u041F\u0440\u0438 \u043D\u0430\u0447\u0430\u043B\u0435 \u043D\u043E\u0432\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438 \u044D\u0442\u0430 \u043A\u043E\u043C\u043D\u0430\u0442\u0430 \u0437\u0430\u043A\u0440\u043E\u0435\u0442\u0441\u044F."]],
+    ["The current position will be kept in My games.", ["Haz\u0131rk\u0131 m\xF6vqe \u201CPartiyalar\u0131m\u201D b\xF6lm\u0259sind\u0259 saxlanacaq.", "Mevcut konum Oyunlar\u0131m b\xF6l\xFCm\xFCne kaydedilecek.", "\u0422\u0435\u043A\u0443\u0449\u0430\u044F \u043F\u043E\u0437\u0438\u0446\u0438\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u041C\u043E\u0438 \u043F\u0430\u0440\u0442\u0438\u0438\xBB."]],
+    ["Connect to a private Wi-Fi or Ethernet network first.", ["\u018Fvv\u0259lc\u0259 \u015F\u0259xsi Wi-Fi v\u0259 ya Ethernet \u015F\u0259b\u0259k\u0259sin\u0259 qo\u015Fulun.", "\xD6nce \xF6zel bir Wi-Fi veya Ethernet a\u011F\u0131na ba\u011Flan\u0131n.", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u0441\u044C \u043A \u0447\u0430\u0441\u0442\u043D\u043E\u0439 \u0441\u0435\u0442\u0438 Wi-Fi \u0438\u043B\u0438 Ethernet."]],
+    ["Choose 1\u2013180 whole minutes and 0\u2013120 seconds of increment.", ["Vaxt\u0131 1\u2013180 tam d\u0259qiq\u0259, \u0259lav\u0259ni is\u0259 0\u2013120 saniy\u0259 aral\u0131\u011F\u0131nda se\xE7in.", "S\xFCreyi 1\u2013180 tam dakika, ek s\xFCreyi 0\u2013120 saniye aras\u0131nda se\xE7in.", "\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u043E\u0442 1 \u0434\u043E 180 \u0446\u0435\u043B\u044B\u0445 \u043C\u0438\u043D\u0443\u0442 \u0438 \u043E\u0442 0 \u0434\u043E 120 \u0441\u0435\u043A\u0443\u043D\u0434 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u044F."]],
+    ["Unable to open this room. Check your network.", ["Ota\u011F\u0131 a\xE7maq m\xFCmk\xFCn olmad\u0131. \u015E\u0259b\u0259k\u0259ni yoxlay\u0131n.", "Oda a\xE7\u0131lamad\u0131. A\u011F\u0131n\u0131z\u0131 kontrol edin.", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u043D\u0430\u0442\u0443. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u0435\u0442\u044C."]],
+    ["Invite a friend", ["Dostunu d\u0259v\u0259t et", "Arkada\u015F\u0131n\u0131 davet et", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C \u0434\u0440\u0443\u0433\u0430"]],
+    ["Open this link on a second device connected to the same private network. Keep Walnut64 running on this PC.", ["Ke\xE7idi eyni \u015F\u0259xsi \u015F\u0259b\u0259k\u0259y\u0259 qo\u015Fulmu\u015F dig\u0259r cihazda a\xE7\u0131n. Bu komp\xFCterd\u0259 Walnut64 t\u0259tbiqini ba\u011Flamay\u0131n.", "Ba\u011Flant\u0131y\u0131 ayn\u0131 \xF6zel a\u011Fa ba\u011Fl\u0131 di\u011Fer cihazda a\xE7\u0131n. Bu bilgisayarda Walnut64 a\xE7\u0131k kals\u0131n.", "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u0434\u0440\u0443\u0433\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435 \u0432 \u0442\u043E\u0439 \u0436\u0435 \u0447\u0430\u0441\u0442\u043D\u043E\u0439 \u0441\u0435\u0442\u0438. \u041D\u0435 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0439\u0442\u0435 Walnut64 \u043D\u0430 \u044D\u0442\u043E\u043C \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0435."]],
+    ["The first browser to join gets the other seat. Share only with your opponent.", ["\u0130lk qo\u015Fulan \u015F\u0259xs r\u0259qibiniz olacaq. Ke\xE7idi yaln\u0131z r\u0259qibinizl\u0259 payla\u015F\u0131n.", "\u0130lk ba\u011Flanan ki\u015Fi rakibiniz olur. Ba\u011Flant\u0131y\u0131 yaln\u0131zca rakibinizle payla\u015F\u0131n.", "\u041C\u0435\u0441\u0442\u043E \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u0437\u0430\u0439\u043C\u0451\u0442 \u043F\u0435\u0440\u0432\u044B\u0439 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0432\u0448\u0438\u0439\u0441\u044F. \u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0441\u0441\u044B\u043B\u043A\u0443 \u0442\u043E\u043B\u044C\u043A\u043E \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0443."]],
+    ["Invitation link", ["D\u0259v\u0259t ke\xE7idi", "Davet ba\u011Flant\u0131s\u0131", "\u0421\u0441\u044B\u043B\u043A\u0430 \u0434\u043B\u044F \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044F"]],
+    ["Invite link", ["D\u0259v\u0259t ke\xE7idi", "Davet ba\u011Flant\u0131s\u0131", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C"]],
+    ["Copy link", ["Ke\xE7idi kopyala", "Ba\u011Flant\u0131y\u0131 kopyala", "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443"]],
+    ["Copied", ["Kopyaland\u0131", "Kopyaland\u0131", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E"]],
+    ["Press Ctrl+C to copy", ["Kopyalamaq \xFC\xE7\xFCn Ctrl+C bas\u0131n", "Kopyalamak i\xE7in Ctrl+C tu\u015Flar\u0131na bas\u0131n", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 Ctrl+C \u0434\u043B\u044F \u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F"]],
+    ["Connecting\u2026", ["Ba\u011Flant\u0131 qurulur\u2026", "Ba\u011Flan\u0131yor\u2026", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435\u2026"]],
+    ["Reconnecting\u2026", ["Ba\u011Flant\u0131 b\u0259rpa olunur\u2026", "Yeniden ba\u011Flan\u0131yor\u2026", "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u043E\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435\u2026"]],
+    ["Waiting for opponent", ["R\u0259qib g\xF6zl\u0259nilir", "Rakip bekleniyor", "\u041E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430"]],
+    ["Waiting for players", ["Oyun\xE7ular g\xF6zl\u0259nilir", "Oyuncular bekleniyor", "\u041E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u0438\u0433\u0440\u043E\u043A\u043E\u0432"]],
+    ["Seat already taken", ["Yer art\u0131q tutulub", "Yer dolu", "\u041C\u0435\u0441\u0442\u043E \u0437\u0430\u043D\u044F\u0442\u043E"]],
+    ["Room closed", ["Otaq ba\u011Flan\u0131b", "Oda kapand\u0131", "\u041A\u043E\u043C\u043D\u0430\u0442\u0430 \u0437\u0430\u043A\u0440\u044B\u0442\u0430"]],
+    ["Send the invitation to a friend on the same Wi-Fi.", ["D\u0259v\u0259ti eyni Wi-Fi \u015F\u0259b\u0259k\u0259sind\u0259ki dostunuza g\xF6nd\u0259rin.", "Daveti ayn\u0131 Wi-Fi a\u011F\u0131na ba\u011Fl\u0131 arkada\u015F\u0131n\u0131za g\xF6nderin.", "\u041E\u0442\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0434\u0440\u0443\u0433\u0443 \u0432 \u0442\u043E\u0439 \u0436\u0435 \u0441\u0435\u0442\u0438 Wi-Fi."]],
+    ["You play White", ["A\u011Flarla oynay\u0131rs\u0131n\u0131z", "Beyazlarla oynuyorsunuz", "\u0412\u044B \u0438\u0433\u0440\u0430\u0435\u0442\u0435 \u0431\u0435\u043B\u044B\u043C\u0438"]],
+    ["You play Black", ["Qaralarla oynay\u0131rs\u0131n\u0131z", "Siyahlarla oynuyorsunuz", "\u0412\u044B \u0438\u0433\u0440\u0430\u0435\u0442\u0435 \u0447\u0451\u0440\u043D\u044B\u043C\u0438"]],
+    ["Rookie", ["Yeni ba\u015Flayan", "Yeni ba\u015Flayan", "\u0414\u0435\u0431\u044E\u0442\u0430\u043D\u0442"]],
+    ["Novice", ["Ba\u015Flan\u011F\u0131c", "Ba\u015Flang\u0131\xE7", "\u041D\u043E\u0432\u0438\u0447\u043E\u043A"]],
+    ["Casual", ["H\u0259v\u0259skar", "Amat\xF6r", "\u041B\u044E\u0431\u0438\u0442\u0435\u043B\u044C"]],
+    ["Club", ["Klub oyun\xE7usu", "Kul\xFCp oyuncusu", "\u041A\u043B\u0443\u0431\u043D\u044B\u0439"]],
+    ["Skilled", ["Bacar\u0131ql\u0131", "Becerikli", "\u0423\u043C\u0435\u043B\u044B\u0439"]],
+    ["Advanced", ["T\u0259cr\xFCb\u0259li", "\u0130leri", "\u041F\u0440\u043E\u0434\u0432\u0438\u043D\u0443\u0442\u044B\u0439"]],
+    ["Expert", ["Ekspert", "Uzman", "\u042D\u043A\u0441\u043F\u0435\u0440\u0442"]],
+    ["Master", ["Usta", "Usta", "\u041C\u0430\u0441\u0442\u0435\u0440"]],
+    ["Elite", ["Elit", "Elit", "\u042D\u043B\u0438\u0442\u0430"]],
+    ["Maximum", ["Maksimum", "En y\xFCksek", "\u041C\u0430\u043A\u0441\u0438\u043C\u0443\u043C"]],
+    ["Lv", ["S\u0259v.", "Sv.", "\u0423\u0440."]],
+    ["Level", ["S\u0259viyy\u0259", "Seviye", "\u0423\u0440\u043E\u0432\u0435\u043D\u044C"]],
+    ["Computer level", ["Komp\xFCterin s\u0259viyy\u0259si", "Bilgisayar seviyesi", "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0430"]],
+    ["Apply", ["T\u0259tbiq et", "Uygula", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"]],
+    ["Make your first move", ["\u0130lk gedi\u015Finizi edin", "\u0130lk hamlenizi yap\u0131n", "\u0421\u0434\u0435\u043B\u0430\u0439\u0442\u0435 \u043F\u0435\u0440\u0432\u044B\u0439 \u0445\u043E\u0434"]],
+    ["White to move", ["Gedi\u015F a\u011Flar\u0131nd\u0131r", "S\u0131ra beyazda", "\u0425\u043E\u0434 \u0431\u0435\u043B\u044B\u0445"]],
+    ["Black to move", ["Gedi\u015F qaralar\u0131nd\u0131r", "S\u0131ra siyahta", "\u0425\u043E\u0434 \u0447\u0451\u0440\u043D\u044B\u0445"]],
+    ["Thinking\u2026", ["D\xFC\u015F\xFCn\xFCr\u2026", "D\xFC\u015F\xFCn\xFCyor\u2026", "\u0414\u0443\u043C\u0430\u0435\u0442\u2026"]],
+    ["Paused", ["Fasil\u0259", "Duraklat\u0131ld\u0131", "\u041F\u0430\u0443\u0437\u0430"]],
+    ["Check", ["\u015Eah", "\u015Eah", "\u0428\u0430\u0445"]],
+    ["Checkmate", ["Mat", "Mat", "\u041C\u0430\u0442"]],
+    ["Stalemate", ["Pat", "Pat", "\u041F\u0430\u0442"]],
+    ["Insufficient material", ["Mat \xFC\xE7\xFCn kifay\u0259t q\u0259d\u0259r fiqur yoxdur", "Yetersiz materyal", "\u041D\u0435\u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u0430"]],
+    ["White wins", ["A\u011Flar qalib g\u0259ldi", "Beyaz kazand\u0131", "\u0411\u0435\u043B\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u0438\u043B\u0438"]],
+    ["Black wins", ["Qaralar qalib g\u0259ldi", "Siyah kazand\u0131", "\u0427\u0451\u0440\u043D\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u0438\u043B\u0438"]],
+    ["Draw", ["He\xE7-he\xE7\u0259", "Beraberlik", "\u041D\u0438\u0447\u044C\u044F"]],
+    ["Resignation", ["T\u0259slim olma", "Terk", "\u0421\u0434\u0430\u0447\u0430 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Time expired", ["Vaxt bitdi", "S\xFCre doldu", "\u0412\u0440\u0435\u043C\u044F \u0438\u0441\u0442\u0435\u043A\u043B\u043E"]],
+    ["Time expired against a lone king", ["Vaxt bitdi, r\u0259qibin yaln\u0131z \u015Fah\u0131 qald\u0131", "S\xFCre doldu, rakibin yaln\u0131zca \u015Fah\u0131 kald\u0131", "\u0412\u0440\u0435\u043C\u044F \u0438\u0441\u0442\u0435\u043A\u043B\u043E, \u0443 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u043E\u0441\u0442\u0430\u043B\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043A\u043E\u0440\u043E\u043B\u044C"]],
+    ["Agreement", ["Qar\u015F\u0131l\u0131ql\u0131 raz\u0131l\u0131q", "Anla\u015Fma", "\u041F\u043E \u0441\u043E\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E"]],
+    ["Threefold repetition", ["M\xF6vqe \xFC\xE7 d\u0259f\u0259 t\u0259krarland\u0131", "\xDC\xE7 kez konum tekrar\u0131", "\u0422\u0440\u043E\u0435\u043A\u0440\u0430\u0442\u043D\u043E\u0435 \u043F\u043E\u0432\u0442\u043E\u0440\u0435\u043D\u0438\u0435"]],
+    ["Fifty-move rule", ["50 gedi\u015F qaydas\u0131", "50 hamle kural\u0131", "\u041F\u0440\u0430\u0432\u0438\u043B\u043E 50 \u0445\u043E\u0434\u043E\u0432"]],
+    ["Fivefold repetition", ["M\xF6vqe be\u015F d\u0259f\u0259 t\u0259krarland\u0131", "Be\u015F kez konum tekrar\u0131", "\u041F\u044F\u0442\u0438\u043A\u0440\u0430\u0442\u043D\u043E\u0435 \u043F\u043E\u0432\u0442\u043E\u0440\u0435\u043D\u0438\u0435"]],
+    ["Seventy-five-move rule", ["75 gedi\u015F qaydas\u0131", "75 hamle kural\u0131", "\u041F\u0440\u0430\u0432\u0438\u043B\u043E 75 \u0445\u043E\u0434\u043E\u0432"]],
+    ["Game ended", ["Partiya bitdi", "Oyun bitti", "\u041F\u0430\u0440\u0442\u0438\u044F \u043E\u043A\u043E\u043D\u0447\u0435\u043D\u0430"]],
+    ["Result unavailable", ["N\u0259tic\u0259 m\u0259lum deyil", "Sonu\xE7 al\u0131namad\u0131", "\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D"]],
+    ["Review board", ["Taxtaya bax", "Tahtay\u0131 incele", "\u041A \u0434\u043E\u0441\u043A\u0435"]],
+    ["Promote pawn", ["Piyadan\u0131 d\u0259yi\u015F", "Piyon terfisi", "\u041F\u0440\u0435\u0432\u0440\u0430\u0449\u0435\u043D\u0438\u0435 \u043F\u0435\u0448\u043A\u0438"]],
+    ["Pawn", ["Piyada", "Piyon", "\u041F\u0435\u0448\u043A\u0430"]],
+    ["Queen", ["V\u0259zir", "Vezir", "\u0424\u0435\u0440\u0437\u044C"]],
+    ["Rook", ["Top", "Kale", "\u041B\u0430\u0434\u044C\u044F"]],
+    ["Bishop", ["Fil", "Fil", "\u0421\u043B\u043E\u043D"]],
+    ["Knight", ["At", "At", "\u041A\u043E\u043D\u044C"]],
+    ["Captured", ["G\xF6t\xFCr\xFCl\u0259n fiqur", "Al\u0131nan ta\u015F", "\u0412\u0437\u044F\u0442\u0430\u044F \u0444\u0438\u0433\u0443\u0440\u0430"]],
+    ["Resign game?", ["T\u0259slim olursunuz?", "Oyunu terk etmek istiyor musunuz?", "\u0421\u0434\u0430\u0442\u044C\u0441\u044F?"]],
+    ["White will win by resignation.", ["T\u0259slim olsan\u0131z, a\u011Flar qalib g\u0259l\u0259c\u0259k.", "Terk ederseniz beyaz kazanacak.", "\u0415\u0441\u043B\u0438 \u0432\u044B \u0441\u0434\u0430\u0434\u0438\u0442\u0435\u0441\u044C, \u0431\u0435\u043B\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u044F\u0442."]],
+    ["Black will win by resignation.", ["T\u0259slim olsan\u0131z, qaralar qalib g\u0259l\u0259c\u0259k.", "Terk ederseniz siyah kazanacak.", "\u0415\u0441\u043B\u0438 \u0432\u044B \u0441\u0434\u0430\u0434\u0438\u0442\u0435\u0441\u044C, \u0447\u0451\u0440\u043D\u044B\u0435 \u043F\u043E\u0431\u0435\u0434\u044F\u0442."]],
+    ["Keep playing", ["Davam et", "Devam et", "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"]],
+    ["White, accept a draw?", ["A\u011Flar, he\xE7-he\xE7\u0259y\u0259 raz\u0131s\u0131n\u0131z?", "Beyaz, beraberli\u011Fi kabul ediyor musunuz?", "\u0411\u0435\u043B\u044B\u0435, \u043F\u0440\u0438\u043D\u044F\u0442\u044C \u043D\u0438\u0447\u044C\u044E?"]],
+    ["Black, accept a draw?", ["Qaralar, he\xE7-he\xE7\u0259y\u0259 raz\u0131s\u0131n\u0131z?", "Siyah, beraberli\u011Fi kabul ediyor musunuz?", "\u0427\u0451\u0440\u043D\u044B\u0435, \u043F\u0440\u0438\u043D\u044F\u0442\u044C \u043D\u0438\u0447\u044C\u044E?"]],
+    ["Language", ["Dil", "Dil", "\u042F\u0437\u044B\u043A"]],
+    ["Board theme", ["Taxtan\u0131n m\xF6vzusu", "Tahta temas\u0131", "\u0422\u0435\u043C\u0430 \u0434\u043E\u0441\u043A\u0438"]],
+    ["Pieces", ["Fiqurlar", "Ta\u015Flar", "\u0424\u0438\u0433\u0443\u0440\u044B"]],
+    ["Carved", ["Oyma", "Oyma", "\u0420\u0435\u0437\u043D\u044B\u0435"]],
+    ["Classic", ["Klassik", "Klasik", "\u041A\u043B\u0430\u0441\u0441\u0438\u0447\u0435\u0441\u043A\u0438\u0435"]],
+    ["Silhouette", ["Siluet", "Siluet", "\u0421\u0438\u043B\u0443\u044D\u0442\u044B"]],
+    ["Pewter", ["Qalay", "Kalay", "\u041E\u043B\u043E\u0432\u044F\u043D\u043D\u044B\u0435"]],
+    ["Walnut", ["Qoz", "Ceviz", "\u041E\u0440\u0435\u0445"]],
+    ["Maple", ["A\u011Fcaqay\u0131n", "Ak\xE7aa\u011Fa\xE7", "\u041A\u043B\u0451\u043D"]],
+    ["Rosewood", ["Palisandr", "Pelesenk", "\u041F\u0430\u043B\u0438\u0441\u0430\u043D\u0434\u0440"]],
+    ["Olive", ["Zeytun", "Zeytin", "\u041E\u043B\u0438\u0432\u0430"]],
+    ["Ebony", ["Abanoz", "Abanoz", "\u042D\u0431\u0435\u043D"]],
+    ["Cherry", ["Gilas", "Kiraz", "\u0412\u0438\u0448\u043D\u044F"]],
+    ["Teak", ["Tik a\u011Fac\u0131", "Tik a\u011Fac\u0131", "\u0422\u0438\u043A"]],
+    ["Carrara", ["Karrara", "Carrara", "\u041A\u0430\u0440\u0440\u0430\u0440\u0430"]],
+    ["Onyx", ["Oniks", "Oniks", "\u041E\u043D\u0438\u043A\u0441"]],
+    ["Midnight", ["Gec\u0259 yar\u0131s\u0131", "Gece yar\u0131s\u0131", "\u041F\u043E\u043B\u043D\u043E\u0447\u044C"]],
+    ["Forest", ["Me\u015F\u0259", "Orman", "\u041B\u0435\u0441"]],
+    ["Glacier", ["Buzlaq", "Buzul", "\u041B\u0435\u0434\u043D\u0438\u043A"]],
+    ["Lilac", ["Yas\u0259m\u0259n", "Leylak", "\u0421\u0438\u0440\u0435\u043D\u044C"]],
+    ["Sound pack", ["S\u0259s d\u0259sti", "Ses paketi", "\u041D\u0430\u0431\u043E\u0440 \u0437\u0432\u0443\u043A\u043E\u0432"]],
+    ["Wood", ["Taxta", "Ah\u015Fap", "\u0414\u0435\u0440\u0435\u0432\u043E"]],
+    ["Felt", ["Ke\xE7\u0259", "Ke\xE7e", "\u0412\u043E\u0439\u043B\u043E\u043A"]],
+    ["Original", ["Orijinal", "\xD6zg\xFCn", "\u041E\u0440\u0438\u0433\u0438\u043D\u0430\u043B"]],
+    ["Sound volume", ["S\u0259s s\u0259viyy\u0259si", "Ses d\xFCzeyi", "\u0413\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C"]],
+    ["Individual volumes", ["Ayr\u0131-ayr\u0131 s\u0259sl\u0259rin s\u0259viyy\u0259si", "Her sesin d\xFCzeyi", "\u0413\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0445 \u0437\u0432\u0443\u043A\u043E\u0432"]],
+    ["Move", ["Gedi\u015F", "Hamle", "\u0425\u043E\u0434"]],
+    ["Capture", ["Fiqurun g\xF6t\xFCr\xFClm\u0259si", "Ta\u015F alma", "\u0412\u0437\u044F\u0442\u0438\u0435"]],
+    ["Game end", ["Partiyan\u0131n sonu", "Oyun sonu", "\u041A\u043E\u043D\u0435\u0446 \u043F\u0430\u0440\u0442\u0438\u0438"]],
+    ["Low time", ["Vaxt azal\u0131r", "S\xFCre azal\u0131yor", "\u041D\u0435\u0445\u0432\u0430\u0442\u043A\u0430 \u0432\u0440\u0435\u043C\u0435\u043D\u0438"]],
+    ["Start", ["Ba\u015Flan\u011F\u0131c", "Ba\u015Flang\u0131\xE7", "\u041D\u0430\u0447\u0430\u043B\u043E"]],
+    ["Clock", ["Saat", "Saat", "\u0427\u0430\u0441\u044B"]],
+    ["Clock ticking", ["Saat\u0131n t\u0131qq\u0131lt\u0131s\u0131", "Saatin tik tak sesi", "\u0422\u0438\u043A\u0430\u043D\u044C\u0435 \u0447\u0430\u0441\u043E\u0432"]],
+    ["Ten-second warning", ["10 saniy\u0259 qalanda x\u0259b\u0259rdarl\u0131q et", "10 saniye kala uyar", "\u041F\u0440\u0435\u0434\u0443\u043F\u0440\u0435\u0436\u0434\u0430\u0442\u044C \u0437\u0430 10 \u0441\u0435\u043A\u0443\u043D\u0434"]],
+    ["Allow premoves", ["\xD6nc\u0259d\u0259n gedi\u015F etm\u0259y\u0259 icaz\u0259 ver", "\xD6n hamlelere izin ver", "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u043F\u0440\u0435\u0434\u0445\u043E\u0434\u044B"]],
+    ["Wood grain on wooden boards", ["Taxtan\u0131n a\u011Fac nax\u0131\u015F\u0131n\u0131 g\xF6st\u0259r", "Ah\u015Fap dokusunu g\xF6ster", "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0442\u0435\u043A\u0441\u0442\u0443\u0440\u0443 \u0434\u0435\u0440\u0435\u0432\u0430"]],
+    ["Coordinates", ["Koordinatlar", "Koordinatlar", "\u041A\u043E\u043E\u0440\u0434\u0438\u043D\u0430\u0442\u044B"]],
+    ["Show legal moves", ["M\xFCmk\xFCn gedi\u015Fl\u0259ri g\xF6st\u0259r", "Ge\xE7erli hamleleri g\xF6ster", "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u044B\u0435 \u0445\u043E\u0434\u044B"]],
+    ["Rotate board in pass & play", ["N\xF6vb\u0259 il\u0259 oynayark\u0259n taxtan\u0131 \xE7evir", "S\u0131rayla oynarken tahtay\u0131 \xE7evir", "\u041F\u043E\u0432\u043E\u0440\u0430\u0447\u0438\u0432\u0430\u0442\u044C \u0434\u043E\u0441\u043A\u0443 \u043F\u0440\u0438 \u0438\u0433\u0440\u0435 \u043D\u0430 \u043E\u0434\u043D\u043E\u043C \u044D\u043A\u0440\u0430\u043D\u0435"]],
+    ["Up to 50 games are kept on this PC. Finished games open in review mode.", ["Bu komp\xFCterd\u0259 50-d\u0259k partiya saxlan\u0131l\u0131r. Bitmi\u015F partiyalar bax\u0131\u015F rejimind\u0259 a\xE7\u0131l\u0131r.", "Bu bilgisayarda en fazla 50 oyun saklan\u0131r. Biten oyunlar inceleme modunda a\xE7\u0131l\u0131r.", "\u041D\u0430 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0435 \u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u0434\u043E 50 \u043F\u0430\u0440\u0442\u0438\u0439. \u0417\u0430\u0432\u0435\u0440\u0448\u0451\u043D\u043D\u044B\u0435 \u043F\u0430\u0440\u0442\u0438\u0438 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0432 \u0440\u0435\u0436\u0438\u043C\u0435 \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430."]],
+    ["Import PGN", ["PGN fayl\u0131n\u0131 idxal et", "PGN i\xE7e aktar", "\u0418\u043C\u043F\u043E\u0440\u0442 PGN"]],
+    ["Imported PGN", ["\u0130dxal edilmi\u015F PGN", "\u0130\xE7e aktar\u0131lan PGN", "\u0418\u043C\u043F\u043E\u0440\u0442 \u0438\u0437 PGN"]],
+    ["Play a move to save your first game.", ["\u0130lk partiyan\u0131z\u0131 saxlamaq \xFC\xE7\xFCn gedi\u015F edin.", "\u0130lk oyununuzu kaydetmek i\xE7in bir hamle yap\u0131n.", "\u0421\u0434\u0435\u043B\u0430\u0439\u0442\u0435 \u0445\u043E\u0434, \u0447\u0442\u043E\u0431\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0435\u0440\u0432\u0443\u044E \u043F\u0430\u0440\u0442\u0438\u044E."]],
+    ["Unfinished", ["Yar\u0131m\xE7\u0131q", "Tamamlanmad\u0131", "\u041D\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0430"]],
+    ["Saved position", ["Saxlanm\u0131\u015F m\xF6vqe", "Kay\u0131tl\u0131 konum", "\u0421\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u0430\u044F \u043F\u043E\u0437\u0438\u0446\u0438\u044F"]],
+    ["Resume", ["Davam et", "Devam et", "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"]],
+    ["Review", ["Bax\u0131\u015F", "\u0130ncele", "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440"]],
+    ["Finish this LAN game before opening another.", ["Ba\u015Fqa partiya a\xE7mazdan \u0259vv\u0259l \u015F\u0259b\u0259k\u0259 oyununu bitirin.", "Ba\u015Fka bir oyun a\xE7madan \xF6nce a\u011F oyununu bitirin.", "\u041F\u0440\u0435\u0436\u0434\u0435 \u0447\u0435\u043C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0434\u0440\u0443\u0433\u0443\u044E \u043F\u0430\u0440\u0442\u0438\u044E, \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0441\u0435\u0442\u0435\u0432\u0443\u044E \u0438\u0433\u0440\u0443."]],
+    ["Select one PGN under 250 KB.", ["250 KB-dan ki\xE7ik bir PGN fayl\u0131 se\xE7in.", "250 KB\u2019tan k\xFC\xE7\xFCk bir PGN dosyas\u0131 se\xE7in.", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043E\u0434\u0438\u043D PGN-\u0444\u0430\u0439\u043B \u0440\u0430\u0437\u043C\u0435\u0440\u043E\u043C \u0434\u043E 250 \u041A\u0411."]],
+    ["Import one game at a time.", ["H\u0259r d\u0259f\u0259 yaln\u0131z bir partiya idxal edin.", "Her seferinde tek bir oyun i\xE7e aktar\u0131n.", "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u0443\u0439\u0442\u0435 \u043F\u043E \u043E\u0434\u043D\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438."]],
+    ["Invalid PGN. Check the headers and move notation.", ["PGN fayl\u0131nda x\u0259ta var. Ba\u015Fl\u0131qlar\u0131 v\u0259 gedi\u015Fl\u0259rin yaz\u0131l\u0131\u015F\u0131n\u0131 yoxlay\u0131n.", "Ge\xE7ersiz PGN. Ba\u015Fl\u0131klar\u0131 ve hamle yaz\u0131m\u0131n\u0131 kontrol edin.", "\u041E\u0448\u0438\u0431\u043A\u0430 PGN. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0438 \u0438 \u0437\u0430\u043F\u0438\u0441\u044C \u0445\u043E\u0434\u043E\u0432."]],
+    ["Use a game with 1\u20131,000 half-moves.", ["1\u20131000 yar\u0131mgedi\u015Fd\u0259n ibar\u0259t partiya se\xE7in.", "1\u20131000 yar\u0131m hamle i\xE7eren bir oyun se\xE7in.", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043F\u0430\u0440\u0442\u0438\u044E \u043E\u0442 1 \u0434\u043E 1000 \u043F\u043E\u043B\u0443\u0445\u043E\u0434\u043E\u0432."]],
+    ["Use a PGN starting from the standard opening position.", ["Standart ba\u015Flan\u011F\u0131c m\xF6vqeyind\u0259n ba\u015Flayan PGN fayl\u0131 se\xE7in.", "Standart ba\u015Flang\u0131\xE7 konumundan ba\u015Flayan bir PGN se\xE7in.", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 PGN \u0441\u043E \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E\u0439 \u043D\u0430\u0447\u0430\u043B\u044C\u043D\u043E\u0439 \u043F\u043E\u0437\u0438\u0446\u0438\u0435\u0439."]],
+    ["Local saves unavailable", ["Yerli yadda\u015Fa giri\u015F yoxdur", "Yerel kay\u0131tlara eri\u015Filemiyor", "\u041B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B"]],
+    ["Could not save to this PC", ["Bu komp\xFCterd\u0259 saxlamaq m\xFCmk\xFCn olmad\u0131", "Bu bilgisayara kaydedilemedi", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043D\u0430 \u044D\u0442\u043E\u043C \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0435"]],
+    ["Resumed your last game", ["Son partiyan\u0131z b\u0259rpa edildi", "Son oyununuz devam ediyor", "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u044F\u044F \u043F\u0430\u0440\u0442\u0438\u044F \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0430"]],
+    ["Saved game could not be restored. Started a new game.", ["Saxlanm\u0131\u015F partiya b\u0259rpa edilm\u0259di. Yeni partiya ba\u015Flad\u0131.", "Kay\u0131tl\u0131 oyun geri y\xFCklenemedi. Yeni bir oyun ba\u015Flad\u0131.", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0430\u0440\u0442\u0438\u044E. \u041D\u0430\u0447\u0430\u0442\u0430 \u043D\u043E\u0432\u0430\u044F \u0438\u0433\u0440\u0430."]],
+    ["Restart the app to close the room.", ["Ota\u011F\u0131 ba\u011Flamaq \xFC\xE7\xFCn t\u0259tbiqi yenid\u0259n ba\u015Flad\u0131n.", "Oday\u0131 kapatmak i\xE7in uygulamay\u0131 yeniden ba\u015Flat\u0131n.", "\u0427\u0442\u043E\u0431\u044B \u0437\u0430\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u043D\u0430\u0442\u0443, \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435."]],
+    ["Engine unavailable. Played a random legal move.", ["M\xFCh\u0259rrik i\u015Fl\u0259mir. M\xFCmk\xFCn gedi\u015Fl\u0259rd\u0259n biri t\u0259sad\xFCfi se\xE7ildi.", "Motor kullan\u0131lam\u0131yor. Rastgele bir ge\xE7erli hamle yap\u0131ld\u0131.", "\u0414\u0432\u0438\u0436\u043E\u043A \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D. \u0421\u0434\u0435\u043B\u0430\u043D \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u044B\u0439 \u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0439 \u0445\u043E\u0434."]],
+    ["The engine could not find a hint.", ["M\xFCh\u0259rrik ipucu tapa bilm\u0259di.", "Motor ipucu bulamad\u0131.", "\u0414\u0432\u0438\u0436\u043E\u043A \u043D\u0435 \u0441\u043C\u043E\u0433 \u043D\u0430\u0439\u0442\u0438 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0443."]],
+    ["Try", ["S\u0131nay\u0131n", "Deneyin", "\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435"]],
+    ["Stockfish considers draws after move 10.", ["Stockfish he\xE7-he\xE7\u0259 t\u0259klifin\u0259 10-cu gedi\u015Fd\u0259n sonra bax\u0131r.", "Stockfish beraberlik tekliflerini 10. hamleden sonra de\u011Ferlendirir.", "Stockfish \u0440\u0430\u0441\u0441\u043C\u0430\u0442\u0440\u0438\u0432\u0430\u0435\u0442 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F \u043D\u0438\u0447\u044C\u0435\u0439 \u043F\u043E\u0441\u043B\u0435 10-\u0433\u043E \u0445\u043E\u0434\u0430."]],
+    ["Stockfish declined the draw.", ["Stockfish he\xE7-he\xE7\u0259 t\u0259klifini r\u0259dd etdi.", "Stockfish beraberlik teklifini reddetti.", "Stockfish \u043E\u0442\u043A\u043B\u043E\u043D\u0438\u043B \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043D\u0438\u0447\u044C\u0435\u0439."]],
+    ["Draw evaluation unavailable.", ["He\xE7-he\xE7\u0259 t\u0259klifini qiym\u0259tl\u0259ndirm\u0259k m\xFCmk\xFCn deyil.", "Beraberlik teklifi de\u011Ferlendirilemiyor.", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0446\u0435\u043D\u0438\u0442\u044C \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043D\u0438\u0447\u044C\u0435\u0439."]],
+    ["Stockfish analysis unavailable. Try again.", ["Stockfish t\u0259hlili \u0259l\xE7atan deyil. Yenid\u0259n c\u0259hd edin.", "Stockfish analizi kullan\u0131lam\u0131yor. Tekrar deneyin.", "\u0410\u043D\u0430\u043B\u0438\u0437 Stockfish \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430."]],
+    ["Best", ["\u018Fn yax\u015F\u0131", "En iyi", "\u041B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Good", ["Yax\u015F\u0131", "\u0130yi", "\u0425\u043E\u0440\u043E\u0448\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Inaccuracy", ["Qeyri-d\u0259qiqlik", "\u0130sabetsizlik", "\u041D\u0435\u0442\u043E\u0447\u043D\u043E\u0441\u0442\u044C"]],
+    ["Mistake", ["S\u0259hv", "Hata", "\u041E\u0448\u0438\u0431\u043A\u0430"]],
+    ["Blunder", ["Kobud s\u0259hv", "B\xFCy\xFCk hata", "\u0417\u0435\u0432\u043E\u043A"]],
+    ["Complete", ["Haz\u0131rd\u0131r", "Tamamland\u0131", "\u0413\u043E\u0442\u043E\u0432\u043E"]],
+    ["Live \xB7 White\u2019s view", ["Canl\u0131 \xB7 A\u011Flar\u0131n bax\u0131\u015F\u0131ndan", "Canl\u0131 \xB7 Beyaz a\xE7\u0131s\u0131ndan", "\u0412 \u0438\u0433\u0440\u0435 \xB7 \u0417\u0430 \u0431\u0435\u043B\u044B\u0445"]],
+    ["Evaluating\u2026", ["Qiym\u0259tl\u0259ndirilir\u2026", "De\u011Ferlendiriliyor\u2026", "\u041E\u0446\u0435\u043D\u043A\u0430\u2026"]],
+    ["Position after {move}", ["{move} gedi\u015Find\u0259n sonrak\u0131 m\xF6vqe", "{move} sonras\u0131 konum", "\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u043F\u043E\u0441\u043B\u0435 {move}"]],
+    ["Best was", ["\u018Fn yax\u015F\u0131 gedi\u015F", "En iyi hamle", "\u041B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Best move", ["\u018Fn yax\u015F\u0131 gedi\u015F", "En iyi hamle", "\u041B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434"]],
+    ["Accuracy", ["D\u0259qiqlik", "Do\u011Fruluk", "\u0422\u043E\u0447\u043D\u043E\u0441\u0442\u044C"]],
+    ["Estimated from average move quality", ["Gedi\u015Fl\u0259rin orta keyfiyy\u0259tin\u0259 \u0259saslanan t\u0259xmini g\xF6st\u0259rici", "Ortalama hamle kalitesine dayal\u0131 tahmin", "\u041E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E \u0441\u0440\u0435\u0434\u043D\u0435\u043C\u0443 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0443 \u0445\u043E\u0434\u043E\u0432"]],
+    ["Jump to move", ["Gedi\u015F\u0259 ke\xE7", "Hamleye git", "\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0445\u043E\u0434\u0443"]],
+    ["Playing", ["Oyun", "Oynan\u0131\u015F", "\u041A\u0430\u043A \u0438\u0433\u0440\u0430\u0442\u044C"]],
+    ["Shortcuts", ["Q\u0131sayol d\xFCym\u0259l\u0259ri", "K\u0131sayollar", "\u0413\u043E\u0440\u044F\u0447\u0438\u0435 \u043A\u043B\u0430\u0432\u0438\u0448\u0438"]],
+    ["Analysis", ["T\u0259hlil", "Analiz", "\u0410\u043D\u0430\u043B\u0438\u0437"]],
+    ["Multiplayer", ["\u0130ki n\u0259f\u0259rlik oyun", "\u0130ki ki\u015Filik oyun", "\u0418\u0433\u0440\u0430 \u0432\u0434\u0432\u043E\u0451\u043C"]],
+    ["Open source \xB7 v2.8.0", ["A\xE7\u0131q m\u0259nb\u0259 kodu \xB7 v2.8.0", "A\xE7\u0131k kaynak \xB7 v2.8.0", "\u041E\u0442\u043A\u0440\u044B\u0442\u044B\u0439 \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u043A\u043E\u0434 \xB7 v2.8.0"]],
+    ["Source code and licenses", ["M\u0259nb\u0259 kodu v\u0259 lisenziyalar", "Kaynak kodu ve lisanslar", "\u0418\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u043A\u043E\u0434 \u0438 \u043B\u0438\u0446\u0435\u043D\u0437\u0438\u0438"]],
+    ["Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.", ["Gedi\u015F etm\u0259k \xFC\xE7\xFCn fiqura, sonra xanaya klikl\u0259yin v\u0259 ya fiquru s\xFCr\xFC\u015Fd\xFCr\xFCn. Qalaqurma \xFC\xE7\xFCn \u015Fah\u0131 iki xana h\u0259r\u0259k\u0259t etdirin. Ox \xE7\u0259km\u0259k \xFC\xE7\xFCn si\xE7an\u0131n sa\u011F d\xFCym\u0259sini bas\u0131l\u0131 saxlay\u0131b s\xFCr\xFC\u015Fd\xFCr\xFCn. Xanan\u0131 i\u015Far\u0259l\u0259m\u0259k \xFC\xE7\xFCn \xFCz\u0259rin\u0259 sa\u011F d\xFCym\u0259 il\u0259 klikl\u0259yin.", "Hamle yapmak i\xE7in ta\u015Fa ve ard\u0131ndan kareye t\u0131klay\u0131n veya ta\u015F\u0131 s\xFCr\xFCkleyin. Rok yapmak i\xE7in \u015Fah\u0131 iki kare hareket ettirin. Ok \xE7izmek i\xE7in sa\u011F tu\u015Fla s\xFCr\xFCkleyin, kareyi i\u015Faretlemek i\xE7in sa\u011F t\u0131klay\u0131n.", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u0444\u0438\u0433\u0443\u0440\u0443, \u0437\u0430\u0442\u0435\u043C \u043D\u0430 \u043F\u043E\u043B\u0435 \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0442\u0430\u0449\u0438\u0442\u0435 \u0435\u0451. \u0414\u043B\u044F \u0440\u043E\u043A\u0438\u0440\u043E\u0432\u043A\u0438 \u043F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u0435 \u043A\u043E\u0440\u043E\u043B\u044F \u043D\u0430 \u0434\u0432\u0430 \u043F\u043E\u043B\u044F. \u0427\u0442\u043E\u0431\u044B \u043D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u0442\u044C \u0441\u0442\u0440\u0435\u043B\u043A\u0443, \u043F\u0440\u043E\u0442\u044F\u043D\u0438\u0442\u0435 \u043C\u044B\u0448\u044C \u0441 \u0437\u0430\u0436\u0430\u0442\u043E\u0439 \u043F\u0440\u0430\u0432\u043E\u0439 \u043A\u043D\u043E\u043F\u043A\u043E\u0439. \u041F\u0440\u0430\u0432\u044B\u0439 \u0449\u0435\u043B\u0447\u043E\u043A \u043E\u0442\u043C\u0435\u0447\u0430\u0435\u0442 \u043F\u043E\u043B\u0435."]],
+    ["F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.", ["F11 tam ekran rejimini d\u0259yi\u015Fir. P komp\xFCterl\u0259 oyuna fasil\u0259 verir. R\u0259qibin n\xF6vb\u0259sind\u0259 gedi\u015Fi \u0259vv\u0259lc\u0259d\u0259n se\xE7\u0259, Esc il\u0259 l\u0259\u011Fv ed\u0259 bil\u0259rsiniz. B diqq\u0259t rejimini d\u0259yi\u015Fir, F taxtan\u0131 \xE7evirir, U gedi\u015Fi geri al\u0131r, H ipucu verir. \u2190 v\u0259 \u2192 il\u0259 gedi\u015Fl\u0259r\u0259 bax\u0131n, End il\u0259 oyuna qay\u0131d\u0131n. Saat a\u011Flar\u0131n ilk gedi\u015Find\u0259n sonra i\u015F\u0259 d\xFC\u015F\xFCr v\u0259 bax\u0131\u015F zaman\u0131 dayanm\u0131r.", "F11 tam ekran\u0131 a\xE7\u0131p kapat\u0131r. P bilgisayara kar\u015F\u0131 oyunu duraklat\u0131r. Rakibinizin s\u0131ras\u0131nda \xF6n hamle yapabilir, Esc ile iptal edebilirsiniz. B odak modunu de\u011Fi\u015Ftirir, F tahtay\u0131 \xE7evirir, U hamleyi geri al\u0131r, H ipucu verir. \u2190 ve \u2192 ile hamleleri inceleyin, End ile oyuna d\xF6n\xFCn. Saat beyaz\u0131n ilk hamlesinden sonra ba\u015Flar ve inceleme s\u0131ras\u0131nda durmaz.", "F11 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u043F\u043E\u043B\u043D\u043E\u044D\u043A\u0440\u0430\u043D\u043D\u044B\u0439 \u0440\u0435\u0436\u0438\u043C. P \u0441\u0442\u0430\u0432\u0438\u0442 \u0438\u0433\u0440\u0443 \u0441 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u043E\u043C \u043D\u0430 \u043F\u0430\u0443\u0437\u0443. \u041D\u0430 \u0445\u043E\u0434\u0443 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u043C\u043E\u0436\u043D\u043E \u0441\u0434\u0435\u043B\u0430\u0442\u044C \u043F\u0440\u0435\u0434\u0445\u043E\u0434, \u0430 \u043A\u043B\u0430\u0432\u0438\u0448\u0435\u0439 Esc \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0435\u0433\u043E. B \u0432\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u0440\u0435\u0436\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0430, F \u0440\u0430\u0437\u0432\u043E\u0440\u0430\u0447\u0438\u0432\u0430\u0435\u0442 \u0434\u043E\u0441\u043A\u0443, U \u043E\u0442\u043C\u0435\u043D\u044F\u0435\u0442 \u0445\u043E\u0434, H \u0434\u0430\u0451\u0442 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0443. \u0414\u043B\u044F \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u2190 \u0438 \u2192, \u0434\u043B\u044F \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430 \u043A \u0438\u0433\u0440\u0435 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 End. \u0427\u0430\u0441\u044B \u0438\u0434\u0443\u0442 \u0441 \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u0445\u043E\u0434\u0430 \u0431\u0435\u043B\u044B\u0445 \u0438 \u043D\u0435 \u043E\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0440\u0438 \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435."]],
+    ["Evaluate shows the position from White\u2019s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import a PGN or search Chess.com and Lichess by username in My games.", ["\u201CQiym\u0259tl\u0259ndir\u201D m\xF6vqeyi a\u011Flar\u0131n bax\u0131\u015F\u0131ndan g\xF6st\u0259rir. Oyundan sonra \u201CPartiyan\u0131 t\u0259hlil et\u201D d\xFCym\u0259sini se\xE7in. Eyni kateqoriyadak\u0131 gedi\u015Fl\u0259r\u0259 n\xF6vb\u0259 il\u0259 baxmaq \xFC\xE7\xFCn say\u0131n \xFCz\u0259rin\u0259 klikl\u0259yin. \u018Fn yax\u015F\u0131 gedi\u015Fi taxtada g\xF6rm\u0259k \xFC\xE7\xFCn onu se\xE7in. D\u0259qiqlik q\u0259l\u0259b\u0259 \u015Fans\u0131n\u0131z\u0131 n\u0259 d\u0259r\u0259c\u0259d\u0259 qorudu\u011Funuzu t\u0259xmini g\xF6st\u0259rir. \u201CPartiyalar\u0131m\u201D b\xF6lm\u0259sind\u0259 PGN fayl\u0131 idxal edin v\u0259 ya istifad\u0259\xE7i ad\u0131 il\u0259 Chess.com v\u0259 Lichess saytlar\u0131nda partiya axtar\u0131n.", "De\u011Ferlendir, konumu beyaz a\xE7\u0131s\u0131ndan g\xF6sterir. Oyun bitince Oyunu analiz et se\xE7ene\u011Fini kullan\u0131n. Ayn\u0131 t\xFCrdeki hamleleri s\u0131rayla g\xF6rmek i\xE7in say\u0131ya, en iyi hamleyi tahtada g\xF6rmek i\xE7in \xF6neriye t\u0131klay\u0131n. Do\u011Fruluk, kazanma \u015Fans\u0131n\u0131z\u0131 ne kadar korudu\u011Funuzu tahmin eder. Oyunlar\u0131m b\xF6l\xFCm\xFCnden PGN dosyas\u0131 i\xE7e aktar\u0131n veya kullan\u0131c\u0131 ad\u0131yla Chess.com ve Lichess \xFCzerinde oyun aray\u0131n.", "\xAB\u041E\u0446\u0435\u043D\u0438\u0442\u044C\xBB \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u043F\u043E\u0437\u0438\u0446\u0438\u044E \u0441 \u0442\u043E\u0447\u043A\u0438 \u0437\u0440\u0435\u043D\u0438\u044F \u0431\u0435\u043B\u044B\u0445. \u041F\u043E\u0441\u043B\u0435 \u0438\u0433\u0440\u044B \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \xAB\u0410\u043D\u0430\u043B\u0438\u0437 \u043F\u0430\u0440\u0442\u0438\u0438\xBB. \u041D\u0430\u0436\u0438\u043C\u0430\u0439\u0442\u0435 \u043D\u0430 \u0447\u0438\u0441\u043B\u043E, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0445\u043E\u0434\u044B \u044D\u0442\u043E\u0439 \u043A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0438 \u043F\u043E \u043E\u0447\u0435\u0440\u0435\u0434\u0438. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043B\u0443\u0447\u0448\u0438\u0439 \u0445\u043E\u0434, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0435\u0433\u043E \u043D\u0430 \u0434\u043E\u0441\u043A\u0435. \u0422\u043E\u0447\u043D\u043E\u0441\u0442\u044C \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442, \u043D\u0430\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0445\u043E\u0440\u043E\u0448\u043E \u0432\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u043B\u0438 \u0448\u0430\u043D\u0441\u044B \u043D\u0430 \u043F\u043E\u0431\u0435\u0434\u0443. \u0412 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u041C\u043E\u0438 \u043F\u0430\u0440\u0442\u0438\u0438\xBB \u043C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C PGN \u0438\u043B\u0438 \u043D\u0430\u0439\u0442\u0438 \u043F\u0430\u0440\u0442\u0438\u0438 \u043D\u0430 Chess.com \u0438 Lichess \u043F\u043E \u0438\u043C\u0435\u043D\u0438 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044F."]],
+    ["Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.", ["\u201CYeni partiya\u201D b\xF6lm\u0259sind\u0259 \u201CN\xF6vb\u0259 il\u0259\u201D v\u0259 ya LAN se\xE7in. \u015E\u0259b\u0259k\u0259 oyunlar\u0131nda ipucu almaq v\u0259 gedi\u015Fi geri qaytarmaq olmur. Yaln\u0131z etibarl\u0131 \u015F\u0259b\u0259k\u0259l\u0259rd\u0259n istifad\u0259 edin. LAN trafiki \u015Fifr\u0259l\u0259nmir.", "Yeni oyun b\xF6l\xFCm\xFCnde S\u0131rayla oyna veya LAN se\xE7ene\u011Fini kullan\u0131n. A\u011F oyunlar\u0131nda ipucu ve geri alma kapal\u0131d\u0131r. Yaln\u0131zca g\xFCvenilir a\u011Flar\u0131 kullan\u0131n. LAN trafi\u011Fi \u015Fifrelenmez.", "\u0412 \u043C\u0435\u043D\u044E \xAB\u041D\u043E\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F\xBB \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \xAB\u041D\u0430 \u043E\u0434\u043D\u043E\u043C \u044D\u043A\u0440\u0430\u043D\u0435\xBB \u0438\u043B\u0438 LAN. \u0412 \u0438\u0433\u0440\u0435 \u043F\u043E \u0441\u0435\u0442\u0438 \u043D\u0435\u0442 \u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043E\u043A \u0438 \u043E\u0442\u043C\u0435\u043D\u044B \u0445\u043E\u0434\u043E\u0432. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043E\u0432\u0435\u0440\u0435\u043D\u043D\u044B\u0435 \u0441\u0435\u0442\u0438. \u0422\u0440\u0430\u0444\u0438\u043A LAN \u043D\u0435 \u0448\u0438\u0444\u0440\u0443\u0435\u0442\u0441\u044F."]],
+    ["Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.", ["Chessground, Lila material hesablamas\u0131, orijinal oyma fiqurlar, Colin M. L. Burnettin klassik fiqurlar\u0131, Lichess s\u0259sl\u0259ri v\u0259 deb\xFCt m\u0259lumatlar\u0131, uy\u011Funla\u015Fd\u0131r\u0131lm\u0131\u015F Lila-WS tarix\xE7\u0259si, chess.js v\u0259 Stockfish.js 19, 18, 17.1 Lite. Layih\u0259 Lichess-d\u0259n m\xFCst\u0259qildir.", "Chessground, Lila materyal hesab\u0131, \xF6zg\xFCn oyma ta\u015Flar, Colin M. L. Burnett\u2019\u0131n klasik ta\u015Flar\u0131, Lichess sesleri ve a\xE7\u0131l\u0131\u015F verileri, uyarlanm\u0131\u015F Lila-WS ge\xE7mi\u015Fi, chess.js ve Stockfish.js 19, 18, 17.1 Lite. Lichess\u2019ten ba\u011F\u0131ms\u0131zd\u0131r.", "Chessground, \u043E\u0446\u0435\u043D\u043A\u0430 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u0430 Lila, \u043E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0435\u0437\u043D\u044B\u0435 \u0444\u0438\u0433\u0443\u0440\u044B, \u043A\u043B\u0430\u0441\u0441\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0444\u0438\u0433\u0443\u0440\u044B \u041A\u043E\u043B\u0438\u043D\u0430 \u041C. \u041B. \u0411\u0435\u0440\u043D\u0435\u0442\u0442\u0430, \u0437\u0432\u0443\u043A\u0438 \u0438 \u0434\u0435\u0431\u044E\u0442\u044B Lichess, \u0430\u0434\u0430\u043F\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F \u0438\u0441\u0442\u043E\u0440\u0438\u044F Lila-WS, chess.js \u0438 Stockfish.js 19, 18, 17.1 Lite. \u041F\u0440\u043E\u0435\u043A\u0442 \u043D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C \u043E\u0442 Lichess."]]
+  ]);
+  var current = "en";
+  var reasons = {
+    ThreefoldRepetition: "Threefold repetition",
+    FivefoldRepetition: "Fivefold repetition",
+    FiftyMoveRule: "Fifty-move rule",
+    SeventyFiveMoveRule: "Seventy-five-move rule"
+  };
+  function tr(text, locale = current) {
+    if (Object.hasOwn(reasons, text)) text = reasons[text];
+    const index = locales.indexOf(locale);
+    if (index <= 0 || !text) return text;
+    const parts = /^(\d+) min(?: \+ (\d+) sec)?$/.exec(text);
+    if (parts) {
+      const unit = ["", "d\u0259q.", "dk.", "\u043C\u0438\u043D."][index];
+      return parts[1] + " " + unit + (parts[2] ? " + " + parts[2] + ["", " san.", " sn.", " \u0441"][index] : "");
+    }
+    return messages.get(text)?.[index - 1] ?? text;
+  }
+  function moveCount(n, locale = current) {
+    const ru = { one: "\u0445\u043E\u0434", few: "\u0445\u043E\u0434\u0430", many: "\u0445\u043E\u0434\u043E\u0432" };
+    const unit = { az: "gedi\u015F", tr: "hamle", en: n === 1 ? "move" : "moves" };
+    return n + " " + (locale === "ru" ? ru[new Intl.PluralRules("ru").select(n)] : unit[locale]);
+  }
+  var original = /* @__PURE__ */ new WeakMap();
+  function localize(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node2; node2 = walker.nextNode(); ) {
+      const key = original.get(node2) ?? node2.data.trim();
+      if (!messages.has(key) && !/^\d+ min/.test(key)) continue;
+      original.set(node2, key);
+      const parent = node2.parentElement;
+      if (parent.tagName === "OPTION" && !parent.hasAttribute("value")) parent.value = key;
+      node2.data = tr(key);
+    }
+    for (const el of root.querySelectorAll("[title], [aria-label]")) {
+      for (const attr of ["title", "aria-label"]) {
+        const node2 = el.getAttributeNode(attr);
+        if (!node2) continue;
+        const key = original.get(node2) ?? node2.value;
+        if (!messages.has(key)) continue;
+        original.set(node2, key);
+        node2.value = tr(key);
+      }
+    }
+  }
+  function setLocale(locale) {
+    current = locales.includes(locale) ? locale : "en";
+    document.documentElement.lang = current;
+    window.walnut64Translate = tr;
+    localize(document.body);
+    document.dispatchEvent(new CustomEvent("walnut64:language"));
+  }
+
+  // src/online.js
+  var errors = /* @__PURE__ */ new Map([
+    ["unknown", "Player or archive not found. Check the username and month."],
+    ["invalid", "Check the username and month."],
+    ["limited", "Too many requests. Wait a minute and try again."],
+    ["busy", "A search is already running."]
+  ]);
+  function describeGame(row, site, user) {
+    const tag = (key) => new RegExp("^\\[" + key + ' "([^"\\r\\n]+)"\\]', "m").exec(row.pgn)?.[1];
+    const white = tag("White"), black = tag("Black");
+    if (![white, black].every((n) => /^[a-z0-9_-]{1,40}$/i.test(n))) return null;
+    const side2 = [white, black].findIndex(
+      (n) => n.toLowerCase() === user.toLowerCase()
+    );
+    const result2 = tag("Result");
+    if (side2 < 0 || !["1-0", "0-1", "1/2-1/2"].includes(result2)) return null;
+    const time = /^(\d+)(?:\+(\d+))?$/.exec(tag("TimeControl"));
+    const pace2 = time && +time[1] < 86400 ? Number((Number(time[1]) / 60).toFixed(2)) + "+" + (time[2] || "0") : "";
+    return { white, black, side: side2 ? "b" : "w", result: result2, pace: pace2, site };
+  }
+  function importOnline(row, details) {
+    const record = readGame(row.pgn);
+    const { white, black, side: side2, site } = details;
+    return {
+      ...record,
+      id: row.id,
+      date: row.date,
+      side: side2,
+      players: { white, black, site },
+      result: record.result.split(" \xB7 ")[0] + " \xB7 " + site
+    };
+  }
+  var searchPanel = [
+    '<form id="onlineGames">',
+    '<div class="pick"><button type="button" data-site="chess">Chess.com</button>',
+    '<button type="button" data-site="lichess">Lichess</button></div>',
+    '<label for="username">Username</label>',
+    '<div class="searchLine"><input id="username" type="text" required maxlength="30" autocomplete="off" spellcheck="false" autocapitalize="none">',
+    '<button class="primary" id="findGames">Find games</button></div>',
+    '<label class="monthLine">Month (optional)<input id="gameMonth" type="month" min="2000-01"></label>',
+    "<p>Search up to 25 public standard games. Only the game you choose is saved.</p>",
+    '</form><div id="lookupStatus" role="status"></div><div id="results"></div>',
+    '<button id="backToGames">Back to My games</button>'
+  ].join("");
+  function connectSearch(request, open, back, dialog2, locale) {
+    const byId = (id) => document.getElementById(id);
+    const form = byId("onlineGames"), status = byId("lookupStatus"), results = byId("results");
+    const input = byId("username"), month = byId("gameMonth"), submit = byId("findGames");
+    const providers = [...form.querySelectorAll("[data-site]")];
+    let active2, pending2;
+    function clear2() {
+      pending2?.abort();
+      pending2 = null;
+      results.replaceChildren();
+      status.textContent = "";
+      submit.disabled = false;
+    }
+    function select(button) {
+      clear2();
+      active2 = button;
+      for (const b of providers) {
+        b.classList.toggle("chosen", b === active2);
+        b.setAttribute("aria-pressed", String(b === active2));
+      }
+      input.focus();
+    }
+    for (const b of providers) b.onclick = () => select(b);
+    select(providers[0]);
+    byId("backToGames").onclick = back;
+    form.oninput = clear2;
+    const closed = () => {
+      if (dialog2.open && form.isConnected) return;
+      clear2();
+      dialog2.removeEventListener("close", closed);
+    };
+    dialog2.addEventListener("close", closed);
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      clear2();
+      const user = input.value.trim(), site = active2.textContent;
+      if (!/^[a-z0-9][a-z0-9_-]{0,29}$/i.test(user)) {
+        status.textContent = tr(errors.get("invalid"));
+        return;
+      }
+      const controller = pending2 = new AbortController();
+      submit.disabled = true;
+      status.textContent = tr("Finding games\u2026");
+      try {
+        const data = await request(
+          { site: active2.dataset.site, username: user, month: month.value },
+          controller.signal
+        );
+        if (pending2 !== controller || !dialog2.open || !form.isConnected) return;
+        if (data.error) {
+          status.textContent = tr(
+            errors.get(data.error) || "Could not reach the chess site. Try again later."
+          );
+          return;
+        }
+        for (const row of data.games) {
+          const info = describeGame(row, site, user);
+          if (!info) continue;
+          const div = document.createElement("div"), text = document.createElement("div");
+          const details = document.createElement("small"), button = document.createElement("button");
+          div.className = "archiveRow";
+          text.textContent = info.white + " \u2013 " + info.black;
+          details.textContent = [
+            new Date(row.date).toLocaleString(locale, {
+              dateStyle: "short",
+              timeStyle: "short"
+            }),
+            info.pace,
+            info.result
+          ].filter(Boolean).join(" \xB7 ");
+          text.append(details);
+          button.textContent = tr("Analyze");
+          button.onclick = () => {
+            try {
+              open(importOnline(row, info));
+            } catch {
+              button.disabled = true;
+              details.textContent = tr("This game cannot be imported.");
+            }
+          };
+          div.append(text, button);
+          results.append(div);
+        }
+        status.textContent = results.childElementCount ? "" : tr("No finished standard games found. Try another month.");
+      } catch {
+        if (!controller.signal.aborted)
+          status.textContent = tr(
+            "Could not reach the chess site. Try again later."
+          );
+      } finally {
+        if (pending2 === controller) submit.disabled = false;
+      }
+    };
+  }
+
+  // src/graph.js
+  var graphY = (cp) => 0.5 - 0.36 * Math.atan(cp / 300) / (Math.PI / 2);
+  function reviewGraph(root, jump, scoreText2) {
+    const canvas = root.querySelector("canvas"), tip2 = root.querySelector("output");
+    const ctx2 = canvas.getContext("2d");
+    let data, hover = null;
+    const pad = 6;
+    function draw() {
+      if (!data || root.hidden || !canvas.clientWidth) return;
+      const { scores: scores2, grades: grades2, moves, cursor: cursor2 } = data;
+      const width = canvas.clientWidth, height = canvas.clientHeight;
+      const scale = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      ctx2.scale(scale, scale);
+      const style2 = getComputedStyle(root);
+      const color2 = (k) => style2.getPropertyValue("--" + k).trim();
+      const x = (i2) => pad + i2 * (width - 2 * pad) / Math.max(1, moves.length);
+      const y = (i2) => height * graphY(scores2[i2].cp);
+      const marker = (i2) => color2(grades2[i2]?.label || "muted");
+      const stroke = (x1, y1, x2, y2, c, w) => {
+        ctx2.beginPath();
+        ctx2.moveTo(x1, y1);
+        ctx2.lineTo(x2, y2);
+        ctx2.strokeStyle = c;
+        ctx2.lineWidth = w;
+        ctx2.stroke();
+      };
+      const dot = (i2, r, c) => {
+        ctx2.beginPath();
+        ctx2.arc(x(i2), y(i2), r, 0, 2 * Math.PI);
+        ctx2.fillStyle = c;
+        ctx2.fill();
+      };
+      ctx2.strokeStyle = color2("line");
+      ctx2.setLineDash([3, 3]);
+      stroke(0, height / 2, width, height / 2, color2("muted"), 0.8);
+      ctx2.setLineDash([]);
+      ctx2.lineJoin = ctx2.lineCap = "round";
+      if (scores2.length) {
+        ctx2.beginPath();
+        ctx2.moveTo(pad, height / 2);
+        scores2.forEach((_, i2) => ctx2.lineTo(x(i2), y(i2)));
+        ctx2.lineTo(x(scores2.length - 1), height / 2);
+        ctx2.closePath();
+        ctx2.fillStyle = color2("Good");
+        ctx2.globalAlpha = 0.13;
+        ctx2.fill();
+        ctx2.globalAlpha = 1;
+      }
+      for (let i2 = 1; i2 < scores2.length; i2++)
+        stroke(x(i2 - 1), y(i2 - 1), x(i2), y(i2), marker(i2), 2.4);
+      grades2.forEach((g, i2) => {
+        if (g.loss >= 5 || moves.length <= 40)
+          dot(i2, g.loss >= 10 ? 3 : 2, marker(i2));
+      });
+      const i = hover ?? cursor2;
+      stroke(x(i), 0, x(i), height, color2("ink"), 1);
+      tip2.hidden = hover === null || !scores2[i];
+      if (scores2[i]) {
+        dot(i, 4.5, color2("panel"));
+        dot(i, 3.1, marker(i));
+        if (!tip2.hidden) {
+          tip2.textContent = description(i);
+          tip2.style.left = Math.max(
+            0,
+            Math.min(width - tip2.offsetWidth, x(i) - tip2.offsetWidth / 2)
+          ) + "px";
+          tip2.style.top = y(i) > height / 2 ? "2px" : "auto";
+          tip2.style.bottom = y(i) > height / 2 ? "auto" : "2px";
+        }
+      }
+    }
+    function description(i) {
+      const { scores: scores2, grades: grades2, moves } = data;
+      const san = i ? Math.ceil(i / 2) + (i % 2 ? ". " : "\u2026 ") + moves[i - 1].san : tr("Start");
+      return [san, grades2[i] && tr(grades2[i].label), scoreText2(scores2[i])].filter(Boolean).join(" \xB7 ");
+    }
+    function position(e) {
+      const fraction = (e.clientX - canvas.getBoundingClientRect().left - pad) / (canvas.clientWidth - 2 * pad);
+      return Math.min(
+        data.moves.length,
+        Math.max(0, Math.round(fraction * data.moves.length))
+      );
+    }
+    canvas.onpointermove = (e) => {
+      hover = position(e);
+      draw();
+    };
+    canvas.onpointerleave = () => {
+      hover = null;
+      draw();
+    };
+    canvas.onclick = (e) => {
+      hover = null;
+      jump(position(e));
+    };
+    canvas.onkeydown = (e) => {
+      const moves = {
+        ArrowLeft: data.cursor - 1,
+        ArrowRight: data.cursor + 1,
+        Home: 0,
+        End: data.moves.length
+      };
+      if (!Object.hasOwn(moves, e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      hover = null;
+      jump(moves[e.key]);
+    };
+    new ResizeObserver(draw).observe(canvas);
+    new MutationObserver(draw).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"]
+    });
+    return (scores2, grades2, moves, cursor2) => {
+      if (scores2 !== data?.scores) hover = null;
+      data = { scores: scores2, grades: grades2, moves, cursor: cursor2 };
+      canvas.setAttribute("aria-valuemax", moves.length);
+      canvas.setAttribute("aria-valuenow", cursor2);
+      canvas.setAttribute("aria-valuetext", description(cursor2));
+      draw();
+    };
+  }
+
+  // src/coach.js
+  var values = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+  var say = (key, args = {}) => tr(key).replace(/\{(\w+)\}/g, (_, k) => args[k]);
+  function variation(fen, score) {
+    if (!score.best) return [];
+    const game2 = new Chess(fen), line2 = [];
+    const pv = score.pv?.[0] === score.best ? score.pv : [score.best];
+    for (const uci2 of pv.slice(0, 5)) {
+      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci2)) break;
+      try {
+        line2.push(
+          game2.move({
+            from: uci2.slice(0, 2),
+            to: uci2.slice(2, 4),
+            promotion: uci2[4]
+          })
+        );
+      } catch {
+        break;
+      }
+    }
+    return line2;
+  }
+  function balance(line2, side2) {
+    return line2.reduce(
+      (sum, m) => sum + (m.color === side2 ? 1 : -1) * ((values[m.captured] || 0) + (m.promotion ? values[m.promotion] - 1 : 0)),
+      0
+    );
+  }
+  function feature(m) {
+    if (m.san.endsWith("#")) return say("{move} is checkmate.", { move: m.san });
+    if (m.promotion) return say("{move} promotes the pawn.", { move: m.san });
+    if (m.isQueensideCastle() || m.isKingsideCastle())
+      return tr(
+        "Castling moves the king off the center files and brings the rook into play."
+      );
+    if (m.captured)
+      return say("{move} takes the piece on {square}.", {
+        move: m.san,
+        square: m.isEnPassant() ? m.to[0] + m.from[1] : m.to
+      });
+    if (m.san.endsWith("+"))
+      return say("{move} forces a response to check.", { move: m.san });
+    const game2 = new Chess(m.after);
+    const targets = game2.board().flat().filter(
+      (p) => p && p.color !== m.color && values[p.type] > values[m.piece] && game2.attackers(p.square, m.color).includes(m.to)
+    );
+    if (targets.length >= 2)
+      return say("{move} attacks both {a} and {b}.", {
+        move: m.san,
+        a: targets[0].square,
+        b: targets[1].square
+      });
+    if (targets.length)
+      return say("{move} attacks the piece on {square}.", {
+        move: m.san,
+        square: targets[0].square
+      });
+    if (["n", "b"].includes(m.piece) && m.from[1] === (m.color === "w" ? "1" : "8") && m.to[1] !== m.from[1])
+      return say("{move} develops a piece off the back rank.", { move: m.san });
+    if (["d4", "e4", "d5", "e5"].includes(m.to))
+      return say("{move} occupies the center.", { move: m.san });
+    const pressure = ["e4", "d4", "e5", "d5"].filter(
+      (sq) => game2.attackers(sq, m.color).includes(m.to)
+    );
+    if (pressure.length)
+      return say("{move} controls {square} in the center.", {
+        move: m.san,
+        square: pressure.join(", ")
+      });
+    const old = new Chess(m.before);
+    if (m.piece !== "k" && old.isAttacked(m.from, game2.turn()) && !game2.isAttacked(m.to, game2.turn()))
+      return say("{move} moves an attacked piece out of danger.", {
+        move: m.san
+      });
+    return "";
+  }
+  function explain(move3, before, after, grade2, prior) {
+    const side2 = move3.color === "w" ? 1 : -1;
+    const best = variation(move3.before, before);
+    const reply = variation(move3.after, after);
+    const accurate = grade2.label === "Best" || grade2.label === "Good";
+    const played = [move3, ...reply].slice(0, 5);
+    let reason;
+    if (after.mated || move3.san.endsWith("#")) reason = feature(move3);
+    else if (after.draw) reason = tr("This move ends the game in a draw.");
+    else if (after.mate * side2 < 0 && !(before.mate * side2 < 0))
+      reason = say("{move} allows forced mate. It starts with {reply}.", {
+        move: move3.san,
+        reply: after.san
+      });
+    else if (after.mate * side2 > 0)
+      reason = tr("Stockfish finds a forced mate even against the best defense.");
+    else if (before.mate * side2 > 0 && !after.mate && grade2.label !== "Best")
+      reason = say(
+        "Stockfish saw a forced mate with {best}. It no longer sees one after {move}.",
+        { best: before.san, move: move3.san }
+      );
+    else if (!accurate) {
+      const loss = say(
+        "Estimated winning chances fell by {loss} percentage points.",
+        { loss: Math.round(grade2.loss) }
+      );
+      const delta = balance(best, move3.color) - balance(played, move3.color);
+      if (before.mate * side2 < 0)
+        reason = tr("The opponent already had a forced mate.");
+      else if (reply[0]?.captured && delta > 0) {
+        const r = reply[0];
+        const piece = tr(
+          { p: "Pawn", n: "Knight", b: "Bishop", r: "Rook", q: "Queen" }[r.captured]
+        );
+        reason = say("{piece} on {square} can be taken with {reply}.", {
+          piece,
+          square: r.isEnPassant() ? r.to[0] + r.from[1] : r.to,
+          reply: r.san
+        }) + " " + loss;
+      } else if (reply[0]?.san.endsWith("+"))
+        reason = feature(reply[0]) + " " + loss;
+      else if (best[0] && feature(best[0]))
+        reason = feature(best[0]) + " " + loss;
+      else if (after.best)
+        reason = say("Stockfish preferred {best}. The move played allows {reply}.", {
+          best: before.san,
+          reply: after.san
+        }) + " " + loss;
+      else reason = loss;
+    } else {
+      const gain = balance(played, move3.color);
+      const effect = move3.captured && prior?.captured && prior.to === move3.to ? say("{move} recaptures on {square} after {prior}.", {
+        move: move3.san,
+        square: move3.to,
+        prior: prior.san
+      }) : feature(move3);
+      let outcome2 = grade2.label === "Best" ? tr("Stockfish ranks this move first.") : tr(
+        "Estimated winning chances drop by less than five percentage points."
+      );
+      if (after.mate * side2 < 0)
+        outcome2 = tr("The opponent already had a forced mate.");
+      else if (!effect && after.best && before.cp * side2 < -100 && after.cp * side2 < -100)
+        outcome2 = say(
+          "{side} is still worse, but this line limits further losses.",
+          { side: tr(side2 === 1 ? "White" : "Black") }
+        );
+      else if (after.cp * side2 >= 300)
+        outcome2 = say("The position still gives {side} a clear advantage.", {
+          side: tr(side2 === 1 ? "White" : "Black")
+        });
+      else if (Math.abs(after.cp) <= 50)
+        outcome2 = tr("The position is close to equal.");
+      else if (gain >= 2 && reply.length >= 2 && !played.at(-1).captured)
+        outcome2 = say("The line shown gains {points} points of material.", {
+          points: gain
+        });
+      if (!effect && reply.length && reply[0].captured && reply[1]?.captured && reply[0].to === reply[1].to)
+        outcome2 = say("After {reply}, the recapture {response} is available.", {
+          reply: reply[0].san,
+          response: reply[1].san
+        });
+      reason = [effect, outcome2].filter(Boolean).join(" ");
+    }
+    const format = (line2) => line2.map((m) => m.san).join(" ");
+    const lines = [];
+    if (reply.length && !after.draw && !after.mated)
+      lines.push([tr("Possible reply"), format(reply.slice(0, 4))]);
+    if (best.length && grade2.label !== "Best" && !after.mated)
+      lines.push([tr("Best line"), format(best.slice(0, 4))]);
+    return { reason, lines };
   }
 
   // src/sound.js
@@ -4070,6 +4550,15 @@
     return {
       ...value.paused === true && value.mode === "cpu" ? { paused: true } : {},
       ...versions.includes(value.engine) ? { engine: value.engine } : {},
+      ...value.mode === "review" && object(value.players) && ["Chess.com", "Lichess"].includes(value.players.site) && [value.players.white, value.players.black].every(
+        (n) => typeof n === "string" && /^[a-z0-9_-]{1,40}$/i.test(n)
+      ) ? {
+        players: {
+          white: value.players.white,
+          black: value.players.black,
+          site: value.players.site
+        }
+      } : {},
       mode: value.mode,
       side: value.side,
       pace: value.pace,
@@ -6970,10 +7459,11 @@
   function sound(id) {
     playSound(prefs, id);
   }
-  async function api(op, body) {
+  async function api(op, body, signal) {
     const r = await fetch("/api?action=" + op, {
       method: "POST",
       headers: { "X-Desk": desk },
+      signal,
       body
     });
     if (!r.ok) throw Error("Could not " + op.split("&")[0]);
@@ -7115,7 +7605,7 @@
     avatar.append(king2);
     const playerName = document.createElement("div");
     playerName.className = "playerName";
-    playerName.textContent = tr(who);
+    playerName.textContent = archived?.players?.[full(c)] ?? tr(who);
     if (bot2) {
       const level = document.createElement("span");
       level.className = "tag botLevel";
@@ -7897,7 +8387,26 @@
   function help() {
     modal(
       "Walnut64",
-      '<p>\xA9 Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada \xB7 AGPL-3.0-or-later</p><p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Analysis</strong><br>Evaluate shows the position from White\u2019s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import PGNs from My games.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.7.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.</p><p><a href="/source.zip" download="Walnut64-2.7.0-source.zip">Source code and licenses</a></p>'
+      '<p>\xA9 Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada \xB7 AGPL-3.0-or-later</p><p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p><p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent\u2019s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use \u2190 and \u2192 to review, then End to return to play. Clocks start after White\u2019s first move and run during review.</p><p><strong>Analysis</strong><br>Evaluate shows the position from White\u2019s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import a PGN or search Chess.com and Lichess by username in My games.</p><p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p><p><strong>Open source \xB7 v2.8.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.</p><p><a href="/source.zip" download="Walnut64-2.8.0-source.zip">Source code and licenses</a></p>'
+    );
+  }
+  function openImport(item) {
+    if (mode === "lan" && !result)
+      return tip("Finish this LAN game before opening another.");
+    library = [item, ...library.filter((g) => g.id !== item.id)].slice(0, 50);
+    if (reset("review", item.side, "0", item)) study(true);
+  }
+  function onlineSearch() {
+    modal(
+      "Import online",
+      searchPanel,
+      () => connectSearch(
+        (query, signal) => api("publicGames", JSON.stringify(query), signal),
+        openImport,
+        archive,
+        dialog,
+        prefs.locale
+      )
     );
   }
   function archive() {
@@ -7907,10 +8416,12 @@
     ];
     modal(
       "My games",
-      '<p>Up to 50 games are kept on this PC. Finished games open in review mode.</p><label>Import PGN<input id="importPGN" type="file" accept=".pgn,.txt"></label><p id="importError" role="alert"></p><div id="records"></div>',
+      '<p>Up to 50 games are kept on this PC. Finished games open in review mode.</p><button id="importOnline" class="primary">Chess.com \xB7 Lichess</button><label>Import PGN<input id="importPGN" type="file" accept=".pgn,.txt"></label><p id="importError" role="alert"></p><div id="records"></div>',
       () => {
         const root = $("records");
         $("importPGN").disabled = mode === "lan" && !result;
+        $("importOnline").disabled = $("importPGN").disabled;
+        click("importOnline", onlineSearch);
         $("importPGN").onchange = async (e) => {
           const file2 = e.target.files[0];
           if (!file2) return;
@@ -7918,9 +8429,7 @@
             if (file2.size > 25e4) throw Error("Select one PGN under 250 KB.");
             const item = readGame(await file2.text());
             if (root !== $("records") || !dialog.open) return;
-            library = [item, ...library].slice(0, 50);
-            reset("review", "w", "0", item);
-            study(true);
+            openImport(item);
           } catch (err) {
             $("importError").textContent = tr(err.message);
             e.target.value = "";
@@ -7932,8 +8441,8 @@
           const div = document.createElement("div");
           div.className = "archiveRow";
           const text = document.createElement("div"), sub = document.createElement("small"), btn = document.createElement("button");
-          text.textContent = tr(labels[item.mode]) + " \xB7 " + tr(item.result?.split(" \xB7 ")[0] || "Unfinished");
-          sub.textContent = new Date(item.date).toLocaleDateString(prefs.locale) + " \xB7 " + moveCount(Math.ceil(item.moves.length / 2));
+          text.textContent = (item.players ? item.players.white + " \u2013 " + item.players.black : tr(labels[item.mode])) + " \xB7 " + tr(item.result?.split(" \xB7 ")[0] || "Unfinished");
+          sub.textContent = (item.players ? item.players.site + " \xB7 " : "") + new Date(item.date).toLocaleDateString(prefs.locale) + " \xB7 " + moveCount(Math.ceil(item.moves.length / 2));
           text.append(sub);
           const resume = !item.result && item.mode !== "lan";
           btn.textContent = tr(resume ? "Resume" : "Review");
@@ -7966,15 +8475,15 @@
       "Event",
       "Walnut64",
       "Site",
-      "Local",
+      archived?.players?.site || "Local",
       "Date",
       new Date(archived?.date || Date.now()).toISOString().slice(0, 10).replaceAll("-", "."),
       "Round",
       "1",
       "White",
-      who("w"),
+      archived?.players?.white || who("w"),
       "Black",
-      who("b"),
+      archived?.players?.black || who("b"),
       "Result",
       score
     );
@@ -8197,9 +8706,31 @@
   }
   click("study", () => study(true));
   click("stopStudy", () => study(false));
-  click("graph", (e) => {
-    if (e.target.dataset.ply) review(+e.target.dataset.ply);
-  });
+  var paintGraph = reviewGraph($("graph"), review, scoreText);
+  var coachKey;
+  function paintCoach(previous, current2) {
+    const key = previous ? previous.label + prefs.locale : "";
+    if (coachKey === previous && $("coach").dataset.key === key) return;
+    coachKey = previous;
+    const root = $("coach");
+    root.replaceChildren();
+    root.dataset.key = key || "";
+    if (!previous) return;
+    const { reason, lines } = explain(
+      line[cursor - 1],
+      scores[cursor - 1],
+      current2,
+      previous,
+      line[cursor - 2]
+    );
+    root.textContent = reason;
+    for (const [label, text] of lines) {
+      const row = document.createElement("div"), moves = document.createElement("b");
+      moves.textContent = text;
+      row.append(label + " ", moves);
+      root.append(row);
+    }
+  }
   function scoreText(value) {
     if (!value) return "\u2026";
     if (value.mated) return value.cp > 0 ? "1\u20130" : "0\u20131";
@@ -8214,6 +8745,7 @@
     $("progress").textContent = result ? scores.length === line.length + 1 ? tr("Complete") : Math.max(0, scores.length - 1) + " / " + line.length : tr("Live \xB7 White\u2019s view");
     $("verdict").textContent = previous ? line[cursor - 1].san + " \xB7 " + tr(previous.label) + "  " + scoreText(scores[cursor - 1]) + " \u2192 " + scoreText(current2) : current2 ? cursor ? tr("Position after {move}").replace("{move}", line[cursor - 1].san) : tr("Starting position") : tr("Evaluating\u2026");
     $("verdict").dataset.grade = previous?.label || "";
+    paintCoach(previous, current2);
     const at = previous ? cursor - 1 : cursor;
     const pick = scores[at];
     $("best").hidden = !pick?.best;
@@ -8232,8 +8764,7 @@
       });
     }
     if (!result) return;
-    for (const button of $("graph").children)
-      button.classList.toggle("here", +button.dataset.ply === cursor);
+    paintGraph(scores, grades, line, cursor);
     const stats = ["w", "b"].map((c) => {
       const moves = grades.filter((g, i) => g && line[i - 1].color === c);
       return tr(name(c)) + " " + (moves.length ? (moves.reduce((s, g) => s + g.accuracy, 0) / moves.length / 100).toLocaleString(prefs.locale, {
@@ -8321,7 +8852,6 @@
     analysisKey = key;
     scores = [];
     grades = [];
-    $("graph").replaceChildren();
     $("breakdown").replaceChildren();
     const positions = result ? [new Chess().fen(), ...line.map((m) => m.after)] : [fen];
     paintStudy();
@@ -8329,21 +8859,14 @@
       positions,
       (index, data) => {
         const i = result ? index : cursor;
-        if (result && i === line.length && game.isDraw()) data = { cp: 0 };
+        if (result && i === line.length && game.isDraw())
+          data = { cp: 0, draw: true };
         scores[i] = data;
         if (result) {
           if (i) {
             grades[i] = grade(scores[i - 1], data, line[i - 1]);
             annotate(i);
           }
-          const col = document.createElement("button");
-          col.dataset.ply = i;
-          col.title = (i ? line[i - 1].san : tr("Start")) + " \xB7 " + scoreText(data);
-          col.style.setProperty(
-            "--share",
-            50 + 48 * Math.tanh(data.cp / 500) + "%"
-          );
-          $("graph").append(col);
         }
         paintStudy();
       },

@@ -1,3 +1,6 @@
+import { connectSearch, searchPanel } from "./online.js";
+import { reviewGraph } from "./graph.js";
+import { explain } from "./coach.js";
 import { defaultVersion, versions } from "./engines.js";
 import { tr, localize, setLocale, moveCount, locales } from "./i18n.js";
 import { evaluator, grade, readGame, summarize } from "./analysis.js";
@@ -342,10 +345,11 @@ function tip(t) {
 function sound(id) {
   playSound(prefs, id);
 }
-async function api(op, body) {
+async function api(op, body, signal) {
   const r = await fetch("/api?action=" + op, {
     method: "POST",
     headers: { "X-Desk": desk },
+    signal,
     body,
   });
   if (!r.ok) throw Error("Could not " + op.split("&")[0]);
@@ -524,7 +528,7 @@ function showPlayer(id, c, fen) {
   avatar.append(king);
   const playerName = document.createElement("div");
   playerName.className = "playerName";
-  playerName.textContent = tr(who);
+  playerName.textContent = archived?.players?.[full(c)] ?? tr(who);
   if (bot) {
     const level = document.createElement("span");
     level.className = "tag botLevel";
@@ -1535,10 +1539,27 @@ function help() {
     "<p>© Roman Vahabov &amp; Fateh &quot;Bio&quot; Mammadzada · AGPL-3.0-or-later</p>" +
       "<p><strong>Playing</strong><br>Click or drag a piece to move it. Castle by moving the king two squares. Right-drag to draw an arrow or right-click to mark a square.</p>" +
       "<p><strong>Shortcuts</strong><br>F11 toggles fullscreen. P pauses the computer game. Queue a move on your opponent’s turn and press Escape to cancel. B toggles focus mode, F flips the board, U takes back a move and H gives a hint. Use ← and → to review, then End to return to play. Clocks start after White’s first move and run during review.</p>" +
-      "<p><strong>Analysis</strong><br>Evaluate shows the position from White’s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import PGNs from My games.</p>" +
+      "<p><strong>Analysis</strong><br>Evaluate shows the position from White’s perspective. After play, choose Analyze game. Click a count to cycle through those moves or the best move to see it on the board. Accuracy estimates how well you preserved your winning chances. Import a PGN or search Chess.com and Lichess by username in My games.</p>" +
       "<p><strong>Multiplayer</strong><br>Choose New game and select Pass & play or LAN. Hints and undo are off in LAN games. Use trusted networks only. LAN traffic is unencrypted.</p>" +
-      "<p><strong>Open source · v2.7.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.</p>" +
-      '<p><a href="/source.zip" download="Walnut64-2.7.0-source.zip">Source code and licenses</a></p>',
+      "<p><strong>Open source · v2.8.0</strong><br>Chessground, Lila material scoring, original carved pieces, classic pieces by Colin M. L. Burnett, Lichess sounds and opening data, adapted Lila-WS history, chess.js and Stockfish.js 19, 18, 17.1 Lite. Independent of Lichess.</p>" +
+      '<p><a href="/source.zip" download="Walnut64-2.8.0-source.zip">Source code and licenses</a></p>',
+  );
+}
+function openImport(item) {
+  if (mode === "lan" && !result)
+    return tip("Finish this LAN game before opening another.");
+  library = [item, ...library.filter((g) => g.id !== item.id)].slice(0, 50);
+  if (reset("review", item.side, "0", item)) study(true);
+}
+function onlineSearch() {
+  modal("Import online", searchPanel, () =>
+    connectSearch(
+      (query, signal) => api("publicGames", JSON.stringify(query), signal),
+      openImport,
+      archive,
+      dialog,
+      prefs.locale,
+    ),
   );
 }
 function archive() {
@@ -1548,10 +1569,12 @@ function archive() {
   ];
   modal(
     "My games",
-    '<p>Up to 50 games are kept on this PC. Finished games open in review mode.</p><label>Import PGN<input id="importPGN" type="file" accept=".pgn,.txt"></label><p id="importError" role="alert"></p><div id="records"></div>',
+    '<p>Up to 50 games are kept on this PC. Finished games open in review mode.</p><button id="importOnline" class="primary">Chess.com · Lichess</button><label>Import PGN<input id="importPGN" type="file" accept=".pgn,.txt"></label><p id="importError" role="alert"></p><div id="records"></div>',
     () => {
       const root = $("records");
       $("importPGN").disabled = mode === "lan" && !result;
+      $("importOnline").disabled = $("importPGN").disabled;
+      click("importOnline", onlineSearch);
       $("importPGN").onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -1559,9 +1582,7 @@ function archive() {
           if (file.size > 250000) throw Error("Select one PGN under 250 KB.");
           const item = readGame(await file.text());
           if (root !== $("records") || !dialog.open) return;
-          library = [item, ...library].slice(0, 50);
-          reset("review", "w", "0", item);
-          study(true);
+          openImport(item);
         } catch (err) {
           $("importError").textContent = tr(err.message);
           e.target.value = "";
@@ -1576,10 +1597,13 @@ function archive() {
           sub = document.createElement("small"),
           btn = document.createElement("button");
         text.textContent =
-          tr(labels[item.mode]) +
+          (item.players
+            ? item.players.white + " – " + item.players.black
+            : tr(labels[item.mode])) +
           " · " +
           tr(item.result?.split(" · ")[0] || "Unfinished");
         sub.textContent =
+          (item.players ? item.players.site + " · " : "") +
           new Date(item.date).toLocaleDateString(prefs.locale) +
           " · " +
           moveCount(Math.ceil(item.moves.length / 2));
@@ -1633,7 +1657,7 @@ function exportPGN() {
     "Event",
     "Walnut64",
     "Site",
-    "Local",
+    archived?.players?.site || "Local",
     "Date",
     new Date(archived?.date || Date.now())
       .toISOString()
@@ -1642,9 +1666,9 @@ function exportPGN() {
     "Round",
     "1",
     "White",
-    who("w"),
+    archived?.players?.white || who("w"),
     "Black",
-    who("b"),
+    archived?.players?.black || who("b"),
     "Result",
     score,
   );
@@ -1895,9 +1919,32 @@ function study(on) {
 }
 click("study", () => study(true));
 click("stopStudy", () => study(false));
-click("graph", (e) => {
-  if (e.target.dataset.ply) review(+e.target.dataset.ply);
-});
+const paintGraph = reviewGraph($("graph"), review, scoreText);
+let coachKey;
+function paintCoach(previous, current) {
+  const key = previous ? previous.label + prefs.locale : "";
+  if (coachKey === previous && $("coach").dataset.key === key) return;
+  coachKey = previous;
+  const root = $("coach");
+  root.replaceChildren();
+  root.dataset.key = key || "";
+  if (!previous) return;
+  const { reason, lines } = explain(
+    line[cursor - 1],
+    scores[cursor - 1],
+    current,
+    previous,
+    line[cursor - 2],
+  );
+  root.textContent = reason;
+  for (const [label, text] of lines) {
+    const row = document.createElement("div"),
+      moves = document.createElement("b");
+    moves.textContent = text;
+    row.append(label + " ", moves);
+    root.append(row);
+  }
+}
 function scoreText(value) {
   if (!value) return "…";
   if (value.mated) return value.cp > 0 ? "1–0" : "0–1";
@@ -1930,6 +1977,7 @@ function paintStudy() {
         : tr("Starting position")
       : tr("Evaluating…");
   $("verdict").dataset.grade = previous?.label || "";
+  paintCoach(previous, current);
   const at = previous ? cursor - 1 : cursor;
   const pick = scores[at];
   $("best").hidden = !pick?.best;
@@ -1949,8 +1997,7 @@ function paintStudy() {
     });
   }
   if (!result) return;
-  for (const button of $("graph").children)
-    button.classList.toggle("here", +button.dataset.ply === cursor);
+  paintGraph(scores, grades, line, cursor);
   const stats = ["w", "b"].map((c) => {
     const moves = grades.filter((g, i) => g && line[i - 1].color === c);
     return (
@@ -2048,7 +2095,6 @@ function updateStudy() {
   analysisKey = key;
   scores = [];
   grades = [];
-  $("graph").replaceChildren();
   $("breakdown").replaceChildren();
   const positions = result
     ? [new Chess().fen(), ...line.map((m) => m.after)]
@@ -2058,22 +2104,14 @@ function updateStudy() {
     positions,
     (index, data) => {
       const i = result ? index : cursor;
-      if (result && i === line.length && game.isDraw()) data = { cp: 0 };
+      if (result && i === line.length && game.isDraw())
+        data = { cp: 0, draw: true };
       scores[i] = data;
       if (result) {
         if (i) {
           grades[i] = grade(scores[i - 1], data, line[i - 1]);
           annotate(i);
         }
-        const col = document.createElement("button");
-        col.dataset.ply = i;
-        col.title =
-          (i ? line[i - 1].san : tr("Start")) + " · " + scoreText(data);
-        col.style.setProperty(
-          "--share",
-          50 + 48 * Math.tanh(data.cp / 500) + "%",
-        );
-        $("graph").append(col);
       }
       paintStudy();
     },
