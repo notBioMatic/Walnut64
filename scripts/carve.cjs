@@ -1,7 +1,9 @@
 // The wood set, drawn in a 100-unit square. The same turned bases and collars
-// are used across the six profiles. Run node carve.cjs to regenerate.
+// are used across the six profiles. Run node scripts/carve.cjs to regenerate.
 const fs = require("node:fs");
-fs.mkdirSync("app/turned", { recursive: true });
+const { join } = require("node:path");
+const output = join(__dirname, "..", "app", "turned");
+fs.mkdirSync(output, { recursive: true });
 for (const color of ["w", "b"]) {
   const white = color === "w",
     ink = white ? "#624128" : "#21130f",
@@ -130,6 +132,6 @@ for (const color of ["w", "b"]) {
   };
   for (const [piece, drawing] of Object.entries(pieces)) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${defs}<ellipse cx="50" cy="88" rx="${piece === "P" ? 23 : 28}" ry="3" fill="#2c1107" opacity=".18"/><g stroke="${ink}" stroke-linejoin="round" stroke-linecap="round">${drawing}</g></svg>`;
-    fs.writeFileSync("app/turned/" + color + piece + ".svg", svg);
+    fs.writeFileSync(join(output, color + piece + ".svg"), svg);
   }
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
-import { applyReplay } from "./lan-sync.js";
+import { applyReplay } from "../src/lan-sync.js";
 
 const state = (base, moves, full = false) => ({
   base,

@@ -5,7 +5,7 @@ import {
   sanitizeLibrary,
   sanitizePreferences,
   sanitizeRecord,
-} from "./storage.js";
+} from "../src/storage.js";
 
 const defaults = {
   level: 3,

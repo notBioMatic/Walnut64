@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-const css = readFileSync(new URL('./theme.css', import.meta.url), 'utf8');
-const js = readFileSync(new URL('./theme.js', import.meta.url), 'utf8');
-const game = readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../app/theme.css', import.meta.url), 'utf8');
+const js = readFileSync(new URL('../app/theme.js', import.meta.url), 'utf8');
+const game = readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
 test('appearance button is connected without inline script', () => {
   assert.match(html, /id="appearance"/);
   assert.match(html, /src="theme.js"/);

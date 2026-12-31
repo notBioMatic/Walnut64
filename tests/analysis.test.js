@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readGame, scoreLine, grade } from "./analysis.js";
-import { sanitizePreferences, sanitizeRecord } from "./storage.js";
+import { readGame, scoreLine, grade } from "../src/analysis.js";
+import { sanitizePreferences, sanitizeRecord } from "../src/storage.js";
 test("normalizes engine scores to White and ignores bounds", () => {
   assert.deepEqual(scoreLine("info depth 8 score cp 24", "b"), { cp: -24 });
   assert.equal(scoreLine("info score cp 13 lowerbound", "w"), null);
@@ -57,7 +57,7 @@ test("PGN main line preserves a checkmate and skips variations", () => {
 });
 
 test("review links use one-based plies for both sides during partial analysis", async () => {
-  const { summarize } = await import("./analysis.js");
+  const { summarize } = await import("../src/analysis.js");
   const results = summarize([
     ,
     { label: "Best" },

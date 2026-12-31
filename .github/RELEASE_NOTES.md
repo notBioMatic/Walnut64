@@ -38,4 +38,4 @@ Compare the hash with the line in `SHA256SUMS.txt`.
 
 ### Third-party software
 
-Stockfish.js 19, 18 and 17.1 Lite (GPL-3.0) with source in `stockfish-19-source.zip`, `stockfish-18-source.zip` and `stockfish-source.zip`, Chessground, chess.js, Lila and Lila-WS adaptations, Lucide, Inter and IBM Plex Mono. See CREDITS.md and `licenses/`.
+Stockfish.js 19, 18 and 17.1 Lite (GPL-3.0) with source in `third_party/stockfish-19-source.zip`, `third_party/stockfish-18-source.zip` and `third_party/stockfish-source.zip`, Chessground, chess.js, Lila and Lila-WS adaptations, Lucide, Inter and IBM Plex Mono. See CREDITS.md and `licenses/`.

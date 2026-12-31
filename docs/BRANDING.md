@@ -2,7 +2,7 @@
 
 Use **Walnut64** in the app, documentation and release filenames. Use `walnut64` for the Go module, npm package, browser storage and application events.
 
-The knight, green and ivory palette and serif typeface remain unchanged. The app uses `app/knight.svg`. The square logo and Windows icon are `icon.svg` and `icon.ico`. The README uses the light and dark wordmarks in `docs/readme/`.
+The knight, green and ivory palette and serif typeface remain unchanged. The app uses `app/knight.svg`. The square logo and Windows icon are `assets/icon.svg` and `assets/icon.ico`. The README uses the light and dark wordmarks in `docs/readme/`.
 
 ## Upgrades
 

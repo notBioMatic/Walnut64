@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cancel, search } from "./engine.js";
+import { cancel, search } from "../src/engine.js";
 
 test("reuses a worker, cancels stale searches, and falls back after failure", async () => {
   let automatic = true;
@@ -66,8 +66,8 @@ test("reuses a worker, cancels stale searches, and falls back after failure", as
 });
 
 test("changing engines terminates the old search and only starts bundled workers", async () => {
-  const { selectEngine } = await import("./engine.js");
-  const { workerPath, versions } = await import("./engines.js");
+  const { selectEngine } = await import("../src/engine.js");
+  const { workerPath, versions } = await import("../src/engines.js");
   const workers = [];
   globalThis.Worker = class {
     constructor(path) {
