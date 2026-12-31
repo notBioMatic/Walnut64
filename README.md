@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/notBioMatic/Walnut64/releases"><img src="docs/readme/walnut64-download.svg" width="800" alt="Download Walnut64 for Windows x64 from GitHub Releases — installer and portable ZIP"></a>
+  <a href="https://github.com/notBioMatic/Walnut64/releases/latest"><img src="docs/readme/walnut64-download.svg" width="800" alt="Download the latest Walnut64 release for Windows x64 — installer and portable ZIP"></a>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
 
 ## Install
 
-[Get Walnut64 from GitHub Releases](https://github.com/notBioMatic/Walnut64/releases). You’ll need Windows 10 or 11 x64 and the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), included with Windows 11.
+[Download the latest Walnut64 release](https://github.com/notBioMatic/Walnut64/releases/latest). You’ll need Windows 10 or 11 x64 and the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), included with Windows 11.
 
 | Choose | Getting started |
 | --- | --- |
@@ -147,5 +147,5 @@ Walnut64 source is licensed under GNU AGPL version 3 or later. See [LICENSE](LIC
 <p align="center">
   <img src="icon.svg" width="38" alt=""><br>
   <strong>Walnut64</strong> · © Roman Vahabov &amp; notBioMatic<br>
-  <a href="CREDITS.md">Credits</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/notBioMatic/Walnut64/releases">Releases</a>
+  <a href="CREDITS.md">Credits</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/notBioMatic/Walnut64/releases/latest">Latest release</a>
 </p>
