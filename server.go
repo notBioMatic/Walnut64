@@ -36,6 +36,7 @@ func token() string {
 }
 
 type desk struct {
+	lookup     gameLookup
 	mu         sync.Mutex
 	key, dir   string
 	room       *room
@@ -138,6 +139,10 @@ func (d *desk) handler(addr string, lan *room) http.Handler {
 				http.Error(w, "Forbidden", 403)
 				return
 			}
+			if r.URL.Query().Get("action") == "publicGames" {
+				d.lookup.serve(w, r)
+				return
+			}
 			d.mu.Lock()
 			defer d.mu.Unlock()
 			w.Header().Set("Content-Type", "application/json")
@@ -222,7 +227,7 @@ func (d *desk) handler(addr string, lan *room) http.Handler {
 				http.NotFound(w, r)
 			}
 		case "/source.zip":
-			w.Header().Set("Content-Disposition", "attachment; filename=Walnut64-2.7.0-source.zip")
+			w.Header().Set("Content-Disposition", "attachment; filename=Walnut64-2.8.0-source.zip")
 			http.FileServer(http.FS(assets)).ServeHTTP(w, r)
 		default:
 			if r.Method != "GET" && r.Method != "HEAD" {

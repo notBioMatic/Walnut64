@@ -116,7 +116,7 @@ export function evaluator(getVersion = () => defaultVersion) {
       chess = new Chess(positions[i]);
       if (chess.isCheckmate())
         return done({ cp: chess.turn() === "w" ? -10000 : 10000, mated: true });
-      if (chess.isDraw()) return done({ cp: 0 });
+      if (chess.isDraw()) return done({ cp: 0, draw: true });
       worker.postMessage("position fen " + chess.fen());
       worker.postMessage("go depth 12 movetime 180");
     }
@@ -129,9 +129,17 @@ export function evaluator(getVersion = () => defaultVersion) {
           worker.postMessage("setoption name Hash value 16");
           worker.postMessage("isready");
         } else if (data === "readyok") next();
-        else if (data.startsWith("info ") && chess)
-          score = scoreLine(data, chess.turn()) || score;
-        else if (data.startsWith("bestmove ")) {
+        else if (data.startsWith("info ") && chess) {
+          const nextScore = scoreLine(data, chess.turn());
+          if (nextScore) {
+            nextScore.pv = data
+              .split(" pv ")[1]
+              ?.trim()
+              .split(/\s+/)
+              .slice(0, 5);
+            score = nextScore;
+          }
+        } else if (data.startsWith("bestmove ")) {
           const best = data.split(" ")[1],
             m = chess.moves({ verbose: true }).find((v) => v.lan === best);
           if (!score || !m) return error();

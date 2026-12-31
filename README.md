@@ -85,6 +85,16 @@ Stockfish 19 is the default. Select 18 or 17.1 in **New game** or **Settings →
 
 Select **Evaluate** during a computer or pass-and-play game to see the position from White’s perspective. After a game, select **Analyze game**. The table counts best moves, good moves, inaccuracies, mistakes and blunders for each player. Select a count to visit the first matching move after the current position. Select it again to cycle through the rest. Each move shows the change in evaluation and the engine’s recommendation. Click the graph to jump to a position, then click the suggested move to see it on the board. Live LAN matches disable hints, undo and evaluation.
 
+The graph shows White’s advantage above the dashed line and Black’s below it. Each segment uses the move grade’s color. Hover for the evaluation, click to jump, or focus the graph and use the arrow keys. The notes below the counts explain the selected move and show a possible reply alongside Stockfish’s preferred line. These are short engine searches, so other continuations are possible.
+
+### Import a public game
+
+1. Open **My games → Chess.com · Lichess**. Select the site and enter a username. Choose a month to look further back.
+2. Select **Find games**. Walnut64 lists up to 25 finished standard games. Without a month, Lichess returns recent games and Chess.com uses the latest available monthly archive with standard games, checking up to three archives.
+3. Choose **Analyze**. The game opens from the searched player’s side. The players, game date, result and main line are saved locally. Importing the same game again updates its entry.
+
+Searching sends the username and optional month to the selected site’s public API. No login is required. Only the selected game is saved. Play, analysis and file import work offline. Online search is available on the host PC outside active LAN matches.
+
 **My games → Import PGN** accepts a single game from the normal starting position, up to 250,000 bytes and 1,000 half-moves. Only the main line and result are kept. Open a saved game with **Review** and select **Analyze game** to evaluate it again. Use the download icon beside **Moves** to export a PGN.
 
 <details>

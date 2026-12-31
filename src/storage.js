@@ -144,6 +144,20 @@ export function sanitizeRecord(value) {
   return {
     ...(value.paused === true && value.mode === "cpu" ? { paused: true } : {}),
     ...(versions.includes(value.engine) ? { engine: value.engine } : {}),
+    ...(value.mode === "review" &&
+    object(value.players) &&
+    ["Chess.com", "Lichess"].includes(value.players.site) &&
+    [value.players.white, value.players.black].every(
+      (n) => typeof n === "string" && /^[a-z0-9_-]{1,40}$/i.test(n),
+    )
+      ? {
+          players: {
+            white: value.players.white,
+            black: value.players.black,
+            site: value.players.site,
+          },
+        }
+      : {}),
     mode: value.mode,
     side: value.side,
     pace: value.pace,

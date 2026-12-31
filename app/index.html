@@ -46,10 +46,11 @@
         <section class="card" id="analysis" hidden>
           <div class="row"><strong id="analysisEngine">Stockfish</strong><span id="progress"></span><button id="stopStudy" title="Close analysis"><i data-i="X"></i></button></div>
           <div class="row"><div id="meter"><div id="whiteShare"></div></div><output id="evaluation"></output></div>
-          <div id="graph" aria-label="Evaluation history"></div>
+          <div id="graph"><canvas role="slider" tabindex="0" aria-label="Evaluation history" aria-valuemin="0"></canvas><output hidden></output></div>
           <div id="accuracy"></div>
           <div id="breakdown" hidden></div>
           <div id="verdict" aria-live="polite"></div>
+          <div id="coach"></div>
           <button id="best"></button>
         </section>
         <section class="card" id="journal"><div class="row sectionTitle"><strong><i data-i="ListOrdered"></i>Moves</strong><button id="export" title="Export PGN" class="flat"><i data-i="Download"></i></button></div><div id="opening"></div><div id="moves"></div><div id="transport"><button id="first" title="Starting position"><i data-i="ChevronsLeft"></i></button><button id="prev" title="Previous move (←)"><i data-i="ChevronLeft"></i></button><button id="next" title="Next move (→)"><i data-i="ChevronRight"></i></button><button id="last" title="Latest move"><i data-i="ChevronsRight"></i></button></div></section>

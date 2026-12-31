@@ -1,10 +1,10 @@
 ; Walnut64 Windows installer (Inno Setup 6.3 or later).
 ; Build from the repository root after dist\Walnut64.exe exists:
-;   ISCC.exe /DAppVersion=2.7.0 installer\Walnut64.iss
+;   ISCC.exe /DAppVersion=2.8.0 installer\Walnut64.iss
 ; installer\build-release.ps1 runs the whole pipeline.
 
 #ifndef AppVersion
-  #define AppVersion "2.7.0"
+  #define AppVersion "2.8.0"
 #endif
 #ifndef BinDir
   #define BinDir "..\dist"
